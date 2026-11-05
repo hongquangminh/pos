@@ -4,7 +4,7 @@
 set -euo pipefail
 dir=$1 sha=$2 update_cmd=$3
 
-cd "$dir"
+cd "${dir/#\~/$HOME}" # ADDONS_DIR may start with ~
 prev=$(git rev-parse HEAD)
 git fetch --quiet origin
 git checkout --quiet --detach "$sha"

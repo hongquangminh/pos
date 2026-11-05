@@ -36,7 +36,7 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
    deploy ALL=(odoo) NOPASSWD: /opt/odoo/odoo-bin
    deploy ALL=(root) NOPASSWD: /bin/systemctl restart odoo
    ```
-   `ADDONS_DIR` phải nằm trong `addons_path` của `/etc/odoo.conf`.
+   `ADDONS_DIR` (ví dụ `~/odoo-workspace/19.0/extra-addons/pos`, git clone của repo này) phải nằm trong `addons_path` của file cấu hình Odoo.
 
 ## Chưa làm (có chủ đích)
 
