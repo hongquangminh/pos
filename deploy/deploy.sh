@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Runs on the VPS. Args: <addons_dir> <sha> <update_cmd>
+# Checks out the exact commit, runs the update command, rolls back the code if it fails.
+set -euo pipefail
+dir=$1 sha=$2 update_cmd=$3
+
+cd "${dir/#\~/$HOME}" # ADDONS_DIR may start with ~
+prev=$(git rev-parse HEAD)
+git fetch --quiet origin
+git checkout --quiet --detach "$sha"
+
+if ! bash -c "$update_cmd"; then
+    echo "update failed, restoring $prev" >&2
+    git checkout --quiet --detach "$prev"
+    bash -c "$update_cmd" || true
+    exit 1
+fi
+echo "deployed $sha (was $prev)"

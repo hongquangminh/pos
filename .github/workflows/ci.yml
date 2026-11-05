@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ['19.0']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: pre-commit/action@v3.0.1
+      # Enterprise code must never reach GitHub (DMCA risk, see README).
+      - name: No Odoo Enterprise code
+        run: "! grep -rIl --exclude-dir=.git --exclude-dir=.github -E 'OEEL-1|odoo/enterprise' ."
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U odoo" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install modules and run tests (Odoo 19.0 Community)
+        run: |
+          set -o pipefail
+          docker pull odoo:19.0
+          MODULES=$(find . -maxdepth 2 -name __manifest__.py -printf '%h\n' | xargs -n1 basename | sort | paste -sd,)
+          TAGS=$(echo "$MODULES" | sed 's/\([^,]*\)/\/\1/g')
+          docker run --rm --network host \
+            -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD":/mnt/extra-addons:ro \
+            odoo:19.0 -d ci_test -i "$MODULES" \
+            --test-enable --test-tags "$TAGS" --stop-after-init --log-level=test 2>&1 | tee odoo.log
+          # Odoo exits 0 even when tests fail; fail on any ERROR/CRITICAL log line.
+          ! grep -E ' (ERROR|CRITICAL) ' odoo.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: odoo-log
+          path: odoo.log

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_account_view_form_payos" model="ir.ui.view">
+        <field name="name">vn.payment.account.form.payos</field>
+        <field name="model">vn.payment.account</field>
+        <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <button name="action_payos_register_webhook" type="object" string="Register Webhook"
+                            invisible="provider != 'payos'" groups="base.group_system"/>
+                </header>
+            </sheet>
+            <sheet position="inside">
+                <group string="PayOS" invisible="provider != 'payos'" groups="base.group_system">
+                    <field name="payos_client_id" required="provider == 'payos'"/>
+                    <field name="payos_api_key" password="True" required="provider == 'payos'"/>
+                    <field name="payos_checksum_key" password="True" required="provider == 'payos'"/>
+                </group>
+            </sheet>
+        </field>
+    </record>
+</odoo>

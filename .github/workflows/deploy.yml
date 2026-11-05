@@ -1,0 +1,57 @@
+name: Deploy
+
+# staging: deploys by itself when CI is green on a push to 19.0 (workflow_run only fires from the default branch).
+# production: manual only, pick a ref that already passed CI.
+# Configure per GitHub Environment (staging, production; add required reviewers on production):
+#   secrets: SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
+#   vars:    SSH_HOST, SSH_USER, ADDONS_DIR (git checkout of this repo on the VPS), UPDATE_CMD
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ['19.0']
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        default: staging
+      ref:
+        description: Commit SHA or tag (default branch head if empty)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'staging' }}
+
+jobs:
+  deploy:
+    # Only a green push to 19.0 deploys on its own; PR runs of CI never do.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.ref }}
+      - name: Require green CI on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/commits/$(git rev-parse HEAD)/check-runs" \
+            --jq '[.check_runs[] | select(.name=="lint" or .name=="test") | .conclusion] | length >= 2 and all(. == "success")' \
+            | grep -qx true
+      - name: Deploy over SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          TARGET: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
+          ADDONS_DIR: ${{ vars.ADDONS_DIR }}
+          UPDATE_CMD: ${{ vars.UPDATE_CMD }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy "$TARGET" 'bash -s' -- "$ADDONS_DIR" "$(git rev-parse HEAD)" "$UPDATE_CMD" < deploy/deploy.sh

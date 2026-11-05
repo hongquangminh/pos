@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_payment_vn_base.VnQrDialog">
+        <Dialog size="'md'" title="props.title" contentClass="'o_vn_qr_dialog'">
+            <div class="d-flex flex-column align-items-center">
+                <img t-if="props.qrImage" t-att-src="props.qrImage" alt="QR Code" style="width: 256px; height: 256px;"/>
+                <strong class="mt-2" t-out="props.amount"/>
+                <span class="text-muted" t-out="props.message"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="props.onCheck" t-out="props.checkLabel"/>
+                <button class="btn btn-secondary" t-on-click="props.onCancel" t-out="props.cancelLabel"/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

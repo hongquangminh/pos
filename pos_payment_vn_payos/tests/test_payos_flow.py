@@ -1,0 +1,80 @@
+import json
+
+from odoo.addons.pos_payment_vn_payos import utils
+from odoo.tests import HttpCase, tagged
+
+KEY = 'checksum-key'
+
+
+@tagged('post_install', '-at_install')
+class TestPayosWebhook(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.account = cls.env['vn.payment.account'].create({
+            'name': 'Store A', 'provider': 'payos',
+            'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': KEY,
+        })
+        cls.config = cls.env['pos.config'].create({'name': 'Store A POS'})
+        cls.intent = cls.env['vn.payment.intent'].create({
+            'account_id': cls.account.id, 'config_id': cls.config.id,
+            'amount': 2000, 'provider_ref': '1001',
+        })
+
+    def _post(self, order_code='1001', amount=2000, key=KEY, txn='TXN1'):
+        data = {'orderCode': int(order_code), 'amount': amount, 'reference': txn, 'code': '00', 'desc': 'ok'}
+        payload = {'code': '00', 'desc': 'success', 'success': True, 'data': data,
+                   'signature': utils.sign_webhook_data(data, key)}
+        return self.url_open(
+            f'/vn_pay/payos/{self.account.id}/webhook',
+            data=json.dumps(payload), headers={'Content-Type': 'application/json'})
+
+    def test_paid_and_replay_is_idempotent(self):
+        self.assertEqual(self._post().status_code, 200)
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
+        self.assertEqual(self._post().status_code, 200)
+        self.intent.invalidate_recordset()
+        self.assertEqual(self.intent.state, 'paid')
+
+    def test_bad_signature_is_rejected(self):
+        self.assertEqual(self._post(key='wrong').status_code, 401)
+        self.intent.invalidate_recordset()
+        self.assertEqual(self.intent.state, 'pending')
+
+    def test_wrong_amount_needs_a_person(self):
+        self.assertEqual(self._post(amount=1500).status_code, 200)
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.paid_amount), ('mismatch', 1500))
+
+    def test_unknown_reference_still_gets_2xx(self):
+        self.assertEqual(self._post(order_code='999').status_code, 200)
+
+    def test_payment_on_cancelled_intent_is_not_lost(self):
+        self.intent.state = 'cancelled'
+        self._post()
+        self.intent.invalidate_recordset()
+        self.assertEqual(self.intent.state, 'mismatch')
+
+    def test_second_transfer_on_same_link_is_recorded_not_dropped(self):
+        self._post(txn='TXN1')
+        self._post(txn='TXN2')
+        self._post(txn='TXN2')  # replay of the extra transfer
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
+        extra = self.env['vn.payment.intent'].search([('provider_ref', '=', '1001#TXN2')])
+        self.assertEqual((len(extra), extra.state), (1, 'mismatch'))
+
+    def test_webhook_after_query_names_the_transaction(self):
+        self.intent._mark_paid(None, 2000)  # found by the query API: no transaction id there
+        self._post(txn='TXN1')
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
+        self.assertFalse(self.env['vn.payment.intent'].search([('provider_ref', 'like', '#')]))
+
+    def test_cancel_cannot_overwrite_paid(self):
+        self._post()
+        self.assertFalse(self.intent._close('cancelled'))
+        self.intent.invalidate_recordset()
+        self.assertEqual(self.intent.state, 'paid')
