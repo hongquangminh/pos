@@ -17,7 +17,7 @@ Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test
 
 ## Cấu hình một lần
 
-- Settings → Secrets and variables → Actions: secret `REVIEW_API_KEY` (bắt buộc). Tuỳ chọn: variable `REVIEW_BASE_URL` (mặc định `https://9r.m4x.id.vn/v1`), variable `PR_AGENT_MODEL` (mặc định `cmc/deepseek/deepseek-v4-pro`).
+- Settings → Secrets and variables → Actions: secret `REVIEW_API_KEY` (bắt buộc). Tuỳ chọn: variable `REVIEW_BASE_URL` (mặc định `https://9r.m4x.id.vn/v1`), variable `PR_AGENT_MODEL` (mặc định `cmc/deepseek/deepseek-v4-pro`), variable `PR_AGENT_FALLBACK_MODEL` (mặc định `cmc/deepseek/deepseek-v4-pro`; nên khác model chính, nếu không thì lỗi model chính cũng làm model dự phòng lỗi).
 - **Workflow phải có trên branch mặc định (`19.0`) thì lệnh mới hoạt động** (sự kiện `issue_comment` luôn lấy workflow từ branch mặc định). Vì vậy chỉ thử được sau khi merge.
 - Kết quả là gợi ý cần người kiểm tra lại: ở benchmark của dự án gốc, model bắt được một phần lỗi và dao động giữa các lần chạy.
 

@@ -83,7 +83,8 @@ jobs:
           # Model chính (deepseek) có lần treo 9 phút rồi trả rỗng, thử lại 6 phút nữa rồi mất kết nối (run 41401853712).
           # Lỗi/hết giờ thì chuyển sang model dự phòng thay vì thử lại cùng model. Giới hạn: lệnh nào cứ stream chậm
           # mà không lỗi thì ai_timeout (mặc định 120 giây) không cắt, chỉ timeout-minutes của bước này cắt.
-          config.fallback_models: '["openai/ag/gemini-3.8-flash-high"]'
+          # Model dự phòng: variable PR_AGENT_FALLBACK_MODEL, phải khác PR_AGENT_MODEL thì mới có tác dụng.
+          config.fallback_models: ${{ format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL || 'cmc/deepseek/deepseek-v4-pro') }}
           config.retry_same_model_on_timeout: 'false'
           config.custom_model_max_tokens: '200000'
           # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k đủ cho PR ~75k token.
