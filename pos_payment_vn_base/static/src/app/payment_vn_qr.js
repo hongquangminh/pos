@@ -1,4 +1,4 @@
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { register_payment_method } from "@point_of_sale/app/services/pos_store";
@@ -21,6 +21,22 @@ export class PaymentVnQr extends PaymentInterface {
     async sendPaymentRequest(uuid) {
         const order = this.pos.getOrder();
         const line = order.payment_ids.find((l) => l.uuid === uuid);
+        if (line.amount < 0) {
+            // Phase 1: refunds are a manual bank transfer, the cashier confirms it was sent.
+            return new Promise((resolve) =>
+                this.env.services.dialog.add(
+                    ConfirmationDialog,
+                    {
+                        title: this.payment_method_id.name,
+                        body: _t("Transfer %s back to the customer by hand, then confirm.", this.env.utils.formatCurrency(-line.amount)),
+                        confirmLabel: _t("Transfer done"),
+                        confirm: () => resolve(true),
+                        cancel: () => resolve(false),
+                    },
+                    { onClose: () => resolve(false) }
+                )
+            );
+        }
         let intent;
         try {
             intent = await this.pos.data.call(MODEL, "pos_create", [

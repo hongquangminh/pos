@@ -8,8 +8,11 @@ from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
-# shortcut: a pending intent is expired after a fixed day, make it a field on the account if stores need different values.
-EXPIRE_AFTER = timedelta(days=1)
+# The PayOS link itself expires after 15 min (see the adapter); keep a grace period before we call the intent expired.
+# shortcut: fixed values, make them fields on the account if stores need different ones.
+EXPIRE_AFTER = timedelta(minutes=30)
+RECHECK_CLOSED_EVERY = timedelta(hours=6)
+RECHECK_CLOSED_WINDOW = timedelta(days=3)
 
 
 class VnPaymentIntent(models.Model):
@@ -44,6 +47,7 @@ class VnPaymentIntent(models.Model):
     qr_code = fields.Char(help="EMVCo / VietQR payload string.")
     paid_amount = fields.Integer()
     raw_payload = fields.Text()
+    last_checked = fields.Datetime(help="Last time the provider was asked about this intent.")
 
     _provider_ref_uniq = models.Constraint(
         'unique(account_id, provider_ref)', "This provider reference is already used.")
@@ -147,22 +151,68 @@ class VnPaymentIntent(models.Model):
             # No secret on the bus: the client reacts by calling pos_get_state.
             intent.config_id.sudo()._notify('VN_PAYMENT_UPDATE', {'id': intent.id})
 
-    def _mark_paid(self, txn_id, amount, payload=None):
-        """Idempotent. Called by the webhook and by the cron fallback."""
+    def _lock(self):
+        """Serialize every state change of one intent (webhook, cancel, poll, cron run in different transactions)."""
         self.ensure_one()
         self.env.cr.execute("SELECT 1 FROM vn_payment_intent WHERE id = %s FOR UPDATE", [self.id])
-        self.invalidate_recordset(['state'])
-        if self.state == 'paid':
+        self.invalidate_recordset()
+
+    # Allowed transitions (everything else is ignored, never overwritten):
+    #   pending -> paid        webhook / query, amount equal
+    #   pending -> mismatch    webhook / query, amount different
+    #   pending -> cancelled   cashier cancel, or provider says cancelled
+    #   pending -> expired     cron, after EXPIRE_AFTER
+    #   cancelled|expired|mismatch|paid + another provider transaction -> a new `mismatch` row
+    #   (money that arrives after the intent was closed is real: it must stay visible)
+    def _close(self, state):
+        """pending -> cancelled|expired. Returns False when a concurrent webhook won the race."""
+        self._lock()
+        if self.state != 'pending':
+            return False
+        self.state = state
+        self._notify_pos()
+        return True
+
+    def _mark_paid(self, txn_id, amount, payload=None):
+        """Idempotent per provider transaction. Called by the webhook and by the cron fallback."""
+        self.ensure_one()
+        self._lock()
+        if self.provider_txn_id and txn_id and self.provider_txn_id != txn_id:
+            # A second transfer on the same payment link: not a replay, keep it visible for a person.
+            self._record_extra_transfer(txn_id, amount, payload)
             return
-        # A payment landing on a cancelled/expired intent is real money: keep it visible.
-        ok = self.state == 'pending' and amount == self.amount
+        if self.state != 'pending':
+            if txn_id and not self.provider_txn_id and self.paid_amount == amount:
+                # Found earlier by the query API (no transaction id there): this webhook only names it.
+                self.provider_txn_id = txn_id
+            elif not self.paid_amount:
+                # Closed (cancelled/expired) before the money arrived.
+                self.write({'state': 'mismatch', 'provider_txn_id': txn_id, 'paid_amount': amount,
+                            'raw_payload': json.dumps(payload) if payload else False})
+                self._notify_pos()
+            return
         self.write({
-            'state': 'paid' if ok else 'mismatch',
+            'state': 'paid' if amount == self.amount else 'mismatch',
             'provider_txn_id': txn_id,
             'paid_amount': amount,
             'raw_payload': json.dumps(payload) if payload else False,
         })
         self._notify_pos()
+
+    def _record_extra_transfer(self, txn_id, amount, payload):
+        dup = self.search([('account_id', '=', self.account_id.id), ('provider_txn_id', '=', txn_id)], limit=1)
+        if dup:
+            return  # replay of that extra transfer
+        extra = self.create({
+            'account_id': self.account_id.id, 'config_id': self.config_id.id,
+            'session_id': self.session_id.id, 'payment_method_id': self.payment_method_id.id,
+            'pos_order_uuid': self.pos_order_uuid, 'pos_order_ref': self.pos_order_ref,
+            'pos_order_id': self.pos_order_id.id, 'amount': self.amount, 'state': 'mismatch',
+            'provider_ref': f"{self.provider_ref}#{txn_id}", 'provider_txn_id': txn_id,
+            'paid_amount': amount, 'raw_payload': json.dumps(payload) if payload else False,
+        })
+        extra._notify_pos()
+        return extra
 
     def _cancel(self):
         for intent in self.filtered(lambda i: i.state == 'pending'):
@@ -172,28 +222,32 @@ class VnPaymentIntent(models.Model):
                 # The provider refused (e.g. already paid): trust its status over our intent.
                 intent._apply_query()
                 continue
-            intent.state = 'cancelled'
-            intent._notify_pos()
+            intent._close('cancelled')
 
     def _apply_query(self):
         self.ensure_one()
         result = self.account_id._query_payment(self)
+        self.last_checked = fields.Datetime.now()
         if result.get('paid'):
-            self._mark_paid(result.get('txn_id') or self.provider_ref, result['amount'])
-        elif result.get('cancelled') and self.state == 'pending':
-            self.state = 'cancelled'
-            self._notify_pos()
+            self._mark_paid(result.get('txn_id'), result['amount'])
+        elif result.get('cancelled'):
+            self._close('cancelled')
 
     @api.model
     def _cron_poll_pending(self):
         """Safety net for lost webhooks (provider retries are bounded)."""
-        limit = fields.Datetime.now() - EXPIRE_AFTER
-        for intent in self.sudo().search([('state', '=', 'pending')]):
+        now = fields.Datetime.now()
+        pending = self.sudo().search([('state', '=', 'pending')])
+        # Closed intents are re-checked a few times: the customer may still have paid a QR we gave up on.
+        closed = self.sudo().search([
+            ('state', 'in', ('cancelled', 'expired')), ('create_date', '>', now - RECHECK_CLOSED_WINDOW),
+            '|', ('last_checked', '=', False), ('last_checked', '<', now - RECHECK_CLOSED_EVERY),
+        ])
+        for intent in pending | closed:
             try:
                 with self.env.cr.savepoint():
                     intent._apply_query()
-                    if intent.state == 'pending' and intent.create_date < limit:
-                        intent.state = 'expired'
-                        intent._notify_pos()
+                    if intent.state == 'pending' and intent.create_date < now - EXPIRE_AFTER:
+                        intent._close('expired')
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others
                 _logger.exception("VN payment poll failed for intent %s", intent.id)

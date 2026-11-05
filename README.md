@@ -15,6 +15,12 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 
 Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks PayOS immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
 
+Safety rules (design review #2):
+
+- A QR line cannot be forced done in the POS (`isForceDoneAllowed` is false), and `pos.order.action_pos_order_paid` refuses an order whose positive `vn_qr` line has no `paid` intent for that exact line uuid and amount. Negative (refund) lines ask the cashier to confirm a manual transfer.
+- Intent states change under a row lock and only from `pending`: `pending -> paid | mismatch | cancelled | expired`. A concurrent cancel cannot overwrite a paid intent. Money that arrives after the intent was closed becomes `mismatch`; a second provider transaction on the same link becomes a separate `mismatch` row (`<ref>#<txn>`); replays of a transaction change nothing.
+- The cron also re-queries `cancelled`/`expired` intents (every 6 h, for 3 days) so a lost webhook cannot hide a payment.
+
 Provider keys are stored on `vn.payment.account` (system group only) and never sent to the POS.
 
 ## Setup (per store)

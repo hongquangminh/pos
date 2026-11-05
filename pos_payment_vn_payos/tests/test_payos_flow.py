@@ -56,3 +56,25 @@ class TestPayosWebhook(HttpCase):
         self._post()
         self.intent.invalidate_recordset()
         self.assertEqual(self.intent.state, 'mismatch')
+
+    def test_second_transfer_on_same_link_is_recorded_not_dropped(self):
+        self._post(txn='TXN1')
+        self._post(txn='TXN2')
+        self._post(txn='TXN2')  # replay of the extra transfer
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
+        extra = self.env['vn.payment.intent'].search([('provider_ref', '=', '1001#TXN2')])
+        self.assertEqual((len(extra), extra.state), (1, 'mismatch'))
+
+    def test_webhook_after_query_names_the_transaction(self):
+        self.intent._mark_paid(None, 2000)  # found by the query API: no transaction id there
+        self._post(txn='TXN1')
+        self.intent.invalidate_recordset()
+        self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
+        self.assertFalse(self.env['vn.payment.intent'].search([('provider_ref', 'like', '#')]))
+
+    def test_cancel_cannot_overwrite_paid(self):
+        self._post()
+        self.assertFalse(self.intent._close('cancelled'))
+        self.intent.invalidate_recordset()
+        self.assertEqual(self.intent.state, 'paid')
