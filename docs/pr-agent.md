@@ -1,6 +1,6 @@
 # PR-Agent: lệnh AI review trên Pull Request
 
-Workflow `.github/workflows/pr-agent.yml` chạy [PR-Agent](https://github.com/The-PR-Agent/pr-agent) (image `pragent/pr-agent` 0.49.0, ghim theo digest) khi có comment lệnh trên PR. Không tự chạy khi mở PR. Cấu hình lấy từ dự án `odoo-automation-testing` (xem `docs/dev/PR-AGENT.md` ở đó cho benchmark chọn model), chỉ đổi quy tắc review sang addon Odoo thanh toán.
+Workflow `.github/workflows/pr-agent.yml` chạy [PR-Agent](https://github.com/The-PR-Agent/pr-agent) (image `pragent/pr-agent` 0.49.0, ghim theo digest) khi có comment lệnh trên PR. Cấu hình lấy từ dự án `odoo-automation-testing` (xem `docs/dev/PR-AGENT.md` ở đó cho benchmark chọn model), chỉ đổi quy tắc review sang addon Odoo thanh toán.
 
 | Lệnh | Kết quả |
 |---|---|
@@ -10,6 +10,10 @@ Workflow `.github/workflows/pr-agent.yml` chạy [PR-Agent](https://github.com/T
 | `/ask "câu hỏi"` | Hỏi đáp về thay đổi trong PR |
 
 Chỉ owner/member/collaborator comment mới được chạy. Gõ lại `/review` hoặc `/improve` trần trên commit đã có kết quả thì bị bỏ qua.
+
+## Tự động `/review`
+
+Không cần comment: `/review` tự chạy khi PR được mở, mở lại, chuyển từ nháp sang sẵn sàng review, và khi có commit mới. Kết quả cập nhật vào cùng một comment. Bỏ qua: PR nháp, PR từ fork (workflow có secret), commit merge và commit của bot. Mỗi lần push tốn một lần gọi model (khoảng 1–6 phút); commit mới huỷ lần review đang chạy dở của PR đó. Workflow chạy bằng `pull_request_target`, nên quy tắc review lấy từ nhánh đích và PR không sửa được. Tắt tự động: đặt `github_action_config.auto_review: 'false'` và `handle_push_trigger: 'false'` trong workflow.
 
 ## Cấu hình một lần
 

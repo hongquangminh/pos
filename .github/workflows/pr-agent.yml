@@ -1,30 +1,36 @@
 name: PR-Agent commands
-# PR-Agent (https://github.com/The-PR-Agent/pr-agent) chạy theo lệnh comment trên PR, không tự chạy.
-# Lệnh: /review, /describe, /improve, /ask "câu hỏi". Chỉ nhận từ owner/member/collaborator.
+# PR-Agent (https://github.com/The-PR-Agent/pr-agent): tự chạy /review khi PR mở / sẵn sàng review / có commit mới,
+# và chạy theo lệnh comment /review, /describe, /improve, /ask "câu hỏi" (chỉ owner/member/collaborator).
 # Gateway chuẩn OpenAI: secret REVIEW_API_KEY, REVIEW_BASE_URL. Model: variable PR_AGENT_MODEL.
 # Hướng dẫn: docs/pr-agent.md.
 on:
   issue_comment:
     types: [created]
+  # pull_request_target: workflow và quy tắc review lấy từ nhánh đích, PR không sửa được; PR-Agent không checkout code của PR.
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   contents: read
 
 concurrency:
-  # Mỗi comment một nhóm: lệnh khác nhau trên cùng PR không huỷ nhau.
-  group: pr-agent-${{ github.event.comment.id }}
-  cancel-in-progress: false
+  # Mỗi comment một nhóm: lệnh khác nhau trên cùng PR không huỷ nhau. Commit mới huỷ lần review tự động đang chạy của PR đó.
+  group: pr-agent-${{ github.event.comment.id || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   pr_agent:
     if: >-
-      github.event.issue.pull_request &&
       github.event.sender.type != 'Bot' &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
-      (startsWith(github.event.comment.body, '/review') ||
-       startsWith(github.event.comment.body, '/describe') ||
-       startsWith(github.event.comment.body, '/improve') ||
-       startsWith(github.event.comment.body, '/ask'))
+      ((github.event_name == 'pull_request_target' &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event.issue.pull_request &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+        (startsWith(github.event.comment.body, '/review') ||
+         startsWith(github.event.comment.body, '/describe') ||
+         startsWith(github.event.comment.body, '/improve') ||
+         startsWith(github.event.comment.body, '/ask'))))
     runs-on: ubuntu-latest
     timeout-minutes: 30 # deepseek-v4-pro mất ~1-6 phút mỗi lệnh trên PR lớn
     permissions:
@@ -37,7 +43,7 @@ jobs:
         # Gõ lại đúng lệnh trần trên cùng commit không tốn token (giống marker của /ai-review cũ). Lệnh có tham số luôn chạy.
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number }}
+          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
           BODY: ${{ github.event.comment.body }}
         run: |
           cmd=$(printf '%s' "$BODY" | tr -d '\r' | sed -e 's/[[:space:]]*$//')
@@ -82,8 +88,12 @@ jobs:
           litellm.custom_llm_provider: openai
           litellm.force_streaming_custom_llm_provider: openai
           litellm.force_streaming_api_base_substrings: '["://"]'
-          # Chỉ chạy theo lệnh comment.
-          github_action_config.auto_review: 'false'
+          # Tự động chỉ /review (không describe/improve): khi mở, mở lại, sẵn sàng review và mỗi commit mới. PR nháp bị bỏ qua ở `if:` của job.
+          # Commit merge và commit của bot được PR-Agent bỏ qua; kết quả cập nhật vào cùng một comment.
+          github_action_config.auto_review: 'true'
+          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review"]'
+          github_action_config.handle_push_trigger: 'true'
+          github_action_config.push_commands: '["/review"]'
           github_action_config.auto_describe: 'false'
           github_action_config.auto_improve: 'false'
           # Giảm nhiễu: quy tắc lọc cảnh báo sai (rút từ prompt của /ai-review cũ) + bỏ gợi ý /improve điểm thấp.
@@ -112,6 +122,6 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number }}
+          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --silent -f body="PR-Agent chưa chạy xong, [xem run]($RUN_URL)."
