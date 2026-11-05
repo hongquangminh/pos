@@ -1,0 +1,3 @@
+# Python dependencies not shipped with Odoo; deploy/deploy.sh installs them when ODOO_PYTHON is set.
+# reportlab needs rlPyCairo to render QR codes (/report/barcode); pycairo builds from source: apt install libcairo2-dev pkg-config python3-dev
+rlPyCairo

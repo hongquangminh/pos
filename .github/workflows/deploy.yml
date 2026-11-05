@@ -4,7 +4,7 @@ name: Deploy
 # production: manual only, pick a ref that already passed CI.
 # Configure per GitHub Environment (staging, production; add required reviewers on production):
 #   secrets: SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
-#   vars:    SSH_HOST, SSH_USER, ADDONS_DIR (git checkout of this repo on the VPS), UPDATE_CMD
+#   vars:    SSH_HOST, SSH_USER, ADDONS_DIR (git checkout of this repo on the VPS), UPDATE_CMD, ODOO_PYTHON (venv python; installs requirements.txt)
 on:
   workflow_run:
     workflows: [CI]
@@ -51,11 +51,12 @@ jobs:
           TARGET: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
           ADDONS_DIR: ${{ vars.ADDONS_DIR }}
           UPDATE_CMD: ${{ vars.UPDATE_CMD }}
+          ODOO_PYTHON: ${{ vars.ODOO_PYTHON }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # ssh joins its arguments with spaces and the remote shell splits them again: quote each one (%q).
           ssh -i ~/.ssh/id_deploy "$TARGET" \
-            "bash -s -- $(printf %q "$ADDONS_DIR") $(printf %q "$(git rev-parse HEAD)") $(printf %q "$UPDATE_CMD")" \
+            "bash -s -- $(printf %q "$ADDONS_DIR") $(printf %q "$(git rev-parse HEAD)") $(printf %q "$UPDATE_CMD") $(printf %q "$ODOO_PYTHON")" \
             < deploy/deploy.sh

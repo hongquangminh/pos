@@ -30,13 +30,15 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
 3. Settings ▶ Environments: tạo `staging`, `production` (production: required reviewers).
 4. Mỗi environment:
    - secrets: `SSH_PRIVATE_KEY` (user deploy riêng, chỉ quyền trên thư mục addons + lệnh restart), `SSH_KNOWN_HOSTS` (`ssh-keyscan -H <host>`)
-   - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`
+   - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`, `ODOO_PYTHON` (python của venv Odoo, ví dụ `/home/ubuntu/odoo-workspace/19.0/venv/bin/python`; deploy chạy `pip install -r requirements.txt` bằng nó trước `UPDATE_CMD`)
 5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của staging (service `odoo19e`, DB `dev-odoo-19-20261019`, user `ubuntu`):
    ```
    /home/ubuntu/odoo-workspace/19.0/venv/bin/python /home/ubuntu/odoo-workspace/19.0/src/odoo-bin -c /home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf -d dev-odoo-19-20261019 -u pos_payment_vn_base,pos_payment_vn_payos --stop-after-init --no-http && sudo systemctl restart odoo19e
    ```
    `--no-http` để tiến trình cập nhật không đụng cổng 8170 của service đang chạy. User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
    Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
+
+Thư viện Python bổ sung nằm ở `requirements.txt` của repo. `rlPyCairo` cần `pycairo` và pycairo build từ source, nên VPS cần một lần `sudo apt install -y libcairo2-dev pkg-config python3-dev` (pip không cài được gói hệ thống). Thiếu `ODOO_PYTHON` thì deploy bỏ qua bước pip.
 
 ### Lần đầu trên VPS (thư mục chưa tồn tại)
 
