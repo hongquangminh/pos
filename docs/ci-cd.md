@@ -29,14 +29,12 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
 4. Mỗi environment:
    - secrets: `SSH_PRIVATE_KEY` (user deploy riêng, chỉ quyền trên thư mục addons + lệnh restart), `SSH_KNOWN_HOSTS` (`ssh-keyscan -H <host>`)
    - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`
-5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` mẫu (thay `<db>`, đường dẫn, tên service cho đúng):
-   `sudo -u odoo /opt/odoo/odoo-bin -c /etc/odoo.conf -d <db> -u pos_payment_vn_base,pos_payment_vn_payos --stop-after-init && sudo systemctl restart odoo`
-   User deploy chỉ cần quyền sudo đúng hai lệnh này, ví dụ `/etc/sudoers.d/odoo-deploy`:
+5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của staging (service `odoo19e`, DB `dev-odoo-19-20261019`, user `ubuntu`):
    ```
-   deploy ALL=(odoo) NOPASSWD: /opt/odoo/odoo-bin
-   deploy ALL=(root) NOPASSWD: /bin/systemctl restart odoo
+   /home/ubuntu/odoo-workspace/19.0/venv/bin/python /home/ubuntu/odoo-workspace/19.0/src/odoo-bin -c /home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf -d dev-odoo-19-20261019 -u pos_payment_vn_base,pos_payment_vn_payos --stop-after-init --no-http && sudo systemctl restart odoo19e
    ```
-   `ADDONS_DIR` (ví dụ `~/odoo-workspace/19.0/extra-addons/pos`, git clone của repo này) phải nằm trong `addons_path` của file cấu hình Odoo.
+   `--no-http` để tiến trình cập nhật không đụng cổng 8170 của service đang chạy. User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
+   Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
 
 ### Lần đầu trên VPS (thư mục chưa tồn tại)
 
