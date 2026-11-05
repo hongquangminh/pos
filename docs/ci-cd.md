@@ -15,7 +15,7 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
 
 ## Quyết định
 
-- **Community only**: test chạy trên `odoo:19.0`. Addon không được phụ thuộc module Enterprise (CI chặn `OEEL-1`). Test cần Enterprise phải chạy local.
+- **Community only**: test chạy trên `odoo:19.0`. Addon không được phụ thuộc module Enterprise (CI chặn license Enterprise trong mọi file). Test cần Enterprise phải chạy local.
 - **Test**: `-i <mọi addon> --test-enable --test-tags /addon1,/addon2`. Odoo thoát mã 0 kể cả khi test fail, nên CI fail theo dòng log `ERROR|CRITICAL`.
 - **CD thủ công** (`workflow_dispatch`): tích hợp thanh toán không nên tự deploy khi merge. Production dùng GitHub Environment có required reviewer.
 - **Secrets**: không bao giờ nằm trong repo. Key PayOS nhập trong Odoo (`vn.payment.account`, nhóm system) trên từng môi trường. Repo chỉ giữ secret SSH trong GitHub Environment.
