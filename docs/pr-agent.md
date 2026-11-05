@@ -23,4 +23,4 @@ Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test
 
 ## Quy tắc review
 
-Nằm trong env `pr_reviewer.extra_instructions` / `pr_code_suggestions.extra_instructions` của workflow (PR không sửa được). Phần ưu tiên: chữ ký và idempotency của webhook, so khớp số tiền, ACL/`sudo()`, lộ khoá, nhầm tài khoản giữa các cửa hàng, cú pháp view Odoo 19, huỷ thanh toán và polling ở POS JS.
+Nằm trong env `pr_reviewer.extra_instructions` / `pr_code_suggestions.extra_instructions` của workflow (PR không sửa được). Phần ưu tiên: chữ ký và idempotency của webhook, so khớp số tiền, ACL/`sudo()` (kể cả method `pos_*` phải kiểm tra quyền theo `config_id` của cửa hàng), lộ khoá, nhầm tài khoản giữa các cửa hàng, cú pháp view Odoo 19, huỷ thanh toán và polling ở POS JS.
