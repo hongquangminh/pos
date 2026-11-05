@@ -1,7 +1,6 @@
 import time
 
 import requests
-
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
