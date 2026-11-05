@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_account_view_form" model="ir.ui.view">
+        <field name="name">vn.payment.account.form</field>
+        <field name="model">vn.payment.account</field>
+        <field name="arch" type="xml">
+            <form string="Receiving Account">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="provider"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="webhook_url" readonly="1"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="vn_payment_account_view_list" model="ir.ui.view">
+        <field name="name">vn.payment.account.list</field>
+        <field name="model">vn.payment.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="provider"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vn_payment_intent_view_list" model="ir.ui.view">
+        <field name="name">vn.payment.intent.list</field>
+        <field name="model">vn.payment.intent</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state == 'mismatch'" decoration-success="state == 'paid'">
+                <field name="create_date"/>
+                <field name="account_id"/>
+                <field name="config_id"/>
+                <field name="pos_order_ref"/>
+                <field name="amount"/>
+                <field name="paid_amount"/>
+                <field name="provider_ref"/>
+                <field name="provider_txn_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vn_payment_account_action" model="ir.actions.act_window">
+        <field name="name">Receiving Accounts</field>
+        <field name="res_model">vn.payment.account</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="vn_payment_intent_action" model="ir.actions.act_window">
+        <field name="name">QR Payments</field>
+        <field name="res_model">vn.payment.intent</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_vn_payment_account" name="VN QR Receiving Accounts"
+              parent="point_of_sale.menu_point_config_product" action="vn_payment_account_action"
+              groups="base.group_system" sequence="60"/>
+    <menuitem id="menu_vn_payment_intent" name="VN QR Payments"
+              parent="point_of_sale.menu_point_rep" action="vn_payment_intent_action"
+              groups="point_of_sale.group_pos_manager" sequence="60"/>
+</odoo>

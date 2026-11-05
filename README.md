@@ -1,3 +1,31 @@
 # pos
 
 Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
+
+| Module | Role |
+| --- | --- |
+| `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
+| `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature |
+
+## How it works
+
+1. The cashier picks a payment method with *Integrate with* = **Vietnam QR (webhook)**. The POS creates an intent, the adapter creates the PayOS payment, the POS shows the QR.
+2. The customer pays. PayOS calls `/vn_pay/payos/<account_id>/webhook`; the signature is verified with that account's checksum key and the intent becomes `paid` (or `mismatch` if the amount differs).
+3. The server notifies the POS (`pos.config._notify`), the POS reads the state and completes the payment line. The POS also polls every 3 s, and a cron (every 2 min) queries PayOS for intents whose webhook never arrived.
+
+Provider keys are stored on `vn.payment.account` (system group only) and never sent to the POS.
+
+## Setup (per store)
+
+1. Settings of PayOS: create a payment channel, note client ID, API key, checksum key.
+2. *Point of Sale > Configuration > VN QR Receiving Accounts*: create an account, fill the keys, **Register Webhook** (needs a public HTTPS `web.base.url`).
+3. On the payment method: *Integrate with* = Vietnam QR, pick the receiving account. Journal type must be bank. POS currency must be VND.
+
+With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domain): the webhook route is `auth='public'` and cannot choose a database.
+
+## Not done / not verified
+
+- Not run on a real Odoo or PayOS yet. The signature formulas follow the PayOS docs and are covered by unit tests, but not checked against a live payload.
+- Refunds are manual in phase 1 (transfer back, then record it in the POS with a reason).
+- Open question for the live test: whether PayOS signs the sample payload it sends to `/confirm-webhook`. If not, registering the webhook will fail on the 401 and needs a look.
+- Electronic invoices use the standard `l10n_vn_edi_viettel_pos`; nothing is added here.

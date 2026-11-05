@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vn_payment_account_system,vn.payment.account.system,model_vn_payment_account,base.group_system,1,1,1,1
+access_vn_payment_account_manager,vn.payment.account.manager,model_vn_payment_account,point_of_sale.group_pos_manager,1,0,0,0
+access_vn_payment_intent_system,vn.payment.intent.system,model_vn_payment_intent,base.group_system,1,1,1,1
+access_vn_payment_intent_manager,vn.payment.intent.manager,model_vn_payment_intent,point_of_sale.group_pos_manager,1,0,0,0
