@@ -1,10 +1,15 @@
 name: Deploy
 
-# Manual only: pick a ref that already passed CI and the target environment.
+# staging: deploys by itself when CI is green on a push to 19.0 (workflow_run only fires from the default branch).
+# production: manual only, pick a ref that already passed CI.
 # Configure per GitHub Environment (staging, production; add required reviewers on production):
 #   secrets: SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
 #   vars:    SSH_HOST, SSH_USER, ADDONS_DIR (git checkout of this repo on the VPS), UPDATE_CMD
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ['19.0']
   workflow_dispatch:
     inputs:
       environment:
@@ -19,16 +24,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ inputs.environment }}
+  group: deploy-${{ inputs.environment || 'staging' }}
 
 jobs:
   deploy:
+    # Only a green push to 19.0 deploys on its own; PR runs of CI never do.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    environment: ${{ inputs.environment || 'staging' }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.ref }}
       - name: Require green CI on this commit
         env:
           GH_TOKEN: ${{ github.token }}
