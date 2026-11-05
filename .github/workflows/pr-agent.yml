@@ -39,7 +39,16 @@ jobs:
       contents: read
       issues: write        # comment kết quả, reaction
       pull-requests: write # /describe sửa mô tả PR, /improve comment inline
+      statuses: write      # commit status `pr-agent` cho ruleset chặn merge (docs/pr-agent.md)
     steps:
+      - name: Status pr-agent = pending
+        # Chỉ review tự động sau CI mới đặt status; lệnh comment tay không đụng tới. Status chưa tồn tại cũng chặn merge nếu là check bắt buộc.
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=pending -f context=pr-agent -f description='PR-Agent đang review' -f target_url="$RUN_URL"
       - name: Skip a repeated /review or /improve on an already reviewed commit
         id: dedupe
         # Gõ lại đúng lệnh trần trên cùng commit không tốn token (giống marker của /ai-review cũ). Lệnh có tham số luôn chạy.
@@ -130,3 +139,18 @@ jobs:
           PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --silent -f body="PR-Agent chưa chạy xong, [xem run]($RUN_URL)."
+      - name: Status pr-agent = success
+        # Gồm cả PR nháp (bước PR-Agent bị bỏ qua): PR nháp không cần review nên không bị chặn.
+        if: success() && github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=success -f context=pr-agent -f description='PR-Agent đã review' -f target_url="$RUN_URL"
+      - name: Status pr-agent = failure
+        if: failure() && github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=failure -f context=pr-agent -f description='PR-Agent lỗi, chạy lại bằng /review' -f target_url="$RUN_URL"
