@@ -24,3 +24,9 @@ Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test
 ## Quy tắc review
 
 Nằm trong env `pr_reviewer.extra_instructions` / `pr_code_suggestions.extra_instructions` của workflow (PR không sửa được). Phần ưu tiên: chữ ký và idempotency của webhook, so khớp số tiền, ACL/`sudo()` (kể cả method `pos_*` phải kiểm tra quyền theo `config_id` của cửa hàng), lộ khoá, nhầm tài khoản giữa các cửa hàng, cú pháp view Odoo 19, huỷ thanh toán và polling ở POS JS.
+
+## Chặn merge (ruleset)
+
+Workflow đăng commit status `pr-agent` lên commit của PR: `pending` khi review bắt đầu, `success` khi xong (kể cả PR nháp bị bỏ qua), `failure` khi lỗi. Ruleset trên `19.0` nên yêu cầu 3 check: `lint`, `test`, `pr-agent`. Status chưa tồn tại (CI chưa xong hoặc đỏ, review chưa chạy) cũng chặn merge. Chạy lại khi `failure`: comment `/review` không đổi status, nên push commit mới để CI và review chạy lại. PR từ fork không có status nên không merge được qua ruleset.
+
+**Ruleset chỉ có hiệu lực khi tài khoản chủ repo lên GitHub Pro (hoặc repo thuộc organization gói Team).** Gói Free + repo private: ruleset tạo được nhưng không áp dụng.
