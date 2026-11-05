@@ -13,6 +13,8 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 2. The customer pays. PayOS calls `/vn_pay/payos/<account_id>/webhook`; the signature is verified with that account's checksum key and the intent becomes `paid` (or `mismatch` if the amount differs).
 3. The server notifies the POS (`pos.config._notify`), the POS reads the state and completes the payment line. The POS also polls every 3 s, and a cron (every 2 min) queries PayOS for intents whose webhook never arrived.
 
+Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks PayOS immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
+
 Provider keys are stored on `vn.payment.account` (system group only) and never sent to the POS.
 
 ## Setup (per store)

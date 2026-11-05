@@ -22,8 +22,14 @@ class VnPaymentIntent(models.Model):
     account_id = fields.Many2one('vn.payment.account', required=True, index=True, ondelete='restrict')
     config_id = fields.Many2one('pos.config', required=True, index=True)
     payment_method_id = fields.Many2one('pos.payment.method')
+    session_id = fields.Many2one('pos.session')
+    # The order and payment line only exist in the browser when the QR is requested, so they are
+    # identified by uuid and linked to the real records when the POS syncs them (see pos_payment.py).
     pos_line_uuid = fields.Char(index=True)
+    pos_order_uuid = fields.Char()
     pos_order_ref = fields.Char()
+    pos_order_id = fields.Many2one('pos.order', ondelete='set null')
+    pos_payment_id = fields.Many2one('pos.payment', ondelete='set null')
     amount = fields.Integer(required=True, help="VND, no minor unit.")
     state = fields.Selection([
         ('pending', 'Pending'),
@@ -52,7 +58,7 @@ class VnPaymentIntent(models.Model):
             raise AccessError(_("Only Point of Sale users can use this."))
 
     @api.model
-    def pos_create(self, payment_method_id, config_id, line_uuid, order_ref, amount):
+    def pos_create(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount):
         self._check_pos_user()
         config = self.env['pos.config'].sudo().browse(config_id).exists()
         method = self.env['pos.payment.method'].sudo().browse(payment_method_id).exists()
@@ -67,17 +73,23 @@ class VnPaymentIntent(models.Model):
         if amount <= 0:
             raise UserError(_("The amount to pay must be positive."))
 
+        # The line uuid survives a browser reload, so a retry after F5 gets the same QR, or the
+        # already-paid answer, instead of a second charge.
         for old in self.sudo().search([
-            ('config_id', '=', config.id), ('pos_line_uuid', '=', line_uuid), ('state', '=', 'pending'),
+            ('config_id', '=', config.id), ('pos_line_uuid', '=', line_uuid), ('state', 'in', ('pending', 'paid')),
         ]):
             if old.amount == amount:
-                return old._pos_payload()  # client retry: same QR
+                return old._pos_payload()
+            if old.state == 'paid':
+                raise UserError(_("This line was already paid by QR for a different amount."))
             old._cancel()
         intent = self.sudo().create({
             'account_id': account.id,
             'config_id': config.id,
+            'session_id': config.current_session_id.id,
             'payment_method_id': method.id,
             'pos_line_uuid': line_uuid,
+            'pos_order_uuid': order_uuid,
             'pos_order_ref': order_ref,
             'amount': amount,
         })
@@ -99,12 +111,34 @@ class VnPaymentIntent(models.Model):
         self.sudo().browse(intent_id)._cancel()
         return self.pos_get_state(intent_id)
 
+    @api.model
+    def pos_cancel_line(self, config_id, line_uuid):
+        """Cancel by line uuid, for when the browser lost the intent id (reload)."""
+        self._check_pos_user()
+        self.env['pos.config'].browse(config_id).check_access('read')
+        self.sudo().search([
+            ('config_id', '=', config_id), ('pos_line_uuid', '=', line_uuid), ('state', '=', 'pending'),
+        ])._cancel()
+        return True
+
+    @api.model
+    def pos_check(self, intent_id):
+        """'Check now' button: ask the provider instead of waiting for the webhook or the cron."""
+        self.pos_get_state(intent_id)  # access check
+        intent = self.sudo().browse(intent_id)
+        if intent.state == 'pending':
+            intent._apply_query()
+        return intent._pos_payload()
+
     def _pos_payload(self):
         self.ensure_one()
         qr_image = False
         if self.qr_code:
             qr_image = f"/report/barcode/?barcode_type=QR&value={quote(self.qr_code, safe='')}&width=256&height=256"
-        return {'id': self.id, 'state': self.state, 'amount': self.amount, 'qr_image': qr_image}
+        return {
+            'id': self.id, 'state': self.state, 'amount': self.amount,
+            'order_ref': self.pos_order_ref, 'qr_image': qr_image,
+        }
 
     # ---- state changes --------------------------------------------------------
 

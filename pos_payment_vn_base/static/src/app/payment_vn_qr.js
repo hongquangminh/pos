@@ -7,11 +7,13 @@ import { VnQrDialog } from "./vn_qr_dialog";
 const POLL_MS = 3000;
 const GIVE_UP_MS = 20 * 60 * 1000;
 const FAILED = ["cancelled", "expired", "mismatch"];
+const MODEL = "vn.payment.intent";
 
 export class PaymentVnQr extends PaymentInterface {
     setup() {
         super.setup(...arguments);
         this.active = new Map(); // line uuid -> { intentId, apply }
+        this.known = new Set(); // intents this terminal created: only these are worth an alert
         // The bus only says "something changed": the state itself is read through an RPC.
         this.pos.data.connectWebSocket("VN_PAYMENT_UPDATE", ({ id }) => this._refresh(id));
     }
@@ -21,10 +23,11 @@ export class PaymentVnQr extends PaymentInterface {
         const line = order.payment_ids.find((l) => l.uuid === uuid);
         let intent;
         try {
-            intent = await this.pos.data.call("vn.payment.intent", "pos_create", [
+            intent = await this.pos.data.call(MODEL, "pos_create", [
                 this.payment_method_id.id,
                 this.pos.config.id,
                 uuid,
+                order.uuid,
                 order.name,
                 line.amount,
             ]);
@@ -32,15 +35,22 @@ export class PaymentVnQr extends PaymentInterface {
             this._alert(error);
             return false;
         }
+        this.known.add(intent.id);
+        if (intent.state === "paid") {
+            // Reload after the customer already paid: do not show a QR again.
+            return true;
+        }
         return this._wait(uuid, intent, line);
     }
 
     async sendPaymentCancel(order, uuid) {
         const entry = this.active.get(uuid);
         if (!entry) {
+            // The browser was reloaded: the intent id is lost, the line uuid is not.
+            await this.pos.data.call(MODEL, "pos_cancel_line", [this.pos.config.id, uuid]);
             return true;
         }
-        const intent = await this.pos.data.call("vn.payment.intent", "pos_cancel", [entry.intentId]);
+        const intent = await this.pos.data.call(MODEL, "pos_cancel", [entry.intentId]);
         entry.apply(intent);
         return intent.state !== "paid";
     }
@@ -58,6 +68,10 @@ export class PaymentVnQr extends PaymentInterface {
                 done = true;
                 clearInterval(timer);
                 this.active.delete(uuid);
+                if (ok) {
+                    this.known.delete(intent.id); // the late bus message must not alert
+                }
+                line.qrPaymentData = undefined; // customer display back to normal
                 closeDialog?.();
                 resolve(ok);
             };
@@ -66,9 +80,8 @@ export class PaymentVnQr extends PaymentInterface {
                     finish(true);
                 } else if (FAILED.includes(state.state)) {
                     if (state.state === "mismatch") {
-                        this._alert(
-                            _t("The amount received does not match this payment. Check the QR payments report before retrying.")
-                        );
+                        this.known.delete(intent.id);
+                        this._alertMismatch(state);
                     }
                     finish(false);
                 }
@@ -80,38 +93,76 @@ export class PaymentVnQr extends PaymentInterface {
                 }
                 await this._refresh(intent.id);
             }, POLL_MS);
+            const amount = this.env.utils.formatCurrency(line.amount);
+            // Same QR on the customer display (it reads the selected payment line).
+            line.qrPaymentData = { name: this.payment_method_id.name, amount, qrCode: intent.qr_image };
             closeDialog = this.env.services.dialog.add(
                 VnQrDialog,
                 {
                     title: this.payment_method_id.name,
                     qrImage: intent.qr_image,
-                    amount: this.env.utils.formatCurrency(line.amount),
+                    amount,
                     message: _t("Waiting for the customer's payment"),
                     cancelLabel: _t("Cancel payment"),
+                    checkLabel: _t("Check payment status"),
                     onCancel: async () => {
                         try {
-                            apply(await this.pos.data.call("vn.payment.intent", "pos_cancel", [intent.id]));
+                            apply(await this.pos.data.call(MODEL, "pos_cancel", [intent.id]));
+                        } catch (error) {
+                            this._alert(error);
+                        }
+                    },
+                    // Customer says "I paid" and the webhook is late: ask the provider now.
+                    onCheck: async () => {
+                        try {
+                            apply(await this.pos.data.call(MODEL, "pos_check", [intent.id]));
                         } catch (error) {
                             this._alert(error);
                         }
                     },
                 },
                 // Closing the dialog any other way (Esc) must not leave a live QR behind.
-                { onClose: () => !done && this.pos.data.call("vn.payment.intent", "pos_cancel", [intent.id]).then(apply, () => {}) }
+                { onClose: () => !done && this.pos.data.call(MODEL, "pos_cancel", [intent.id]).then(apply, () => {}) }
             );
         });
     }
 
     async _refresh(intentId) {
         const entry = [...this.active.values()].find((e) => e.intentId === intentId);
-        if (!entry) {
+        let state;
+        try {
+            state = await this.pos.data.call(MODEL, "pos_get_state", [intentId]);
+        } catch {
+            return; // Offline blip: the next poll or bus message retries.
+        }
+        if (entry) {
+            return entry.apply(state);
+        }
+        // No line is waiting for it: money arrived after cancel/expiry, or after a reload.
+        if (!this.known.has(intentId)) {
             return;
         }
-        try {
-            entry.apply(await this.pos.data.call("vn.payment.intent", "pos_get_state", [intentId]));
-        } catch {
-            // Offline blip: the next poll or bus message retries.
+        if (state.state === "mismatch") {
+            this.known.delete(intentId);
+            this._alertMismatch(state);
+        } else if (state.state === "paid") {
+            this.known.delete(intentId);
+            this._alert(
+                _t("Order %(order)s: the customer's payment of %(amount)s arrived. Press the payment line again to complete it.", {
+                    order: state.order_ref,
+                    amount: this.env.utils.formatCurrency(state.amount),
+                })
+            );
         }
+    }
+
+    _alertMismatch(state) {
+        this._alert(
+            _t("Order %(order)s: money was received (%(amount)s expected) but it does not match this payment. Check the QR payments report and refund manually if needed.", {
+                order: state.order_ref,
+                amount: this.env.utils.formatCurrency(state.amount),
+            })
+        );
     }
 
     _alert(error) {
