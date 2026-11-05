@@ -28,7 +28,7 @@ class VnPaymentController(http.Controller):
         result = account._parse_webhook(payload)
         if result:
             intent = request.env['vn.payment.intent'].sudo().search([
-                ('account_id', '=', account.id), ('provider_ref', '=', result['provider_ref']),
+                ('provider_ref', '=', result['provider_ref']),
             ], limit=1)
             if intent:
                 intent._mark_paid(result['txn_id'], result['amount'], payload)

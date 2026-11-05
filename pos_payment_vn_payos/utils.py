@@ -1,7 +1,7 @@
 """PayOS signatures. Pure functions, no Odoo import, so they can be tested alone.
 
-Formulas follow https://payos.vn/docs/api/ and the webhook signature page. They have NOT been
-checked against a live PayOS payload yet (Phase 0 of the plan): do that before go-live.
+Formulas follow https://payos.vn/docs/api/ and the webhook signature page. They are not yet
+checked against a live PayOS payload (Phase 0 of the plan), so do that before go-live.
 """
 import hashlib
 import hmac
