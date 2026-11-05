@@ -13,7 +13,7 @@ Chỉ owner/member/collaborator comment mới được chạy. Gõ lại `/revie
 
 ## Tự động `/review`
 
-Không cần comment: `/review` tự chạy khi PR được mở, mở lại, chuyển từ nháp sang sẵn sàng review, và khi có commit mới. Kết quả cập nhật vào cùng một comment. Bỏ qua: PR nháp, PR từ fork (workflow có secret), commit merge và commit của bot. Mỗi lần push tốn một lần gọi model (khoảng 1–6 phút); commit mới huỷ lần review đang chạy dở của PR đó. Workflow chạy bằng `pull_request_target`, nên quy tắc review lấy từ nhánh đích và PR không sửa được. Tắt tự động: đặt `github_action_config.auto_review: 'false'` và `handle_push_trigger: 'false'` trong workflow.
+Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test) xanh** trên PR. Mỗi commit mới chạy CI lại, nên review cũng chạy lại, cập nhật vào cùng một comment. CI đỏ hoặc bị huỷ thì không có review tự động (vẫn comment `/review` tay được). Bỏ qua: PR nháp, PR từ fork, push trực tiếp lên `19.0`. Review đến chậm hơn CI khoảng 1–2 phút, tổng cộng vài phút sau mỗi lần push; mỗi lần tốn một lần gọi model, và CI mới xong thì huỷ lần review đang chạy dở của PR đó. Workflow chạy bằng `workflow_run` (đọc từ nhánh mặc định, không checkout code của PR), nên quy tắc review PR không sửa được. Tắt tự động: đặt `github_action_config.auto_review: 'false'` trong workflow.
 
 ## Cấu hình một lần
 
