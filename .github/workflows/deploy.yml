@@ -55,4 +55,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy "$TARGET" 'bash -s' -- "$ADDONS_DIR" "$(git rev-parse HEAD)" "$UPDATE_CMD" < deploy/deploy.sh
+          # ssh joins its arguments with spaces and the remote shell splits them again: quote each one (%q).
+          ssh -i ~/.ssh/id_deploy "$TARGET" \
+            "bash -s -- $(printf %q "$ADDONS_DIR") $(printf %q "$(git rev-parse HEAD)") $(printf %q "$UPDATE_CMD")" \
+            < deploy/deploy.sh
