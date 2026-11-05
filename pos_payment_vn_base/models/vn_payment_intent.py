@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
-# shortcut: a pending intent is expired after a fixed day, make it a field on the account if stores need different values.
+# shortcut: pending intents expire after a fixed time; make it a field on the account if stores need different values.
 EXPIRE_AFTER = timedelta(days=1)
 
 
