@@ -38,6 +38,19 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
    ```
    `ADDONS_DIR` (ví dụ `~/odoo-workspace/19.0/extra-addons/pos`, git clone của repo này) phải nằm trong `addons_path` của file cấu hình Odoo.
 
+### Lần đầu trên VPS (thư mục chưa tồn tại)
+
+Làm một lần bằng tay trên mỗi VPS, bằng user chạy Odoo:
+
+```
+ssh-keygen -t ed25519 -f ~/.ssh/pos_deploy_key -N ""      # thêm public key vào repo: Settings > Deploy keys (read-only)
+GIT_SSH_COMMAND="ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes" \
+  git clone git@github.com:hongquangminh/pos.git ~/odoo-workspace/19.0/extra-addons/pos
+git -C ~/odoo-workspace/19.0/extra-addons/pos config core.sshCommand "ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes"
+```
+
+Sau đó thêm thư mục vào `addons_path`, restart Odoo, rồi cài hai module một lần (Apps, hoặc `odoo-bin -d <db> -i pos_payment_vn_base,pos_payment_vn_payos --stop-after-init`). `-u` trong `UPDATE_CMD` chỉ cập nhật module đã cài, không cài mới.
+
 ## Chưa làm (có chủ đích)
 
 - Coverage: image chính thức không có `coverage`; thêm khi cần ngưỡng.
