@@ -38,7 +38,7 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
    `--no-http` để tiến trình cập nhật không đụng cổng 8170 của service đang chạy. User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
    Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
 
-Thư viện Python bổ sung nằm ở `requirements.txt` của repo. `rlPyCairo` cần `pycairo` và pycairo build từ source, nên VPS cần một lần `sudo apt install -y libcairo2-dev pkg-config python3-dev` (pip không cài được gói hệ thống). Thiếu `ODOO_PYTHON` thì deploy bỏ qua bước pip.
+Module không cần thư viện Python ngoài requirements của Odoo (QR sinh bằng `qrcode`). Nếu sau này thêm `requirements.txt` ở gốc repo, đặt `ODOO_PYTHON` để deploy chạy `pip install -r`; thiếu `ODOO_PYTHON` hoặc thiếu file thì deploy bỏ qua bước pip.
 
 ### Lần đầu trên VPS (thư mục chưa tồn tại)
 

@@ -1,9 +1,13 @@
 {
-    'name': 'POS Vietnam QR Payment (base)',
+    'name': 'POS Vietnam QR Pay',
     'version': '19.0.1.0.0',
     'category': 'Sales/Point of Sale',
-    'summary': 'Webhook-confirmed bank QR payments in POS for Vietnamese providers',
+    'summary': 'Bank QR payments in POS, confirmed by provider webhook (Vietnam)',
+    'author': 'M4X Solutions',
+    'website': 'https://m4x.id.vn',
+    'support': 'minhhong.erp@gmail.com',
     'depends': ['point_of_sale'],
+    'external_dependencies': {'python': ['qrcode']},
     'data': [
         'security/ir.model.access.csv',
         'data/ir_cron.xml',
@@ -15,5 +19,8 @@
             'pos_payment_vn_base/static/src/**/*',
         ],
     },
-    'license': 'LGPL-3',
+    'images': ['static/description/banner.png'],
+    'price': 49.0,
+    'currency': 'EUR',
+    'license': 'OPL-1',
 }

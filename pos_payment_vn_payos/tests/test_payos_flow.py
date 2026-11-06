@@ -78,3 +78,7 @@ class TestPayosWebhook(HttpCase):
         self.assertFalse(self.intent._close('cancelled'))
         self.intent.invalidate_recordset()
         self.assertEqual(self.intent.state, 'paid')
+
+    def test_pos_payload_qr_is_inline_svg(self):
+        self.intent.qr_code = '00020101021238570010A000000727'
+        self.assertTrue(self.intent._pos_payload()['qr_image'].startswith('data:image/svg+xml;base64,'))

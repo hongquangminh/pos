@@ -1,9 +1,15 @@
 {
-    'name': 'POS Vietnam QR Payment: PayOS',
+    'name': 'POS VN QR Pay: PayOS',
     'version': '19.0.1.0.0',
     'category': 'Sales/Point of Sale',
-    'summary': 'PayOS adapter for pos_payment_vn_base',
+    'summary': 'PayOS adapter for POS Vietnam QR Pay',
+    'author': 'M4X Solutions',
+    'website': 'https://m4x.id.vn',
+    'support': 'minhhong.erp@gmail.com',
     'depends': ['pos_payment_vn_base'],
     'data': ['views/vn_payment_account_views.xml'],
-    'license': 'LGPL-3',
+    'images': ['static/description/banner.png'],
+    'price': 29.0,
+    'currency': 'EUR',
+    'license': 'OPL-1',
 }

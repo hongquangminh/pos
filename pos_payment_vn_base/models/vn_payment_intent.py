@@ -1,8 +1,11 @@
+import base64
+import io
 import json
 import logging
 from datetime import timedelta
-from urllib.parse import quote
 
+import qrcode
+import qrcode.image.svg
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -136,13 +139,18 @@ class VnPaymentIntent(models.Model):
 
     def _pos_payload(self):
         self.ensure_one()
-        qr_image = False
-        if self.qr_code:
-            qr_image = f"/report/barcode/?barcode_type=QR&value={quote(self.qr_code, safe='')}&width=256&height=256"
         return {
             'id': self.id, 'state': self.state, 'amount': self.amount,
-            'order_ref': self.pos_order_ref, 'qr_image': qr_image,
+            'order_ref': self.pos_order_ref, 'qr_image': self._qr_data_uri(),
         }
+
+    def _qr_data_uri(self):
+        """Inline SVG, so the POS needs neither `/report/barcode` nor reportlab's Cairo backend."""
+        if not self.qr_code:
+            return False
+        buffer = io.BytesIO()
+        qrcode.make(self.qr_code, image_factory=qrcode.image.svg.SvgPathImage).save(buffer)
+        return 'data:image/svg+xml;base64,' + base64.b64encode(buffer.getvalue()).decode()
 
     # ---- state changes --------------------------------------------------------
 

@@ -31,9 +31,12 @@ Provider keys are stored on `vn.payment.account` (system group only) and never s
 
 With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domain): the webhook route is `auth='public'` and cannot choose a database.
 
-## Not done / not verified
+## Status
 
-- Not run on a real Odoo or PayOS yet. The signature formulas follow the PayOS docs and are covered by unit tests, but not checked against a live payload.
+- First real PayOS payment passed on staging on 2026-11-05 (2.000đ): the webhook closed the dialog and the payload matched the code's assumptions. The edge cases of the staging guide (cancel, expiry, short/late payment, replay, F5, several accounts) are still being run before release.
 - Refunds are manual in phase 1 (transfer back, then record it in the POS with a reason).
-- Open question for the live test: whether PayOS signs the sample payload it sends to `/confirm-webhook`. If not, registering the webhook will fail on the 401 and needs a look.
 - Electronic invoices use the standard `l10n_vn_edi_viettel_pos`; nothing is added here.
+
+## Odoo Apps
+
+Both modules are `OPL-1`, priced in EUR in the manifests (`pos_payment_vn_base` 49, `pos_payment_vn_payos` 29), author M4X Solutions. The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.

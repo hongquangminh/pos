@@ -1,0 +1,69 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">POS Vietnam QR Pay</h2>
+        <h3 class="oe_slogan">Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider instead of the cashier's eyes.</h3>
+        <img class="img img-fluid" src="banner.png" alt="POS Vietnam QR Pay"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>How it works</h2>
+        <ol>
+            <li>The cashier picks a payment method set to <b>Vietnam QR (webhook)</b>.</li>
+            <li>The POS creates a payment with your provider and shows the QR code, also on the customer display.</li>
+            <li>The customer pays with any Vietnamese banking app.</li>
+            <li>The provider calls Odoo (webhook, signature verified). The POS closes the dialog and completes the payment line by itself.</li>
+        </ol>
+        <p>This module is the framework. It needs <b>one provider adapter</b> to work; install
+            <b>POS VN QR Pay: PayOS</b> for PayOS. More adapters can be added without touching this module.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Features</h2>
+        <ul>
+            <li>One receiving account per store or channel (<i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>), so every store can collect into its own bank account.</li>
+            <li>Webhook confirmation, with a 3-second POS poll, a <i>Check payment status</i> button and a cron that re-queries the provider when a webhook never arrives.</li>
+            <li>A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.</li>
+            <li>Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.</li>
+            <li>Money that arrives after a cancel or expiry, or with a different amount, is recorded as <b>mismatch</b> and the cashier is alerted with the order reference. Replays of the same transaction change nothing.</li>
+            <li>QR payments report listing every attempt and its state (pending, paid, mismatch, cancelled, expired).</li>
+            <li>Provider keys are stored in a field restricted to the system group and are never sent to the browser.</li>
+            <li>Works on Odoo Community and Enterprise. Amounts are whole VND. English and Vietnamese (vi) translations.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 with <b>Point of Sale</b>, the POS currency set to VND.</li>
+            <li>A <b>public HTTPS</b> <code>web.base.url</code>, so the provider can reach the webhook. With several databases on one Odoo, set <code>--db-filter</code>.</li>
+            <li>An account with the payment provider (for PayOS: a payment channel with client ID, API key and checksum key).</li>
+            <li>A self-hosted Odoo or Odoo.sh. Odoo Online does not allow third-party apps.</li>
+        </ul>
+        <h3>External service and data</h3>
+        <p>The provider adapter calls the provider's API from your Odoo server. For each QR payment it sends the amount in VND, a generated order code, a short description and your POS URL for the return and cancel links. No customer personal data is sent. Webhook payloads from the provider are stored on the payment record for audit.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Limitations</h2>
+        <ul>
+            <li><b>Refunds are manual:</b> the cashier transfers the money back and records it in the POS with a reason. Automatic refunds are not included.</li>
+            <li>Electronic invoicing is not part of this module; use your localization's standard modules.</li>
+            <li>This module is not affiliated with any payment provider.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>

@@ -1,0 +1,22 @@
+# Vietnamese translation for pos_payment_vn_payos
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "PayOS is not reachable: %s"
+msgstr "Không kết nối được PayOS: %s"
+
+msgid "PayOS refused the request: %s"
+msgstr "PayOS từ chối yêu cầu: %s"
+
+msgid "Webhook registered: %s"
+msgstr "Đã đăng ký webhook: %s"
+
+msgid "Register Webhook"
+msgstr "Đăng ký webhook"
+
