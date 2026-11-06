@@ -1,0 +1,81 @@
+# Vietnamese translation for pos_payment_vn_base
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Transfer %s back to the customer by hand, then confirm."
+msgstr "Chuyển khoản trả %s cho khách bằng tay, rồi xác nhận."
+
+msgid "Transfer done"
+msgstr "Đã chuyển khoản"
+
+msgid "Waiting for the customer's payment"
+msgstr "Đang chờ khách thanh toán"
+
+msgid "Cancel payment"
+msgstr "Huỷ thanh toán"
+
+msgid "Check payment status"
+msgstr "Kiểm tra trạng thái thanh toán"
+
+msgid "Order %(order)s: the customer's payment of %(amount)s arrived. Press the payment line again to complete it."
+msgstr "Đơn %(order)s: đã nhận thanh toán %(amount)s của khách. Bấm lại dòng thanh toán để hoàn tất."
+
+msgid "Order %(order)s: money was received (%(amount)s expected) but it does not match this payment. Check the QR payments report and refund manually if needed."
+msgstr "Đơn %(order)s: đã nhận tiền (cần %(amount)s) nhưng không khớp với khoản thanh toán này. Kiểm tra báo cáo Thanh toán QR và hoàn tiền thủ công nếu cần."
+
+msgid "Vietnam QR payment"
+msgstr "Thanh toán QR Việt Nam"
+
+msgid "An error occurred."
+msgstr "Đã xảy ra lỗi."
+
+msgid "Only Point of Sale users can use this."
+msgstr "Chỉ người dùng Điểm bán lẻ mới dùng được chức năng này."
+
+msgid "This payment method is not available on this Point of Sale."
+msgstr "Phương thức thanh toán này không có trên điểm bán lẻ này."
+
+msgid "This payment method is not configured for Vietnam QR."
+msgstr "Phương thức thanh toán này chưa được cấu hình cho QR Việt Nam."
+
+msgid "Vietnam QR payments require the Point of Sale currency to be VND."
+msgstr "Thanh toán QR Việt Nam yêu cầu tiền tệ của Điểm bán lẻ là VND."
+
+msgid "The amount to pay must be positive."
+msgstr "Số tiền thanh toán phải lớn hơn 0."
+
+msgid "This line was already paid by QR for a different amount."
+msgstr "Dòng này đã được thanh toán bằng QR với số tiền khác."
+
+msgid "Payment not found."
+msgstr "Không tìm thấy giao dịch thanh toán."
+
+msgid "A Vietnam QR payment method needs a receiving account."
+msgstr "Phương thức thanh toán QR Việt Nam cần có tài khoản nhận tiền."
+
+msgid "Order %(order)s: the QR payment of %(amount)s has no confirmed transfer. Use another payment method or wait for the confirmation."
+msgstr "Đơn %(order)s: khoản thanh toán QR %(amount)s chưa có chuyển khoản được xác nhận. Hãy dùng phương thức khác hoặc chờ xác nhận."
+
+msgid "Vietnam QR (webhook)"
+msgstr "QR Việt Nam (webhook)"
+
+msgid "Receiving Account"
+msgstr "Tài khoản nhận tiền"
+
+msgid "Receiving Accounts"
+msgstr "Tài khoản nhận tiền"
+
+msgid "QR Payments"
+msgstr "Thanh toán QR"
+
+msgid "VN QR Receiving Accounts"
+msgstr "Tài khoản nhận tiền QR VN"
+
+msgid "VN QR Payments"
+msgstr "Thanh toán QR VN"

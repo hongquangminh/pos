@@ -1,0 +1,43 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">POS VN QR Pay: PayOS</h2>
+        <h3 class="oe_slogan">PayOS adapter for POS Vietnam QR Pay: the customer scans a QR in the POS, PayOS confirms the transfer by webhook.</h3>
+        <img class="img img-fluid" src="banner.png" alt="POS VN QR Pay: PayOS"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>PayOS as a provider on <i>VN QR Receiving Accounts</i>: client ID, API key and checksum key per store.</li>
+            <li>Payment links created, queried and cancelled through the PayOS API; link lifetime 15 minutes.</li>
+            <li>Webhook signature verified with the account's checksum key. A <b>Register Webhook</b> button sends your webhook URL to PayOS.</li>
+            <li>Polling fallback: if the webhook is lost, a cron asks PayOS for the payment status.</li>
+        </ul>
+        <p><b>Requires the module POS Vietnam QR Pay</b> (separate app), which provides the POS interface, safety rules and reports.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <ol>
+            <li>In your PayOS dashboard, create a payment channel and note the client ID, API key and checksum key.</li>
+            <li>In Odoo: <i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>, create an account with provider PayOS and fill in the keys.</li>
+            <li>Press <b>Register Webhook</b> (needs a public HTTPS <code>web.base.url</code>).</li>
+            <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
+        </ol>
+        <h3>External service and data</h3>
+        <p>Requires a PayOS merchant account. The module sends to PayOS, from your Odoo server, the amount in VND, a generated order code, a short description and your POS URL. No customer personal data is sent. PayOS does not offer a sandbox, so test with a small real amount on a separate receiving account.</p>
+        <h3>Limitations</h3>
+        <p>Refunds are manual. This module is not affiliated with or endorsed by PayOS.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
