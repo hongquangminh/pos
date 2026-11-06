@@ -27,4 +27,10 @@ From your Odoo server: the amount in VND, a generated order code, a short descri
 
 PayOS has no sandbox, so test with a small real amount on a separate receiving account (check your channel's minimum amount; it was 2.000 VND on the channel we tested). Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
 
-Refunds are manual. Not affiliated with or endorsed by PayOS.
+Refunds are manual.
+
+## Disclaimer
+
+This product is developed by a third party and is not an official product of payOS.
+
+Sản phẩm này được phát triển bởi bên thứ ba, không phải là sản phẩm chính thức của payOS.
