@@ -79,4 +79,3 @@ msgstr "Tài khoản nhận tiền QR VN"
 
 msgid "VN QR Payments"
 msgstr "Thanh toán QR VN"
-
