@@ -1,21 +1,35 @@
-# Vietnamese translation for pos_payment_vn_payos
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pos_payment_vn_payos
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#. module: pos_payment_vn_payos
+#. odoo-python
+#: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
 msgid "PayOS is not reachable: %s"
 msgstr "Không kết nối được PayOS: %s"
 
+#. module: pos_payment_vn_payos
+#. odoo-python
+#: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
 msgid "PayOS refused the request: %s"
 msgstr "PayOS từ chối yêu cầu: %s"
 
+#. module: pos_payment_vn_payos
+#. odoo-python
+#: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
 msgid "Webhook registered: %s"
 msgstr "Đã đăng ký webhook: %s"
 
+#. module: pos_payment_vn_payos
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_payos.vn_payment_account_view_form_payos
 msgid "Register Webhook"
 msgstr "Đăng ký webhook"
