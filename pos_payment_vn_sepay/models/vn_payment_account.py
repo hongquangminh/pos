@@ -10,12 +10,14 @@ from odoo.exceptions import UserError, ValidationError
 
 from .. import utils
 
-SEPAY_API = 'https://my.sepay.vn/userapi'
+# API v2 is the same on both sides, only the host and the token differ (a Test Mode token only works on the sandbox).
+SEPAY_API = {'live': 'https://userapi.sepay.vn/v2', 'test': 'https://userapi-sandbox.sepay.vn/v2'}
 TIMEOUT = 10
 VN_TZ = ZoneInfo('Asia/Ho_Chi_Minh')
 # shortcut: the polling fallback fetches everything since the intent was created (one call per pending
 # intent, filtered locally by code). Upgrade to one call per account if a store has many pending QRs at once.
 QUERY_MARGIN = timedelta(minutes=5)
+QUERY_PAGES = 5  # x 100 transactions
 
 
 class VnPaymentAccount(models.Model):
@@ -33,9 +35,14 @@ class VnPaymentAccount(models.Model):
         string="Webhook API Key", groups='base.group_system', copy=False,
         default=lambda self: secrets.token_urlsafe(24),
         help="Paste it into the SePay webhook (authentication: API Key).")
+    sepay_environment = fields.Selection(
+        [('live', 'Live'), ('test', 'Test Mode (sandbox)')], string="API Environment", default='live', required=True,
+        help="Which SePay API the API token belongs to. Tokens do not work across environments. "
+             "The webhook is configured in SePay and does not depend on this.")
     sepay_api_token = fields.Char(
         string="API Token", groups='base.group_system',
-        help="Optional. SePay > Company > API Access. Lets Odoo ask SePay for transactions when a webhook is lost.")
+        help="Optional. SePay > Company > API Access (in Test Mode for a sandbox token). "
+             "Lets Odoo ask SePay for transactions when a webhook is lost.")
 
     @api.constrains('sepay_code_prefix', 'sepay_account_number')
     def _check_sepay_fields(self):
@@ -51,13 +58,20 @@ class VnPaymentAccount(models.Model):
         self.ensure_one()
         try:
             response = requests.get(
-                f"{SEPAY_API}{path}", params=params, timeout=TIMEOUT,
+                f"{SEPAY_API[self.sepay_environment]}{path}", params=params, timeout=TIMEOUT,
                 headers={'Authorization': f"Bearer {self.sudo().sepay_api_token}"})
-            body = response.json()
-        except (requests.RequestException, ValueError) as error:
+        except requests.RequestException as error:
             raise UserError(_("SePay is not reachable: %s", error)) from error
-        if response.status_code != 200 or body.get('status') != 200:
-            raise UserError(_("SePay refused the request: %s", body.get('error') or response.status_code))
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        if response.status_code != 200 or body.get('status') != 'success':
+            if response.status_code == 401:
+                raise UserError(_(
+                    "SePay rejected the API token (HTTP 401). Check that the API Environment (Live or Test Mode) "
+                    "is the one the token was created in."))
+            raise UserError(_("SePay refused the request (HTTP %s): %s", response.status_code, body.get('message')))
         return body
 
     # ---- adapter hooks --------------------------------------------------------
@@ -95,14 +109,20 @@ class VnPaymentAccount(models.Model):
             return nothing
         since = fields.Datetime.to_datetime(intent.create_date) - QUERY_MARGIN
         # Times in the SePay API are Vietnam local time. Matching is by code, the date only narrows the list.
-        since = since.replace(tzinfo=UTC).astimezone(VN_TZ).strftime('%Y-%m-%d %H:%M:%S')
-        body = self._sepay_get('/transactions/list', {'transaction_date_min': since})
-        for tx in sorted(body.get('transactions') or [], key=lambda t: int(t['id'])):
-            code = utils.find_code(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
-            amount = int(round(float(tx.get('amount_in') or 0)))
-            if code == intent.provider_ref and amount > 0 \
-                    and self._sepay_match(tx.get('sub_account'), tx.get('account_number')):
-                return {'paid': True, 'amount': amount, 'txn_id': str(tx['id']), 'cancelled': False}
+        params = {
+            'transaction_date_from': since.replace(tzinfo=UTC).astimezone(VN_TZ).strftime('%Y-%m-%d %H:%M:%S'),
+            'transfer_type': 'in', 'transaction_date_sort': 'asc', 'per_page': 100,
+        }
+        for page in range(1, QUERY_PAGES + 1):
+            body = self._sepay_get('/transactions', {**params, 'page': page})
+            for tx in body['data']:
+                code = utils.find_code(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
+                if code == intent.provider_ref and tx['amount_in'] > 0 \
+                        and self._sepay_match(tx.get('va'), tx.get('account_number')):
+                    # No `txn_id`: v2 ids are UUIDs, the webhook's are numbers. The webhook names the payment later.
+                    return {'paid': True, 'amount': int(tx['amount_in']), 'txn_id': None, 'cancelled': False}
+            if not body['meta']['pagination']['has_more']:
+                break
         return nothing
 
     def _verify_webhook(self, payload, headers, raw_body):
@@ -140,8 +160,11 @@ class VnPaymentAccount(models.Model):
 
     def action_sepay_check_token(self):
         self.ensure_one()
-        count = self._sepay_get('/transactions/count').get('count_transactions')
+        body = self._sepay_get('/bank-accounts', {'per_page': 1})
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
-            'params': {'message': _("SePay API token works (%s transactions).", count), 'type': 'success'},
+            'params': {
+                'message': _("SePay API token works (%s bank accounts).", body['meta']['pagination']['total']),
+                'type': 'success',
+            },
         }

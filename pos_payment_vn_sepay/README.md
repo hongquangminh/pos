@@ -24,7 +24,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 2. In SePay > *Company > General settings > Payment code structure*, turn on payment code recognition with prefix `POS` (2 to 5 letters; the same prefix goes on the Odoo account). Recognition is optional: the module also searches the transfer content when SePay's `code` field is empty.
 3. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **SePay**: bank, account number, code prefix. Copy the generated **Webhook API Key** and the **Webhook URL**.
 4. In SePay > *WebHooks > Add webhook*: URL = the Webhook URL (`/vn_pay/sepay/<account_id>/webhook`, public HTTPS), event *money in*, authentication **API Key** with the key from Odoo, content type JSON. Use the **Send test** button in SePay: an unknown test transfer is ignored and answered with `{"success": true}`.
-5. Optional: paste a SePay **API token** (*Company > API Access*) and press **Check API Token**. Without it a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask SePay for the transactions.
+5. Optional: paste a SePay **API token** (*Company > API Access*; in Test Mode for a sandbox token) and set **API Environment** to match: *Live* (`userapi.sepay.vn/v2`) or *Test Mode (sandbox)* (`userapi-sandbox.sepay.vn/v2`). Tokens do not work across environments (HTTP 401). Press **Check API Token**. Without a token a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask SePay for the transactions. The webhook itself does not depend on this setting.
 6. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 
 ## Matching and safety rules
@@ -38,11 +38,11 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 
 ## Data sent to SePay
 
-Only with an API token: your Odoo server calls `my.sepay.vn/userapi` (transaction list, count) with the token and a date filter. No order or customer data is sent. Webhook payloads from SePay are stored on the payment record for audit.
+Only with an API token: your Odoo server calls the SePay API v2 (`/transactions`, `/bank-accounts`) with the token and a date filter. No order or customer data is sent. Webhook payloads from SePay are stored on the payment record for audit.
 
 ## Before you go live
 
-SePay has a **Test Mode** (toggle in the SePay sidebar; separate bank accounts, webhooks and API tokens) with *Simulate transaction*. Test the full flow there first, then with a small real transfer. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
+SePay has a **Test Mode** (toggle in the SePay sidebar; separate bank accounts, webhooks and API tokens) with *Simulate transaction*. Test the webhook flow there first, then the full flow with a small real transfer. For the API-token fallback in Test Mode create the token in Test Mode and set API Environment to *Test Mode (sandbox)*; switch the account to a Live token and *Live* for production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
 
 Refunds are manual.
 
