@@ -20,6 +20,7 @@
                     <field name="sepay_account_number" required="provider == 'sepay'"/>
                     <field name="sepay_code_prefix" required="provider == 'sepay'"/>
                     <field name="sepay_webhook_key" widget="CopyClipboardChar" groups="base.group_system"/>
+                    <field name="sepay_environment" required="provider == 'sepay'" groups="base.group_system"/>
                     <field name="sepay_api_token" password="True" groups="base.group_system"/>
                 </group>
             </sheet>

@@ -39,11 +39,11 @@ msgstr "SePay từ chối yêu cầu (HTTP %s): %s"
 #. odoo-python
 #: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
 msgid ""
-"SePay rejected the API token (HTTP %s). Use a Live API token: tokens created in "
-"Test Mode only work with the sandbox API v2."
+"SePay rejected the API token (HTTP 401). Check that the API Environment (Live or Test Mode) "
+"is the one the token was created in."
 msgstr ""
-"SePay từ chối API token (HTTP %s). Hãy dùng API token của môi trường Live: token "
-"tạo trong Test Mode chỉ dùng được với API v2 sandbox."
+"SePay từ chối API token (HTTP 401). Kiểm tra Môi trường API (Live hoặc Test Mode) có đúng "
+"môi trường đã tạo token không."
 
 #. module: pos_payment_vn_sepay
 #. odoo-python
@@ -60,8 +60,8 @@ msgstr "Tiền đã chuyển đến, không thể hủy."
 #. module: pos_payment_vn_sepay
 #. odoo-python
 #: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
-msgid "SePay API token works (%s transactions)."
-msgstr "API token SePay hợp lệ (%s giao dịch)."
+msgid "SePay API token works (%s bank accounts)."
+msgstr "API token SePay hợp lệ (%s tài khoản ngân hàng)."
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_bin
@@ -105,8 +105,12 @@ msgstr "API Token"
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_api_token
-msgid "Optional. SePay > Company > API Access. Lets Odoo ask SePay for transactions when a webhook is lost."
-msgstr "Không bắt buộc. SePay > Công ty > Truy cập API. Cho phép Odoo hỏi SePay danh sách giao dịch khi mất webhook."
+msgid ""
+"Optional. SePay > Company > API Access (in Test Mode for a sandbox token). "
+"Lets Odoo ask SePay for transactions when a webhook is lost."
+msgstr ""
+"Không bắt buộc. SePay > Công ty > API Access (trong Test Mode nếu là token sandbox). "
+"Cho phép Odoo hỏi SePay danh sách giao dịch khi mất webhook."
 
 #. module: pos_payment_vn_sepay
 #: model_terms:ir.ui.view,arch_db:pos_payment_vn_sepay.vn_payment_account_view_form_sepay
@@ -122,3 +126,27 @@ msgstr "Kiểm tra API token"
 #: model_terms:ir.ui.view,arch_db:pos_payment_vn_sepay.vn_payment_account_view_form_sepay
 msgid "The old key stops working: update the SePay webhook with the new one."
 msgstr "Key cũ sẽ ngừng hoạt động: hãy cập nhật key mới vào webhook trên SePay."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_environment
+msgid "API Environment"
+msgstr "Môi trường API"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_environment
+msgid ""
+"Which SePay API the API token belongs to. Tokens do not work across environments. "
+"The webhook is configured in SePay and does not depend on this."
+msgstr ""
+"API token thuộc môi trường API nào của SePay. Token không dùng chéo giữa các môi trường. "
+"Webhook được cấu hình trên SePay và không phụ thuộc mục này."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields.selection,name:pos_payment_vn_sepay.selection__vn_payment_account__sepay_environment__live
+msgid "Live"
+msgstr "Live (thật)"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields.selection,name:pos_payment_vn_sepay.selection__vn_payment_account__sepay_environment__test
+msgid "Test Mode (sandbox)"
+msgstr "Test Mode (sandbox)"

@@ -128,34 +128,56 @@ class TestSepayFlow(HttpCase):
         extra = self.env['vn.payment.intent'].search([('provider_ref', '=', f'{CODE}#2')])
         self.assertEqual((len(extra), extra.state), (1, 'mismatch'))
 
-    # ---- API fallback ---------------------------------------------------------
+    # ---- API fallback (SePay API v2) -------------------------------------------
 
-    def _api(self, transactions, status=200):
+    def _api(self, transactions, status=200, has_more=False):
         response = MagicMock(status_code=status)
-        response.json.return_value = {'status': status, 'error': None, 'transactions': transactions}
+        response.json.return_value = {
+            'status': 'success' if status == 200 else 'error', 'message': 'boom', 'data': transactions,
+            'meta': {'pagination': {'total': 1, 'has_more': has_more}}}
         return patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response)
 
     def _tx(self, **kw):
-        return {'id': '49682', 'account_number': NUMBER, 'sub_account': None, 'amount_in': '2000.00',
-                'amount_out': '0.00', 'code': None, 'transaction_content': f'{CODE} an trua', **kw}
+        return {'id': 'a1b2c3d4-0000-0000-0000-000000000001', 'account_number': NUMBER, 'va': None,
+                'amount_in': 2000, 'amount_out': 0, 'code': None, 'transfer_type': 'in',
+                'transaction_content': f'{CODE} an trua', **kw}
 
-    def test_query_finds_the_transfer_and_the_webhook_replay_changes_nothing(self):
-        with self._api([self._tx(id='1', transaction_content='other'), self._tx()]) as get:
+    def test_query_finds_the_transfer_and_the_webhook_then_names_it(self):
+        with self._api([self._tx(id='other', transaction_content='other'), self._tx()]) as get:
             self.intent._apply_query()
+        self.assertEqual(get.call_args.args[0], 'https://userapi.sepay.vn/v2/transactions')
         self.assertEqual(get.call_args.kwargs['headers'], {'Authorization': 'Bearer token'})
-        self.assertEqual((self._state(), self.intent.provider_txn_id, self.intent.paid_amount),
-                         ('paid', '49682', 2000))
-        self._post(id=49682)
-        self.assertEqual(self._state(), 'paid')
+        self.assertEqual(get.call_args.kwargs['params']['transfer_type'], 'in')
+        self.assertEqual((self._state(), self.intent.provider_txn_id, self.intent.paid_amount), ('paid', False, 2000))
+        self._post(id=49682)  # v2 ids are UUIDs, so the webhook's number is only attached here
+        self.assertEqual((self._state(), self.intent.provider_txn_id), ('paid', '49682'))
         self.assertFalse(self.env['vn.payment.intent'].search([('provider_ref', 'like', '#')]))
 
-    def test_query_ignores_other_accounts_and_outgoing_money(self):
-        with self._api([self._tx(account_number='999'), self._tx(amount_in='0.00', amount_out='2000.00')]):
+    def test_query_reads_next_pages(self):
+        def page(txs, more):
+            response = MagicMock(status_code=200)
+            response.json.return_value = {'status': 'success', 'data': txs, 'meta': {'pagination': {'has_more': more}}}
+            return response
+        pages = [page([self._tx(transaction_content='x')], True), page([self._tx()], False)]
+        with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get',
+                   side_effect=pages) as get:
+            self.intent._apply_query()
+        self.assertEqual([c.kwargs['params']['page'] for c in get.call_args_list], [1, 2])
+        self.assertEqual(self._state(), 'paid')
+
+    def test_query_ignores_other_accounts_and_empty_amounts(self):
+        with self._api([self._tx(account_number='999'), self._tx(amount_in=0)]):
             self.intent._apply_query()
         self.assertEqual(self._state(), 'pending')
 
+    def test_query_matches_virtual_account(self):
+        self.account.sepay_account_number = 'VCB0011ABC002'
+        with self._api([self._tx(va='VCB0011ABC002')]):
+            self.intent._apply_query()
+        self.assertEqual(self._state(), 'paid')
+
     def test_query_amount_mismatch(self):
-        with self._api([self._tx(amount_in='1500.00')]):
+        with self._api([self._tx(amount_in=1500)]):
             self.intent._apply_query()
         self.assertEqual(self._state(), 'mismatch')
 
@@ -166,10 +188,15 @@ class TestSepayFlow(HttpCase):
         get.assert_not_called()
         self.assertEqual(self._state(), 'pending')
 
+    def test_test_mode_uses_the_sandbox_host(self):
+        self.account.sepay_environment = 'test'
+        with self._api([]) as get:
+            self.account.action_sepay_check_token()
+        self.assertEqual(get.call_args.args[0], 'https://userapi-sandbox.sepay.vn/v2/bank-accounts')
+
     def test_rejected_token_says_so(self):
-        # SePay answers a bad token with an empty 401 body
         response = MagicMock(status_code=401)
-        response.json.side_effect = ValueError
+        response.json.return_value = {'status': 'error', 'message': 'Missing Authorization header'}
         with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response):
             with self.assertRaisesRegex(UserError, 'rejected the API token'):
                 self.account.action_sepay_check_token()
