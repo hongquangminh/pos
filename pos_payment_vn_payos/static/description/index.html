@@ -28,10 +28,23 @@
             <li>Press <b>Register Webhook</b> (needs a public HTTPS <code>web.base.url</code>).</li>
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
         </ol>
+        <img class="img img-fluid mb-3" src="receiving_account_form.jpg" alt="PayOS receiving account form"/>
         <h3>External service and data</h3>
         <p>Requires a PayOS merchant account. The module sends to PayOS, from your Odoo server, the amount in VND, a generated order code, a short description and your POS URL. No customer personal data is sent. PayOS does not offer a sandbox, so test with a small real amount on a separate receiving account.</p>
         <h3>Limitations</h3>
         <p>Refunds are manual. This module is not affiliated with or endorsed by PayOS.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first with a small amount.</b> Before production, test the full flow (QR, webhook, payment confirmation, cancel, retry) with a small amount, on a separate receiving account or POS if possible. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
     </div>
 </section>
 

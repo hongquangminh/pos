@@ -38,6 +38,19 @@
 
 <section class="oe_container">
     <div class="oe_row oe_spaced">
+        <h2>Screenshots</h2>
+        <p>The cashier sees the QR code and can check the payment status or cancel it. The same QR appears on the customer display.</p>
+        <img class="img img-fluid mb-3" src="pos_qr_dialog.jpg" alt="QR dialog in the Point of Sale"/>
+        <img class="img img-fluid mb-3" src="customer_display.png" alt="QR code on the customer display"/>
+        <p>Set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b> on the POS payment method and pick the receiving account of the store.</p>
+        <img class="img img-fluid mb-3" src="payment_method.png" alt="Payment method configuration"/>
+        <p>Every attempt is listed in <i>Point of Sale &gt; Reporting &gt; VN QR Payments</i> with its state, amount received and provider reference.</p>
+        <img class="img img-fluid mb-3" src="qr_payments_report.png" alt="QR Payments report"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
         <h2>Requirements</h2>
         <ul>
             <li>Odoo 19.0 with <b>Point of Sale</b>, the POS currency set to VND.</li>
@@ -57,6 +70,18 @@
             <li><b>Refunds are manual:</b> the cashier transfers the money back and records it in the POS with a reason. Automatic refunds are not included.</li>
             <li>Electronic invoicing is not part of this module; use your localization's standard modules.</li>
             <li>This module is not affiliated with any payment provider.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first with a small amount.</b> Before production, test the full flow (QR, webhook, payment confirmation, cancel, retry) with a small amount, on a separate receiving account or POS if possible. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
         </ul>
     </div>
 </section>
