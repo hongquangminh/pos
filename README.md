@@ -6,6 +6,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | --- | --- |
 | `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
 | `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature |
+| `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback |
 
 ## How it works
 
@@ -39,4 +40,4 @@ With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domai
 
 ## Odoo Apps
 
-Both modules are `OPL-1`, priced in EUR in the manifests (`pos_payment_vn_base` 49, `pos_payment_vn_payos` 29), author M4X Solutions. The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.
+Both modules are `OPL-1`, priced in EUR in the manifests (`pos_payment_vn_base` 49, `pos_payment_vn_payos` 29, `pos_payment_vn_sepay` 29), author M4X Solutions. The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.
