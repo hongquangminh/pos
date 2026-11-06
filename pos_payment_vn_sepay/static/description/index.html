@@ -27,7 +27,7 @@
             <li>In SePay, link your bank account and enable <i>Payment code structure</i> with a prefix such as <code>POS</code>.</li>
             <li>In Odoo: <i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>, create an account with provider SePay: bank, account number, code prefix.</li>
             <li>In SePay, add a webhook: the URL shown in Odoo, event <i>money in</i>, authentication <b>API Key</b> with the key generated in Odoo.</li>
-            <li>Optional: paste a SePay API token for the polling fallback.</li>
+            <li>Optional: paste a SePay Live API token for the polling fallback (Test Mode tokens are rejected).</li>
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
         </ol>
         <h3>External service and data</h3>

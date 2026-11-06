@@ -166,6 +166,14 @@ class TestSepayFlow(HttpCase):
         get.assert_not_called()
         self.assertEqual(self._state(), 'pending')
 
+    def test_rejected_token_says_so(self):
+        # SePay answers a bad token with an empty 401 body
+        response = MagicMock(status_code=401)
+        response.json.side_effect = ValueError
+        with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response):
+            with self.assertRaisesRegex(UserError, 'rejected the API token'):
+                self.account.action_sepay_check_token()
+
     def test_cancel_refuses_when_the_money_is_already_there(self):
         with self._api([self._tx()]):
             self.intent._cancel()

@@ -53,11 +53,18 @@ class VnPaymentAccount(models.Model):
             response = requests.get(
                 f"{SEPAY_API}{path}", params=params, timeout=TIMEOUT,
                 headers={'Authorization': f"Bearer {self.sudo().sepay_api_token}"})
-            body = response.json()
-        except (requests.RequestException, ValueError) as error:
+        except requests.RequestException as error:
             raise UserError(_("SePay is not reachable: %s", error)) from error
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}  # a rejected token gets an empty 401 body
         if response.status_code != 200 or body.get('status') != 200:
-            raise UserError(_("SePay refused the request: %s", body.get('error') or response.status_code))
+            if response.status_code in (401, 403):
+                raise UserError(_(
+                    "SePay rejected the API token (HTTP %s). Use a Live API token: tokens created in "
+                    "Test Mode only work with the sandbox API v2.", response.status_code))
+            raise UserError(_("SePay refused the request (HTTP %s): %s", response.status_code, body.get('error')))
         return body
 
     # ---- adapter hooks --------------------------------------------------------

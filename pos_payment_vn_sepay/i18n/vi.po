@@ -32,8 +32,18 @@ msgstr "Không kết nối được SePay: %s"
 #. module: pos_payment_vn_sepay
 #. odoo-python
 #: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
-msgid "SePay refused the request: %s"
-msgstr "SePay từ chối yêu cầu: %s"
+msgid "SePay refused the request (HTTP %s): %s"
+msgstr "SePay từ chối yêu cầu (HTTP %s): %s"
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid ""
+"SePay rejected the API token (HTTP %s). Use a Live API token: tokens created in "
+"Test Mode only work with the sandbox API v2."
+msgstr ""
+"SePay từ chối API token (HTTP %s). Hãy dùng API token của môi trường Live: token "
+"tạo trong Test Mode chỉ dùng được với API v2 sandbox."
 
 #. module: pos_payment_vn_sepay
 #. odoo-python
