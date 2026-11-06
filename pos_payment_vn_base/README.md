@@ -1,0 +1,33 @@
+# POS Vietnam QR Pay (`pos_payment_vn_base`)
+
+Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter (for PayOS: `pos_payment_vn_payos`).
+
+- Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Support: minhhong.erp@gmail.com
+
+## Install
+
+1. Install the Python dependency in the Odoo environment: `pip install qrcode` (the QR image is built on the server as an inline SVG).
+2. Put the module in your addons path, update the apps list, install **POS Vietnam QR Pay** (and the provider adapter).
+
+Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `web.base.url` so the provider can reach the webhook. With several databases on one Odoo, set `--db-filter`: the webhook route is public and cannot choose a database. Not usable on Odoo Online (third-party apps are not allowed).
+
+## Configure (per store)
+
+1. *Point of Sale > Configuration > VN QR Receiving Accounts*: create one account per store or channel and fill in the provider keys (see the adapter's README). Keys are readable by the system group only and never sent to the browser.
+2. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)** and pick the receiving account. The journal must be a bank journal.
+3. Every attempt is listed in *Point of Sale > Reporting > VN QR Payments* (pending, paid, mismatch, cancelled, expired).
+
+## Behaviour to know
+
+- A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.
+- Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.
+- Money that arrives after cancel or expiry, or with a different amount, becomes `mismatch` and the cashier is alerted with the order reference. Replays of the same transaction change nothing.
+- If a webhook is lost, the POS polls every 3 s, the cashier can press *Check payment status*, and a cron re-queries the provider.
+- Refunds are manual (transfer back, then record it in the POS with a reason). Electronic invoicing is not included; use your localization's modules.
+
+## Before you go live
+
+This module moves real money. Test the full flow (QR, webhook, confirmation, cancel, retry) with a **small amount**, on a separate receiving account or POS if possible, before production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
+
+Not affiliated with any payment provider.

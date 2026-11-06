@@ -1,0 +1,30 @@
+# POS VN QR Pay: PayOS (`pos_payment_vn_payos`)
+
+PayOS adapter for POS Vietnam QR Pay: the customer scans a QR in the POS, PayOS confirms the transfer by webhook.
+
+- Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
+- Support: minhhong.erp@gmail.com
+
+## Install
+
+Install `pos_payment_vn_base` requirements first (see its README), then install this module.
+
+## Configure
+
+1. In your PayOS dashboard create a payment channel and note the **client ID**, **API key** and **checksum key**.
+2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **PayOS** and fill in the three keys.
+3. Press **Register Webhook** (needs a public HTTPS `web.base.url`). PayOS then calls `/vn_pay/payos/<account_id>/webhook`; the signature is verified with the account's checksum key.
+4. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
+
+Payment links last 15 minutes. If a webhook is lost, a cron asks PayOS for the status.
+
+## Data sent to PayOS
+
+From your Odoo server: the amount in VND, a generated order code, a short description and your POS URL for the return and cancel links. No customer personal data. Webhook payloads are stored on the payment record for audit.
+
+## Before you go live
+
+PayOS has no sandbox, so test with a small real amount on a separate receiving account (check your channel's minimum amount; it was 2.000 VND on the channel we tested). Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
+
+Refunds are manual. Not affiliated with or endorsed by PayOS.
