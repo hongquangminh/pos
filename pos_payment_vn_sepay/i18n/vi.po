@@ -1,0 +1,114 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pos_payment_vn_sepay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "The payment code prefix must be 2 to 5 upper-case letters (A-Z)."
+msgstr "Tiền tố mã thanh toán phải gồm 2 đến 5 chữ cái in hoa (A-Z)."
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "The account number must contain only letters and digits."
+msgstr "Số tài khoản chỉ được chứa chữ cái và chữ số."
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "SePay is not reachable: %s"
+msgstr "Không kết nối được SePay: %s"
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "SePay refused the request: %s"
+msgstr "SePay từ chối yêu cầu: %s"
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "The SePay receiving account needs a bank and an account number."
+msgstr "Tài khoản nhận SePay cần có ngân hàng và số tài khoản."
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "The transfer already arrived."
+msgstr "Tiền đã chuyển đến, không thể hủy."
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "SePay API token works (%s transactions)."
+msgstr "API token SePay hợp lệ (%s giao dịch)."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_bin
+msgid "Bank"
+msgstr "Ngân hàng"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_account_number
+msgid "Account Number"
+msgstr "Số tài khoản"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_account_number
+msgid "The number printed in the QR: the bank account, or its virtual account."
+msgstr "Số hiển thị trong mã QR: tài khoản ngân hàng hoặc tài khoản ảo (VA) của nó."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_code_prefix
+msgid "Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_code_prefix
+msgid "2 to 5 letters. The same prefix must be set in SePay under Company > General Settings > Payment code structure."
+msgstr "2 đến 5 chữ cái. Cần cấu hình cùng tiền tố trong SePay tại Công ty > Cấu hình chung > Cấu trúc mã thanh toán."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_webhook_key
+msgid "Webhook API Key"
+msgstr "API Key của webhook"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_webhook_key
+msgid "Paste it into the SePay webhook (authentication: API Key)."
+msgstr "Dán vào webhook trên SePay (kiểu chứng thực: API Key)."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_api_token
+msgid "API Token"
+msgstr "API Token"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_api_token
+msgid "Optional. SePay > Company > API Access. Lets Odoo ask SePay for transactions when a webhook is lost."
+msgstr "Không bắt buộc. SePay > Công ty > Truy cập API. Cho phép Odoo hỏi SePay danh sách giao dịch khi mất webhook."
+
+#. module: pos_payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_sepay.vn_payment_account_view_form_sepay
+msgid "Generate Webhook Key"
+msgstr "Tạo lại key webhook"
+
+#. module: pos_payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_sepay.vn_payment_account_view_form_sepay
+msgid "Check API Token"
+msgstr "Kiểm tra API token"
+
+#. module: pos_payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_sepay.vn_payment_account_view_form_sepay
+msgid "The old key stops working: update the SePay webhook with the new one."
+msgstr "Key cũ sẽ ngừng hoạt động: hãy cập nhật key mới vào webhook trên SePay."
