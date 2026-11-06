@@ -13,7 +13,7 @@ Chỉ owner/member/collaborator comment mới được chạy. Gõ lại `/revie
 
 ## Tự động `/review`
 
-Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test) xanh** trên PR. Mỗi commit mới chạy CI lại, nên review cũng chạy lại, cập nhật vào cùng một comment. CI đỏ hoặc bị huỷ thì không có review tự động (vẫn comment `/review` tay được). Bỏ qua: PR nháp, PR từ fork, push trực tiếp lên `19.0`. Review đến chậm hơn CI khoảng 1–2 phút, tổng cộng vài phút sau mỗi lần push; mỗi lần tốn một lần gọi model, và CI mới xong thì huỷ lần review đang chạy dở của PR đó. Workflow chạy bằng `workflow_run` (đọc từ nhánh mặc định, không checkout code của PR), nên quy tắc review PR không sửa được. Tắt tự động: đặt `github_action_config.auto_review: 'false'` trong workflow.
+Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test) xanh** trên PR. Mỗi commit mới chạy CI lại, nên review cũng chạy lại, cập nhật vào cùng một comment. CI đỏ hoặc bị huỷ thì không có review tự động (vẫn comment `/review` tay được). Bỏ qua: PR nháp, PR từ fork, push trực tiếp lên `19.0`. PR nháp được chuyển sang Ready thì review ngay nếu CI đã xanh trên commit đó (`pull_request_target: ready_for_review`); CI chưa xong thì review tự chạy khi CI xanh. Review đến chậm hơn CI khoảng 1–2 phút, tổng cộng vài phút sau mỗi lần push; mỗi lần tốn một lần gọi model, và CI mới xong thì huỷ lần review đang chạy dở của PR đó. Workflow chạy bằng `workflow_run` (đọc từ nhánh mặc định, không checkout code của PR), nên quy tắc review PR không sửa được. Tắt tự động: đặt `github_action_config.auto_review: 'false'` trong workflow.
 
 ## Cấu hình một lần
 
@@ -27,6 +27,6 @@ Nằm trong env `pr_reviewer.extra_instructions` / `pr_code_suggestions.extra_in
 
 ## Chặn merge (ruleset)
 
-Workflow đăng commit status `pr-agent` lên commit của PR: `pending` khi review bắt đầu, `success` khi xong (kể cả PR nháp bị bỏ qua), `failure` khi lỗi. Ruleset trên `19.0` nên yêu cầu 3 check: `lint`, `test`, `pr-agent`. Status chưa tồn tại (CI chưa xong hoặc đỏ, review chưa chạy) cũng chặn merge. Chạy lại khi `failure`: comment `/review` không đổi status, nên push commit mới để CI và review chạy lại. PR từ fork không có status nên không merge được qua ruleset.
+Workflow đăng commit status `pr-agent` lên commit của PR: `pending` khi review bắt đầu, `success` khi xong (PR nháp bị bỏ qua cũng `success` nhưng mô tả ghi "PR nháp, chưa review"), `failure` khi lỗi. Ruleset trên `19.0` nên yêu cầu 3 check: `lint`, `test`, `pr-agent`. Status chưa tồn tại (CI chưa xong hoặc đỏ, review chưa chạy) cũng chặn merge. Chạy lại khi `failure`: comment `/review` không đổi status, nên push commit mới để CI và review chạy lại. PR từ fork không có status nên không merge được qua ruleset.
 
 **Ruleset chỉ có hiệu lực khi tài khoản chủ repo lên GitHub Pro (hoặc repo thuộc organization gói Team).** Gói Free + repo private: ruleset tạo được nhưng không áp dụng.
