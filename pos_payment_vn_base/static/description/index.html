@@ -53,10 +53,11 @@
     <div class="oe_row oe_spaced">
         <h2>Requirements</h2>
         <ul>
-            <li>Odoo 19.0 with <b>Point of Sale</b>, the POS currency set to VND.</li>
+            <li>Odoo 19.0 <b>Community or Enterprise</b> with <b>Point of Sale</b>, the POS currency set to VND.</li>
             <li>A <b>public HTTPS</b> <code>web.base.url</code>, so the provider can reach the webhook. With several databases on one Odoo, set <code>--db-filter</code>.</li>
             <li>An account with the payment provider (for PayOS: a payment channel with client ID, API key and checksum key).</li>
-            <li>A self-hosted Odoo or Odoo.sh. Odoo Online does not allow third-party apps.</li>
+            <li>A <b>self-hosted Odoo or Odoo.sh</b>. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>The Python library <code>qrcode</code> on the server: <code>pip install qrcode</code>. On Odoo.sh, add <code>qrcode</code> to the <code>requirements.txt</code> of your repository.</li>
         </ul>
         <h3>External service and data</h3>
         <p>The provider adapter calls the provider's API from your Odoo server. For each QR payment it sends the amount in VND, a generated order code, a short description and your POS URL for the return and cancel links. No customer personal data is sent. Webhook payloads from the provider are stored on the payment record for audit.</p>
