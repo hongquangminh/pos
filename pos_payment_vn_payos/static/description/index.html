@@ -34,7 +34,7 @@
         <h3>Limitations</h3>
         <p>Refunds are manual.</p>
         <h3>Known issues</h3>
-        <p>Two points of the PayOS webhook behaviour are not documented and have been sent to PayOS support. The module stays safe in either case.</p>
+        <p>Two points of the PayOS webhook behaviour are not documented by PayOS and are not confirmed yet. The module stays safe in either case.</p>
         <ul>
             <li><b>Is the webhook <code>reference</code> unique per transaction?</b> The module uses it as the idempotency key of a payment, so a second webhook with a reference already recorded on the same account is treated as a replay. If PayOS ever reused a reference for two different transfers, the second one would be ignored instead of being flagged as <i>mismatch</i>. It was unique on every real payment tested. If PayOS shows money that Odoo did not record, compare the references.</li>
             <li><b>Does PayOS retry a failed webhook?</b> Unknown. If not, a lost webhook is not re-sent. The polling fallback covers it: a cron asks PayOS every 2 minutes about pending payments, and the cashier can press <i>Check payment status</i> at once. Until then the POS dialog stays on the QR even though the customer has paid.</li>
