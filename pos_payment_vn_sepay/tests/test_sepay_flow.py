@@ -55,6 +55,15 @@ class TestSepayFlow(HttpCase):
         self.assertEqual(intent.qr_code[-4:], utils.crc16_ccitt(intent.qr_code[:-4]))
         self.assertIn(intent.provider_ref, intent.qr_code)
         self.assertIn('540515000', intent.qr_code)
+        self.assertIn(f"SEVQR {intent.provider_ref}", intent.qr_code)
+
+    def test_sevqr_can_be_switched_off(self):
+        self.account.sepay_sevqr = False
+        intent = self.env['vn.payment.intent'].create({
+            'account_id': self.account.id, 'config_id': self.config.id, 'amount': 15000})
+        self.account._create_payment(intent)
+        self.assertIn(intent.provider_ref, intent.qr_code)
+        self.assertNotIn('SEVQR', intent.qr_code)
 
     def test_create_payment_needs_a_bank(self):
         account = self.account.copy({'sepay_bank_bin': False})

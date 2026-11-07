@@ -89,6 +89,16 @@ msgid "2 to 5 letters. The same prefix must be set in SePay under Company > Gene
 msgstr "2 đến 5 chữ cái. Cần cấu hình cùng tiền tố trong SePay tại Công ty > Cấu hình chung > Cấu trúc mã thanh toán."
 
 #. module: pos_payment_vn_sepay
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_sevqr
+msgid "Add SEVQR to Memo"
+msgstr "Thêm SEVQR vào nội dung"
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_sevqr
+msgid "Puts 'SEVQR' before the payment code in the QR memo. SePay requires it on personal VietinBank accounts, otherwise the bank never reports the transfer. Harmless on other banks."
+msgstr "Thêm 'SEVQR' trước mã thanh toán trong nội dung QR. SePay yêu cầu với tài khoản VietinBank cá nhân, nếu không ngân hàng không báo giao dịch. Không ảnh hưởng ngân hàng khác."
+
+#. module: pos_payment_vn_sepay
 #: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_webhook_key
 msgid "Webhook API Key"
 msgstr "API Key của webhook"

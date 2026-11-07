@@ -11,7 +11,7 @@ SePay adapter for POS Vietnam QR Pay: the customer scans a VietQR in the POS, Se
 SePay does not create payments. It watches your bank account and tells Odoo about every incoming transfer, so:
 
 - The QR is a **static VietQR built by this module** (bank BIN, account number, amount, memo). Nothing is sent to SePay or any QR service to create it.
-- Each payment gets a random **payment code** (`POS` + 8 characters, kept in `provider_ref`). The customer's bank app pre-fills it as the memo; the webhook is matched by that code.
+- Each payment gets a random **payment code** (`POS` + 8 characters, kept in `provider_ref`). The customer's bank app pre-fills it as the memo, prefixed with `SEVQR` (required by SePay on personal VietinBank accounts, switchable per account); the webhook is matched by that code.
 - A QR cannot be cancelled or expire at the bank. Cancelling in the POS only closes the intent. If the transfer arrives afterwards, the intent becomes `mismatch` and the cashier is alerted.
 
 ## Install
