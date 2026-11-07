@@ -8,6 +8,17 @@
 
 <section class="oe_container">
     <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>The module <b>POS Vietnam QR Pay</b> (<code>pos_payment_vn_base</code>, separate app) installed first.</li>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>The Python library <code>qrcode</code> on the server (needed by the base module): <code>pip install qrcode</code>. On Odoo.sh, add <code>qrcode</code> to the <code>requirements.txt</code> of your repository.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
         <h2>What you get</h2>
         <ul>
             <li>SePay as a provider on <i>VN QR Receiving Accounts</i>: bank, account number (or virtual account), payment code prefix and webhook key per store.</li>
