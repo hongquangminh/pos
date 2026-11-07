@@ -31,6 +31,10 @@ class VnPaymentAccount(models.Model):
         string="Payment Code Prefix", default='POS',
         help="2 to 5 letters. The same prefix must be set in SePay under Company > General Settings > "
              "Payment code structure.")
+    sepay_sevqr = fields.Boolean(
+        string="Add SEVQR to Memo", default=True,
+        help="Puts 'SEVQR' before the payment code in the QR memo. SePay requires it on personal VietinBank "
+             "accounts, otherwise the bank never reports the transfer. Harmless on other banks.")
     sepay_webhook_key = fields.Char(
         string="Webhook API Key", groups='base.group_system', copy=False,
         default=lambda self: secrets.token_urlsafe(24),
@@ -87,7 +91,9 @@ class VnPaymentAccount(models.Model):
             code = utils.new_code(self.sepay_code_prefix)
         intent.write({
             'provider_ref': code,
-            'qr_code': utils.build_vietqr(self.sepay_bank_bin, self.sepay_account_number, intent.amount, code),
+            'qr_code': utils.build_vietqr(
+                self.sepay_bank_bin, self.sepay_account_number, intent.amount,
+                f"SEVQR {code}" if self.sepay_sevqr else code),
         })
 
     def _cancel_payment(self, intent):
