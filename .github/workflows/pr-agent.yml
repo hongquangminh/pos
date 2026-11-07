@@ -10,16 +10,13 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-  # PR nháp được chuyển sang Ready: workflow_run đã bỏ qua nó lúc CI xong. Cũng đọc từ nhánh mặc định, không checkout code của PR.
-  pull_request_target:
-    types: [ready_for_review]
 
 permissions:
   contents: read
 
 concurrency:
   # Mỗi comment một nhóm: lệnh khác nhau trên cùng PR không huỷ nhau. CI mới xong huỷ lần review tự động đang chạy của PR đó.
-  group: pr-agent-${{ github.event.comment.id || github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number || github.event.workflow_run.id }}
+  group: pr-agent-${{ github.event.comment.id || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
   cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
 
 jobs:
@@ -30,8 +27,6 @@ jobs:
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
-       (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository) ||
        (github.event.issue.pull_request &&
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
         (startsWith(github.event.comment.body, '/review') ||
@@ -42,7 +37,6 @@ jobs:
     timeout-minutes: 30 # deepseek-v4-pro mất ~1-6 phút mỗi lệnh trên PR lớn
     permissions:
       contents: read
-      actions: read        # dedupe: CI đã xanh trên commit khi PR chuyển sang Ready chưa
       issues: write        # comment kết quả, reaction
       pull-requests: write # /describe sửa mô tả PR, /improve comment inline
       statuses: write      # commit status `pr-agent` cho ruleset chặn merge (docs/pr-agent.md)
@@ -60,22 +54,11 @@ jobs:
         # Gõ lại đúng lệnh trần trên cùng commit không tốn token (giống marker của /ai-review cũ). Lệnh có tham số luôn chạy.
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
+          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
           BODY: ${{ github.event.comment.body }}
-          SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Review tự động sau CI: bỏ qua PR nháp (payload workflow_run không có trường draft).
-          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .draft)" = true ] && echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # PR chuyển sang Ready: review ngay nếu CI đã xanh trên commit này. CI đang chạy hoặc đỏ thì bỏ qua:
-          # CI xong xanh sẽ kích workflow_run, lúc đó PR không còn nháp.
-          if [ "$GITHUB_EVENT_NAME" = pull_request_target ]; then
-            ci=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request" --jq '.workflow_runs[0].conclusion')
-            [ "$ci" = success ] || echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          # Review tự động sau CI luôn chạy, kể cả PR nháp.
+          [ "$GITHUB_EVENT_NAME" = workflow_run ] && exit 0
           cmd=$(printf '%s' "$BODY" | tr -d '\r' | sed -e 's/[[:space:]]*$//')
           case "$cmd" in
             /review) mark='PR Reviewer Guide' ;;
@@ -150,23 +133,20 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
+          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --silent -f body="PR-Agent chưa chạy xong, [xem run]($RUN_URL)."
       - name: Status pr-agent = success
-        # Gồm cả PR nháp (bước PR-Agent bị bỏ qua): PR nháp không cần review nên không bị chặn, mô tả ghi rõ là chưa review.
-        # Ready mà CI chưa xanh (pull_request_target bị bỏ qua): giữ nguyên status, workflow_run sau CI sẽ đặt.
-        if: success() && (github.event_name == 'workflow_run' || (github.event_name == 'pull_request_target' && steps.dedupe.outputs.skip != 'true'))
+        if: success() && github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DESCRIPTION: ${{ steps.dedupe.outputs.skip == 'true' && 'PR nháp, chưa review' || 'PR-Agent đã review' }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=success -f context=pr-agent -f description="$DESCRIPTION" -f target_url="$RUN_URL"
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=success -f context=pr-agent -f description='PR-Agent đã review' -f target_url="$RUN_URL"
       - name: Status pr-agent = failure
-        if: failure() && (github.event_name == 'workflow_run' || github.event_name == 'pull_request_target')
+        if: failure() && github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent -f state=failure -f context=pr-agent -f description='PR-Agent lỗi, chạy lại bằng /review' -f target_url="$RUN_URL"
