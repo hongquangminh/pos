@@ -7,6 +7,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
 | `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature |
 | `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback |
+| `payment_vn_payos` | Standard Odoo payment provider for website checkout, portal and invoice links (redirect to PayOS checkout, signed webhook, return check, cron). Depends only on `payment`; independent from the POS modules |
 | `l10n_vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
 
 ## How it works
