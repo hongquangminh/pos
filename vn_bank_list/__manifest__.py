@@ -1,0 +1,13 @@
+{
+    'name': 'Vietnam Bank List (NAPAS BIN)',
+    'version': '19.0.1.0.0',
+    'category': 'Accounting/Localizations',
+    'summary': 'Vietnamese banks with their NAPAS BIN, ready for VietQR in invoices and POS',
+    'author': 'M4X Solutions',
+    'website': 'https://m4x.id.vn',
+    'support': 'minhhong.erp@gmail.com',
+    'depends': ['base'],
+    'data': ['data/res_bank_data.xml'],
+    'images': ['static/description/banner.png'],
+    'license': 'LGPL-3',
+}

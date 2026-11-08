@@ -1,0 +1,37 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Vietnam Bank List (NAPAS BIN)</h2>
+        <h3 class="oe_slogan">53 Vietnamese banks with their NAPAS BIN, so the VietQR of Odoo 19 works without typing a single bank code.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Vietnam Bank List (NAPAS BIN)"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>The problem it solves</h2>
+        <p>Odoo 19 generates the Vietnamese bank QR (VietQR) from the bank account, but a new database has <b>no bank</b>, and the QR is refused while the bank's identifier is empty. For Vietnam that identifier is the <b>NAPAS BIN</b> (for example <code>970436</code> for Vietcombank), not the SWIFT code. This module loads the banks, with their BIN, in one install.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>53 banks as <code>res.bank</code> records, country Vietnam, BIN in <i>Bank Identifier Code</i>, shown as <i>Vietcombank - 970436</i>.</li>
+            <li>Works with the standard VietQR of invoices and the POS <i>Bank App (QR Code)</i> payment method: pick the bank on the bank account and the QR is generated.</li>
+            <li>Commercial banks, digital banks (CAKE, Ubank, Timo, Vikki...) and foreign-bank subsidiaries. E-wallets and finance companies are not included.</li>
+            <li>Data only: no model, no view, no Python dependency, nothing to configure. Your edits survive module updates; new banks of later versions are added.</li>
+        </ul>
+        <h3>Requirements</h3>
+        <p>Odoo 19.0 Community or Enterprise. The standard QR itself needs the Accounting app with the Vietnam localization (<code>l10n_vn</code>).</p>
+        <h3>Data source</h3>
+        <p>BINs and short names come from the public VietQR bank list, checked on 2026-11-08. They are facts published by NAPAS; nothing is fetched at runtime. Banks merge and rebrand: confirm the BIN with your bank before going live.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Wrong or missing bank, questions: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
