@@ -1,0 +1,231 @@
+import json
+from unittest.mock import MagicMock, patch
+
+from odoo.addons.pos_payment_vn_casso import utils
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import HttpCase, tagged
+
+SECRET = 'casso-secret'
+NUMBER = '0011001234567'
+CODE = 'POSABCD2345'
+API = 'odoo.addons.pos_payment_vn_casso.models.vn_payment_account.requests.get'
+
+
+@tagged('post_install', '-at_install')
+class TestCassoFlow(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.account = cls.env['vn.payment.account'].create({
+            'name': 'Store A', 'provider': 'casso', 'casso_bank_bin': '970436',
+            'casso_account_number': NUMBER, 'casso_webhook_secret': SECRET, 'casso_api_key': 'key',
+        })
+        cls.config = cls.env['pos.config'].create({'name': 'Store A POS'})
+        cls.intent = cls.env['vn.payment.intent'].create({
+            'account_id': cls.account.id, 'config_id': cls.config.id, 'amount': 2000, 'provider_ref': CODE,
+        })
+
+    def _payload(self, **kw):
+        data = {
+            'id': 92704, 'reference': 'FT26000001', 'description': f'{CODE} chuyen tien', 'amount': 2000,
+            'runningBalance': 105000, 'transactionDateTime': '2026-11-08 11:08:33', 'accountNumber': NUMBER,
+            'bankName': 'Vietcombank', 'bankAbbreviation': 'VCB', 'virtualAccountNumber': '',
+            'virtualAccountName': '', 'counterAccountName': 'NGUYEN VAN A', 'counterAccountNumber': '888',
+            'counterAccountBankId': '970415', 'counterAccountBankName': 'VietinBank', **kw,
+        }
+        return {'error': 0, 'data': data}
+
+    def _post(self, secret=SECRET, payload=None, **kw):
+        payload = payload or self._payload(**kw)
+        headers = {'Content-Type': 'application/json'}
+        if secret:
+            signature = utils.casso_signature(secret, '1731000000000', payload)
+            headers['X-Casso-Signature'] = f"t=1731000000000,v1={signature}"
+        return self.url_open(f'/vn_pay/casso/{self.account.id}/webhook', data=json.dumps(payload), headers=headers)
+
+    def _state(self, intent=None):
+        intent = intent or self.intent
+        intent.invalidate_recordset()
+        return intent.state
+
+    # ---- QR -------------------------------------------------------------------
+
+    def test_create_payment_sets_code_and_a_valid_qr(self):
+        intent = self.env['vn.payment.intent'].create({
+            'account_id': self.account.id, 'config_id': self.config.id, 'amount': 15000})
+        self.account._create_payment(intent)
+        self.assertRegex(intent.provider_ref, r'^POS[A-HJ-NP-Z2-9]{8}$')
+        self.assertEqual(intent.qr_code[-4:], utils.crc16_ccitt(intent.qr_code[:-4]))
+        self.assertIn(intent.provider_ref, intent.qr_code)
+        self.assertIn('540515000', intent.qr_code)
+
+    def test_create_payment_needs_a_bank(self):
+        account = self.account.copy({'casso_bank_bin': False})
+        with self.assertRaises(UserError):
+            account._create_payment(self.intent)
+
+    def test_prefix_must_be_2_to_5_capital_letters(self):
+        for prefix in ('P', 'POSTAL', 'pos', 'P0S', False):
+            with self.assertRaises(ValidationError, msg=str(prefix)):
+                self.account.casso_code_prefix = prefix
+
+    def test_account_number_has_no_spaces(self):
+        with self.assertRaises(ValidationError):
+            self.account.casso_account_number = '0011 0012 3456'
+
+    # ---- webhook --------------------------------------------------------------
+
+    def test_paid_and_replay_is_idempotent(self):
+        self.assertEqual(self._post().status_code, 200)
+        self.assertEqual((self._state(), self.intent.provider_txn_id), ('paid', '92704'))
+        self.assertEqual(self._post().status_code, 200)
+        self.assertEqual(self._state(), 'paid')
+        self.assertEqual(self.env['vn.payment.intent'].search_count([('provider_ref', 'like', CODE)]), 1)
+
+    def test_response_is_what_casso_strict_mode_expects(self):
+        response = self._post()
+        self.assertEqual((response.status_code, response.json()), (200, {'success': True}))
+
+    def test_bad_signature_or_missing_secret_is_rejected(self):
+        self.assertEqual(self._post(secret='wrong').status_code, 401)
+        self.assertEqual(self._post(secret=None).status_code, 401)
+        self.account.casso_webhook_secret = False
+        self.assertEqual(self._post(secret='').status_code, 401)
+        self.assertEqual(self._state(), 'pending')
+
+    def test_tampered_amount_is_rejected(self):
+        payload = self._payload()
+        header = f"t=1731000000000,v1={utils.casso_signature(SECRET, '1731000000000', payload)}"
+        payload['data']['amount'] = 1
+        response = self.url_open(
+            f'/vn_pay/casso/{self.account.id}/webhook', data=json.dumps(payload),
+            headers={'Content-Type': 'application/json', 'X-Casso-Signature': header})
+        self.assertEqual(response.status_code, 401)
+
+    def test_code_is_found_in_a_memo_the_bank_altered(self):
+        self._post(description='posabcd 2345 FT26000001 chuyen tien')
+        self.assertEqual(self._state(), 'paid')
+
+    def test_wrong_amount_needs_a_person(self):
+        self._post(amount=1500)
+        self.assertEqual((self._state(), self.intent.paid_amount), ('mismatch', 1500))
+
+    def test_outgoing_transfer_is_ignored(self):
+        self.assertEqual(self._post(amount=-2000).status_code, 200)
+        self.assertEqual(self._state(), 'pending')
+
+    def test_other_bank_account_is_ignored(self):
+        self.assertEqual(self._post(accountNumber='999').status_code, 200)
+        self.assertEqual(self._state(), 'pending')
+
+    def test_virtual_account_matches(self):
+        self.account.casso_account_number = 'VCB0011ABC002'
+        self._post(virtualAccountNumber='VCB0011ABC002')
+        self.assertEqual(self._state(), 'paid')
+
+    def test_test_call_unknown_code_and_error_payloads_still_get_2xx(self):
+        self.assertEqual(self._post(id=0, description='giao dich thu nghiem').status_code, 200)
+        self.assertEqual(self._post(description='POSZZZZ9999').status_code, 200)
+        self.assertEqual(self._post(description='tien an trua').status_code, 200)
+        self.assertEqual(self._post(payload={'error': 1, 'data': None}).status_code, 200)
+        self.assertEqual(self._state(), 'pending')
+
+    def test_payment_on_cancelled_intent_is_not_lost(self):
+        self.intent.state = 'cancelled'
+        self._post()
+        self.assertEqual(self._state(), 'mismatch')
+
+    def test_second_transfer_with_the_same_code_is_recorded_not_dropped(self):
+        self._post(id=1)
+        self._post(id=2)
+        self._post(id=2)  # replay of the extra transfer
+        self.assertEqual((self._state(), self.intent.provider_txn_id), ('paid', '1'))
+        extra = self.env['vn.payment.intent'].search([('provider_ref', '=', f'{CODE}#2')])
+        self.assertEqual((len(extra), extra.state), (1, 'mismatch'))
+
+    # ---- API fallback (Casso API v2) -------------------------------------------
+
+    def _api(self, records, status=200, next_page=None, error=0):
+        response = MagicMock(status_code=status)
+        response.json.return_value = {
+            'error': error, 'message': 'boom',
+            'data': {'page': 1, 'nextPage': next_page, 'records': records}}
+        return patch(API, return_value=response)
+
+    def _tx(self, **kw):
+        return {'id': 5789, 'tid': 'FT1', 'description': f'{CODE} an trua', 'amount': 2000,
+                'bankSubAccId': NUMBER, 'virtualAccount': '', **kw}
+
+    def test_query_finds_the_transfer_and_the_webhook_then_names_it(self):
+        with self._api([self._tx(description='other'), self._tx()]) as get:
+            self.intent._apply_query()
+        self.assertEqual(get.call_args.args[0], 'https://oauth.casso.vn/v2/transactions')
+        self.assertEqual(get.call_args.kwargs['headers'], {'Authorization': 'Apikey key'})
+        self.assertRegex(get.call_args.kwargs['params']['fromDate'], r'^\d{4}-\d{2}-\d{2}$')
+        self.assertEqual((self._state(), self.intent.provider_txn_id, self.intent.paid_amount), ('paid', False, 2000))
+        self._post(id=49682)
+        self.assertEqual((self._state(), self.intent.provider_txn_id), ('paid', '49682'))
+        self.assertFalse(self.env['vn.payment.intent'].search([('provider_ref', 'like', '#')]))
+
+    def test_query_reads_next_pages(self):
+        def page(records, next_page):
+            response = MagicMock(status_code=200)
+            response.json.return_value = {'error': 0, 'data': {'nextPage': next_page, 'records': records}}
+            return response
+        pages = [page([self._tx(description='x')], 2), page([self._tx()], None)]
+        with patch(API, side_effect=pages) as get:
+            self.intent._apply_query()
+        self.assertEqual([c.kwargs['params']['page'] for c in get.call_args_list], [1, 2])
+        self.assertEqual(self._state(), 'paid')
+
+    def test_query_ignores_outgoing_and_other_accounts(self):
+        with self._api([self._tx(bankSubAccId='999'), self._tx(amount=-2000)]):
+            self.intent._apply_query()
+        self.assertEqual(self._state(), 'pending')
+
+    def test_query_matches_virtual_account(self):
+        self.account.casso_account_number = 'VCB0011ABC002'
+        with self._api([self._tx(bankSubAccId=NUMBER, virtualAccount='VCB0011ABC002')]):
+            self.intent._apply_query()
+        self.assertEqual(self._state(), 'paid')
+
+    def test_query_amount_mismatch(self):
+        with self._api([self._tx(amount=1500)]):
+            self.intent._apply_query()
+        self.assertEqual(self._state(), 'mismatch')
+
+    def test_query_without_key_does_nothing(self):
+        self.account.casso_api_key = False
+        with self._api([self._tx()]) as get:
+            self.intent._apply_query()
+        get.assert_not_called()
+        self.assertEqual(self._state(), 'pending')
+
+    def test_check_key_says_whether_the_account_is_linked(self):
+        def user_info(accounts):
+            response = MagicMock(status_code=200)
+            response.json.return_value = {'error': 0, 'data': {'bankAccs': accounts}}
+            return patch(API, return_value=response)
+        with user_info([{'bankSubAccId': NUMBER}]) as get:
+            result = self.account.action_casso_check_key()
+        self.assertEqual(get.call_args.args[0], 'https://oauth.casso.vn/v2/userInfo')
+        self.assertEqual(result['params']['type'], 'success')
+        with user_info([{'bankSubAccId': '999'}]):
+            self.assertEqual(self.account.action_casso_check_key()['params']['type'], 'warning')
+
+    def test_rejected_key_says_so(self):
+        response = MagicMock(status_code=401)
+        response.json.return_value = {'error': 401, 'message': 'Unauthorized Access', 'data': None}
+        with patch(API, return_value=response), self.assertRaisesRegex(UserError, 'rejected the API key'):
+            self.account.action_casso_check_key()
+
+    def test_cancel_refuses_when_the_money_is_already_there(self):
+        with self._api([self._tx()]):
+            self.intent._cancel()
+        self.assertEqual(self._state(), 'paid')
+
+    def test_cancel_works_when_casso_is_down(self):
+        with self._api([], status=500):
+            self.intent._cancel()
+        self.assertEqual(self._state(), 'cancelled')
