@@ -1,4 +1,4 @@
-# Vietnam Bank List (`vn_bank_list`)
+# Vietnam Bank List (`l10n_vn_bank_list`)
 
 53 Vietnamese banks as `res.bank` records, each with its **NAPAS BIN** (6 digits) in the *Bank Identifier Code* field, country Vietnam.
 
@@ -17,7 +17,7 @@ Depends on `base` only. No Python dependency. Install it from Apps; nothing to c
 
 - Name = the short name banks and payment providers use (`Vietcombank`, `MBBank`, `Techcombank`...), shown as `Vietcombank - 970436`.
 - Commercial banks, digital banks (CAKE, Ubank, Timo, Vikki, PVcomBank Pay...) and foreign-bank subsidiaries that accept NAPAS transfers. E-wallets (MoMo, ZaloPay...) and finance companies are not banks and are left out.
-- Records use the BIN in their external id (`vn_bank_list.bank_970436`) and are loaded with `noupdate`: your edits survive a module update, and new banks added by a later version are created.
+- Records use the BIN in their external id (`l10n_vn_bank_list.bank_970436`) and are loaded with `noupdate`: your edits survive a module update, and new banks added by a later version are created.
 - If you already created some of these banks by hand, you will get a duplicate: archive yours (accounts that point to it keep working) or set the BIN on the right one and delete the other.
 
 ## Data source

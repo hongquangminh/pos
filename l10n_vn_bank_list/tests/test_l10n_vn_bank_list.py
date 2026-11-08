@@ -20,15 +20,15 @@ class TestVnBankList(TransactionCase):
 
     def test_main_banks(self):
         for xmlid, bin_ in (('bank_970436', '970436'), ('bank_970415', '970415'), ('bank_970422', '970422')):
-            bank = self.env.ref(f'vn_bank_list.{xmlid}')
+            bank = self.env.ref(f'l10n_vn_bank_list.{xmlid}')
             self.assertEqual((bank.bic, bank.country.code), (bin_, 'VN'))
-        self.assertEqual(self.env.ref('vn_bank_list.bank_970436').name, 'Vietcombank')
+        self.assertEqual(self.env.ref('l10n_vn_bank_list.bank_970436').name, 'Vietcombank')
 
     def test_bank_account_exposes_bin_as_bic(self):
         # What account_qr_code_emv / l10n_vn read when building the QR.
         acc = self.env['res.partner.bank'].create({
             'acc_number': '0123456789',
             'partner_id': self.env.company.partner_id.id,
-            'bank_id': self.env.ref('vn_bank_list.bank_970436').id,
+            'bank_id': self.env.ref('l10n_vn_bank_list.bank_970436').id,
         })
         self.assertEqual(acc.bank_bic, '970436')

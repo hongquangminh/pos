@@ -7,7 +7,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
 | `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature |
 | `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback |
-| `vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
+| `l10n_vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
 
 ## How it works
 
@@ -41,4 +41,4 @@ With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domai
 
 ## Odoo Apps
 
-The payment modules are `OPL-1`, priced in EUR in the manifests (`pos_payment_vn_base` 49, `pos_payment_vn_payos` 29, `pos_payment_vn_sepay` 29), author M4X Solutions. `vn_bank_list` is free and `LGPL-3` (a funnel to the paid modules). The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.
+The payment modules are `OPL-1`, priced in EUR in the manifests (`pos_payment_vn_base` 49, `pos_payment_vn_payos` 29, `pos_payment_vn_sepay` 29), author M4X Solutions. `l10n_vn_bank_list` is free and `LGPL-3` (a funnel to the paid modules). The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.
