@@ -20,7 +20,5 @@
         ],
     },
     'images': ['static/description/banner.png'],
-    'price': 49.0,
-    'currency': 'EUR',
     'license': 'OPL-1',
 }
