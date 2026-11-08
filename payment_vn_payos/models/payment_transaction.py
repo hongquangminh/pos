@@ -80,7 +80,7 @@ class PaymentTransaction(models.Model):
         for tx in txs:
             try:
                 with self.env.cr.savepoint():
-                    tx._payos_sync()
+                    tx.with_company(tx.company_id)._payos_sync()
             except Exception:
                 _logger.exception("Unable to sync PayOS transaction %s", tx.reference)
 
