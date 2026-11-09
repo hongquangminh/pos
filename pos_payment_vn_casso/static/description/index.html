@@ -41,6 +41,12 @@
             <li>Optional: paste a Casso API key for the polling fallback.</li>
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
         </ol>
+        <img class="img img-fluid mb-3" src="receiving_account_form.jpg" alt="Casso receiving account form"/>
+        <p>The cashier shows the QR in the Point of Sale; the payment is confirmed automatically when Casso reports the transfer.</p>
+        <img class="img img-fluid mb-3" src="pos_qr_dialog.jpg" alt="QR dialog in the Point of Sale"/>
+        <img class="img img-fluid mb-3" src="payment_method.jpg" alt="Payment method configuration"/>
+        <p>Every attempt is listed in <i>Point of Sale &gt; Reporting &gt; VN QR Payments</i> with its state, amount received and Casso transaction id.</p>
+        <img class="img img-fluid mb-3" src="qr_payments_report.jpg" alt="QR Payments report"/>
         <h3>External service and data</h3>
         <p>Requires a Casso account with a linked bank account. Casso calls your Odoo webhook. Only if you set an API key, your Odoo server calls the Casso API v2 (transaction list, user info) with the key and a date filter. No order or customer data is sent to Casso. Casso has no sandbox: its test call only simulates a transaction, so test the full flow with a small real transfer.</p>
         <h3>Limitations</h3>
