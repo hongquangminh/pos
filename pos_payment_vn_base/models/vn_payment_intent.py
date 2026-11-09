@@ -159,7 +159,9 @@ class VnPaymentIntent(models.Model):
     def _notify_pos(self):
         for intent in self:
             # No secret on the bus: the client reacts by calling pos_get_state.
-            intent.config_id.sudo()._notify('VN_PAYMENT_UPDATE', {'id': intent.id})
+            # The method id lets a terminal ignore the other QR methods of the same POS without an RPC.
+            intent.config_id.sudo()._notify(
+                'VN_PAYMENT_UPDATE', {'id': intent.id, 'pm_id': intent.payment_method_id.id})
 
     def _lock(self):
         """Serialize every state change of one intent (webhook, cancel, poll, cron run in different transactions)."""
@@ -229,9 +231,12 @@ class VnPaymentIntent(models.Model):
             try:
                 intent.account_id._cancel_payment(intent)
             except UserError:
-                # The provider refused (e.g. already paid): trust its status over our intent.
-                intent._apply_query()
-                continue
+                # The provider refused (already paid, link expired): trust its status over our intent.
+                try:
+                    intent._apply_query()
+                except UserError:
+                    pass  # provider unreachable: the cashier must still be able to cancel
+            # No-op when the query above found the money or a concurrent webhook won the race.
             intent._close('cancelled')
 
     def _apply_query(self):

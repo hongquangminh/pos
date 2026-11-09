@@ -1,6 +1,8 @@
 import json
+from unittest.mock import patch
 
 from odoo.addons.pos_payment_vn_payos import utils
+from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
 KEY = 'checksum-key'
@@ -78,6 +80,27 @@ class TestPayosWebhook(HttpCase):
         self.assertFalse(self.intent._close('cancelled'))
         self.intent.invalidate_recordset()
         self.assertEqual(self.intent.state, 'paid')
+
+    def _cancel_with(self, status=None, query_fails=False, paid=0):
+        """Cancel while PayOS refuses `/cancel` and answers the status query as given."""
+        def fake(account, method, path, payload=None):
+            if path.endswith('/cancel') or query_fails:
+                raise UserError('refused')
+            return {'status': status, 'amountPaid': paid}
+
+        with patch.object(self.env.registry['vn.payment.account'], '_payos_request', fake):
+            self.intent._cancel()
+        self.intent.invalidate_recordset()
+        return self.intent.state
+
+    def test_cancel_after_the_link_expired_still_closes_the_intent(self):
+        self.assertEqual(self._cancel_with('EXPIRED'), 'cancelled')
+
+    def test_cancel_while_payos_is_unreachable_still_closes_the_intent(self):
+        self.assertEqual(self._cancel_with(query_fails=True), 'cancelled')
+
+    def test_cancel_refused_because_the_customer_paid_keeps_it_paid(self):
+        self.assertEqual(self._cancel_with('PAID', paid=2000), 'paid')
 
     def test_pos_payload_qr_is_inline_svg(self):
         self.intent.qr_code = '00020101021238570010A000000727'

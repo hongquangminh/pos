@@ -81,15 +81,14 @@ class VnPaymentAccount(models.Model):
         })
 
     def _cancel_payment(self, intent):
-        """A static QR cannot be cancelled at Casso. Only refuse when the money is already there."""
+        """A static QR cannot be cancelled at Casso. Look for the money first: if it is there the intent turns
+        `paid` and the caller's close is a no-op."""
         if self.provider != 'casso':
             return super()._cancel_payment(intent)
         try:
-            result = self._query_payment(intent)
+            intent._apply_query()
         except UserError:
             return  # Casso unreachable: let the cashier cancel; late money becomes a mismatch
-        if result['paid']:
-            raise UserError(_("The transfer already arrived."))
 
     def _query_payment(self, intent):
         if self.provider != 'casso':

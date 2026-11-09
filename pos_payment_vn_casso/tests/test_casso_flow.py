@@ -221,9 +221,10 @@ class TestCassoFlow(HttpCase):
             self.account.action_casso_check_key()
 
     def test_cancel_refuses_when_the_money_is_already_there(self):
-        with self._api([self._tx()]):
+        with self._api([self._tx()]) as get:
             self.intent._cancel()
         self.assertEqual(self._state(), 'paid')
+        self.assertEqual(get.call_count, 1)  # one lookup, not one in the adapter and one in the base cancel
 
     def test_cancel_works_when_casso_is_down(self):
         with self._api([], status=500):

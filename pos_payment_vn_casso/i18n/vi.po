@@ -50,12 +50,6 @@ msgstr "Tài khoản nhận Casso cần có ngân hàng và số tài khoản."
 #. module: pos_payment_vn_casso
 #. odoo-python
 #: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
-msgid "The transfer already arrived."
-msgstr "Tiền đã chuyển đến, không thể hủy."
-
-#. module: pos_payment_vn_casso
-#. odoo-python
-#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
 msgid "Casso API key works and the account %s is linked."
 msgstr "API key Casso hợp lệ và tài khoản %s đã được liên kết."
 
