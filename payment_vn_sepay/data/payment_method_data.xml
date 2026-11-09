@@ -2,7 +2,7 @@
 <odoo noupdate="1">
 
     <record id="payment_method_vietqr_sepay" model="payment.method">
-        <field name="name">VietQR</field>
+        <field name="name">VietQR (SePay)</field>
         <field name="code">vietqr_sepay</field>
         <field name="sequence">1</field>
         <field name="active">False</field>
