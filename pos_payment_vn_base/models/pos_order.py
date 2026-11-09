@@ -17,12 +17,16 @@ class PosOrder(models.Model):
                 if (payment.payment_method_id.use_payment_terminal != 'vn_qr'
                         or payment.amount <= 0 or payment.is_change):
                     continue
-                paid = self.env['vn.payment.intent'].sudo().search_count([
+                # Bound to this config and to this payment (or not yet linked): a replayed uuid
+                # or a transfer already used by another order cannot pay a second order.
+                intent = payment.uuid and self.env['vn.payment.intent'].sudo().search([
                     ('pos_line_uuid', '=', payment.uuid), ('state', '=', 'paid'),
-                    ('amount', '=', int(round(payment.amount))),
-                ])
-                if not paid:
+                    ('config_id', '=', order.config_id.id), ('amount', '=', int(round(payment.amount))),
+                    ('pos_payment_id', 'in', (False, payment.id)),
+                ], limit=1)
+                if not intent:
                     raise UserError(_(
                         "Order %(order)s: the QR payment of %(amount)s has no confirmed transfer. "
                         "Use another payment method or wait for the confirmation.",
                         order=order.name, amount=payment.amount))
+                intent.write({'pos_payment_id': payment.id, 'pos_order_id': order.id})

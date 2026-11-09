@@ -63,8 +63,7 @@ export class PaymentVnQr extends PaymentInterface {
         const entry = this.active.get(uuid);
         if (!entry) {
             // The browser was reloaded: the intent id is lost, the line uuid is not.
-            await this.pos.data.call(MODEL, "pos_cancel_line", [this.pos.config.id, uuid]);
-            return true;
+            return this.pos.data.call(MODEL, "pos_cancel_line", [this.pos.config.id, uuid]);
         }
         const intent = await this.pos.data.call(MODEL, "pos_cancel", [entry.intentId]);
         entry.apply(intent);
