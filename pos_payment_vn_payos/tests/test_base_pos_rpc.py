@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
@@ -121,3 +124,55 @@ class TestBasePosRpc(TransactionCase):
         self._intent('paid', uuid=False)
         with self.assertRaises(UserError):
             self._order(False)._check_vn_qr_payments()
+
+    # --- cron -------------------------------------------------------------------
+
+    def _age(self, intent, minutes):
+        self.env.cr.execute(
+            "UPDATE vn_payment_intent SET create_date = create_date - %s * interval '1 minute' WHERE id = %s",
+            (minutes, intent.id))
+        intent.invalidate_recordset()
+
+    def _provider_answers(self, answer):
+        """Patch the provider query; `answer` is a result dict, or an exception to raise. Returns the call list."""
+        calls = []
+
+        def fake(account, intent):
+            calls.append(intent.id)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        self.patch(self.env.registry['vn.payment.account'], '_query_payment', fake)
+        return calls
+
+    def test_cron_expires_a_pending_intent_even_when_the_provider_fails(self):
+        intent = self._intent('pending')
+        self._age(intent, 40)
+        self._provider_answers(UserError('provider down'))
+        with self.assertNoLogs('odoo.addons.pos_payment_vn_base.models.vn_payment_intent', 'ERROR'):
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(intent.state, 'expired')
+
+    def test_cron_keeps_a_young_pending_intent_and_does_not_hammer_the_provider(self):
+        intent = self._intent('pending')
+        self._provider_answers(UserError('provider down'))
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(intent.state, 'pending')
+        self.assertTrue(intent.last_checked)  # kept even though the query failed
+
+    def test_cron_marks_a_transfer_found_by_the_query_as_paid(self):
+        intent = self._intent('pending')
+        self._provider_answers({'paid': True, 'amount': 2000, 'txn_id': None, 'cancelled': False})
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(intent.state, 'paid')
+
+    def test_cron_waits_before_rechecking_a_cancelled_intent(self):
+        intent = self._intent('pending')
+        intent._close('cancelled')
+        calls = self._provider_answers({'paid': False, 'amount': 0, 'txn_id': None, 'cancelled': False})
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(calls, [])  # just closed: the next look is 6 hours away
+        intent.last_checked = fields.Datetime.now() - timedelta(hours=7)
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(calls, [intent.id])

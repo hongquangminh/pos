@@ -44,7 +44,7 @@ class PaymentTransaction(models.Model):
         description = re.sub(r'[^0-9A-Za-z]', '', self.reference)[-9:]
         payload = {
             'orderCode': order_code,
-            'amount': int(self.amount),
+            'amount': int(round(self.amount)),
             'description': description,
             'returnUrl': return_url,
             'cancelUrl': return_url,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.2
+
+### Changed
+- The bank transfer memo is `POS` + the last 6 digits of the millisecond clock instead of the first 6. The old memo was identical for about 2 h 46 min; the new one repeats only every ~17 minutes, longer than a PayOS link lives, so payments on the bank statement can be told apart.
+
 ## 19.0.1.0.1
 
 ### Fixed

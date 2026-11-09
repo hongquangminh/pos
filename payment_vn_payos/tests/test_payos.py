@@ -40,6 +40,9 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
             payload['amount'], payload['cancelUrl'], payload['description'],
             payload['orderCode'], payload['returnUrl'], CHECKSUM_KEY))
 
+    def test_webhook_does_not_open_a_session(self):
+        self.assertIs(PayosController.payos_webhook.original_routing['save_session'], False)
+
     def test_rendering_values_keep_order_code_and_checkout_url(self):
         tx = self._create_transaction('redirect')
         with patch(SEND, return_value={'checkoutUrl': 'https://pay.payos.vn/web/abc'}) as send:

@@ -29,7 +29,7 @@ class PayosController(http.Controller):
                                 tx_sudo.reference)
         return request.redirect('/payment/status')
 
-    @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)
+    @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False, save_session=False)
     def payos_webhook(self):
         """PayOS -> Odoo. The signature, checked with the checksum key of the provider that created the
         payment link, authenticates the call.

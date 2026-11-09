@@ -1,5 +1,5 @@
 import json
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from odoo.addons.pos_payment_vn_payos import utils
 from odoo.exceptions import UserError
@@ -101,6 +101,22 @@ class TestPayosWebhook(HttpCase):
 
     def test_cancel_refused_because_the_customer_paid_keeps_it_paid(self):
         self.assertEqual(self._cancel_with('PAID', paid=2000), 'paid')
+
+    def _memo_at(self, seconds):
+        intent = self.env['vn.payment.intent'].create({
+            'account_id': self.account.id, 'config_id': self.config.id, 'amount': 2000,
+        })
+        clock = MagicMock()
+        clock.time.return_value = seconds
+        with patch('odoo.addons.pos_payment_vn_payos.models.vn_payment_account.time', clock), \
+                patch.object(self.env.registry['vn.payment.account'], '_payos_request',
+                             return_value={'checkoutUrl': 'u', 'qrCode': 'q'}) as request:
+            self.account._create_payment(intent)
+        return request.call_args.args[2]['description']
+
+    def test_memo_differs_between_payments_made_seconds_apart(self):
+        first, second = self._memo_at(1762000123.5), self._memo_at(1762000124.5)
+        self.assertEqual((first, second), ('POS123500', 'POS124500'))  # 9 characters: POS + ms tail
 
     def test_pos_payload_qr_is_inline_svg(self):
         self.intent.qr_code = '00020101021238570010A000000727'

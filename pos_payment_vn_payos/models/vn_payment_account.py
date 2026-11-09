@@ -43,7 +43,9 @@ class VnPaymentAccount(models.Model):
         # Millisecond clock: unique per channel even when a test and a production database share it.
         order_code = int(time.time() * 1000)
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
-        description = f"POS{order_code}"[:9]  # 9 characters when the bank account is not linked through PayOS
+        # 9 characters when the bank account is not linked through PayOS. The tail of the millisecond clock
+        # repeats only every ~17 minutes, longer than a link lives, so live payments never share a memo.
+        description = f"POS{order_code % 10**6:06d}"
         payload = {
             'orderCode': order_code,
             'amount': intent.amount,

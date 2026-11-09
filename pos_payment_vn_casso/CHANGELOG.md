@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.2
+
+### Fixed
+- The Casso account form requires the webhook secret, so an account can no longer be saved without it and then reject every Casso webhook at the counter.
+
 ## 19.0.1.0.1
 
 ### Fixed

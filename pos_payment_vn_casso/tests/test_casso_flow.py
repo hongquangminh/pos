@@ -1,6 +1,7 @@
 import json
 from unittest.mock import MagicMock, patch
 
+from lxml import etree
 from odoo.addons.pos_payment_vn_casso import utils
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
@@ -230,3 +231,8 @@ class TestCassoFlow(HttpCase):
         with self._api([], status=500):
             self.intent._cancel()
         self.assertEqual(self._state(), 'cancelled')
+
+    def test_form_requires_the_webhook_secret(self):
+        arch = self.env['vn.payment.account'].get_view(view_type='form')['arch']
+        node = etree.fromstring(arch).xpath("//field[@name='casso_webhook_secret']")[0]
+        self.assertEqual(node.get('required'), "provider == 'casso'")
