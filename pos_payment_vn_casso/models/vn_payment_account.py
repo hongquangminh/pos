@@ -21,7 +21,9 @@ class VnPaymentAccount(models.Model):
     _inherit = 'vn.payment.account'
 
     provider = fields.Selection(selection_add=[('casso', 'Casso')], ondelete={'casso': 'cascade'})
-    casso_bank_bin = fields.Selection(utils.BANKS, string="Bank")
+    casso_bank_id = fields.Many2one(
+        'res.bank', string="Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     casso_account_number = fields.Char(
         string="Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
     casso_code_prefix = fields.Char(
@@ -35,11 +37,14 @@ class VnPaymentAccount(models.Model):
         string="API Key", groups='base.group_system',
         help="Optional. Casso > Settings > API Keys. Lets Odoo ask Casso for transactions when a webhook is lost.")
 
-    @api.constrains('casso_code_prefix', 'casso_account_number')
+    @api.constrains('casso_code_prefix', 'casso_account_number', 'casso_bank_id')
     def _check_casso_fields(self):
         for account in self.filtered(lambda a: a.provider == 'casso'):
             if not re.fullmatch('[A-Z]{2,5}', account.casso_code_prefix or ''):
                 raise ValidationError(_("The payment code prefix must be 2 to 5 upper-case letters (A-Z)."))
+            if account.casso_bank_id and not re.fullmatch('[0-9]{6}', account.casso_bank_id.bic or ''):
+                raise ValidationError(_(
+                    "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."))
             if account.casso_account_number and not re.fullmatch('[0-9A-Za-z]+', account.casso_account_number):
                 raise ValidationError(_("The account number must contain only letters and digits."))
 
@@ -69,7 +74,7 @@ class VnPaymentAccount(models.Model):
     def _create_payment(self, intent):
         if self.provider != 'casso':
             return super()._create_payment(intent)
-        if not self.casso_bank_bin or not self.casso_account_number:
+        if not self.casso_bank_id or not self.casso_account_number:
             raise UserError(_("The Casso receiving account needs a bank and an account number."))
         code = utils.new_code(self.casso_code_prefix)
         while self.env['vn.payment.intent'].sudo().search_count(
@@ -77,7 +82,7 @@ class VnPaymentAccount(models.Model):
             code = utils.new_code(self.casso_code_prefix)
         intent.write({
             'provider_ref': code,
-            'qr_code': utils.build_vietqr(self.casso_bank_bin, self.casso_account_number, intent.amount, code),
+            'qr_code': utils.build_vietqr(self.casso_bank_id.bic, self.casso_account_number, intent.amount, code),
         })
 
     def _cancel_payment(self, intent):
