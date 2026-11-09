@@ -1,0 +1,17 @@
+# Casso API v2 (the same host for every account: Casso has no sandbox).
+CASSO_API = 'https://oauth.casso.vn/v2'
+
+# The only currency a Vietnamese bank account receives, in whole dong.
+SUPPORTED_CURRENCY = 'VND'
+
+# Codes of the payment methods activated with the provider. Not `vietqr`: `payment_vn_payos` owns that one.
+DEFAULT_PAYMENT_METHOD_CODES = {'vietqr_casso'}
+
+# shortcut: fixed lifetime of a pending payment, make it a provider field if shops need different values.
+# Money that arrives after it still confirms the transaction.
+PENDING_LIFETIME_HOURS = 24
+
+# The transactions API is only a fallback for a lost webhook: ask from the transaction's creation (minus a margin)
+# and read at most this many pages.
+QUERY_MARGIN_MINUTES = 5
+QUERY_PAGES = 5  # x 100 transactions

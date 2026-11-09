@@ -1,0 +1,111 @@
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.logging import get_payment_logger
+from odoo.addons.payment_vn_casso import const, utils
+
+_logger = get_payment_logger(__name__)
+
+
+class PaymentTransaction(models.Model):
+    _inherit = 'payment.transaction'
+
+    def _get_specific_rendering_values(self, processing_values):
+        """Override of `payment` to give the customer a payment code and send them to the QR page.
+
+        Casso creates nothing on its side: the QR is built here, and the transfer is recognised later by
+        its memo. The code is the only key the webhook and the cron have to find us.
+
+        Note: self.ensure_one() from `_get_processing_values`
+        """
+        if self.provider_code != 'casso':
+            return super()._get_specific_rendering_values(processing_values)
+
+        provider = self.provider_id
+        if not provider.casso_bank_bin or not provider.casso_account_number:
+            self._set_error(_("The Casso receiving account needs a bank and an account number."))
+            return {}
+        self.provider_reference = provider._casso_new_code()
+        self._set_pending()  # Money is expected now, like a wire transfer.
+        return {'api_url': self._casso_get_page_url()}
+
+    def _casso_access_token(self):
+        self.ensure_one()
+        return payment_utils.generate_access_token(self.id, self.reference, self.amount, env=self.env)
+
+    def _casso_get_page_url(self):
+        self.ensure_one()
+        return f'/payment/casso/pay/{self.id}/{self._casso_access_token()}'
+
+    def _casso_get_memo(self):
+        self.ensure_one()
+        return self.provider_reference
+
+    def _casso_get_qr_payload(self):
+        self.ensure_one()
+        provider = self.provider_id
+        return utils.build_vietqr(
+            provider.casso_bank_bin, provider.casso_account_number, int(self.amount), self._casso_get_memo())
+
+    # === SYNC WITH CASSO === #
+
+    def _casso_sync(self):
+        """Ask Casso whether the transfer arrived and process it. Webhook fallback; needs an API key.
+
+        :raise ValidationError: If Casso cannot be reached or refuses.
+        """
+        self.ensure_one()
+        data = self.provider_id._casso_find_transfer(self)
+        if data:
+            self._process('casso', data)
+
+    @api.model
+    def _cron_casso_sync_pending(self):
+        """Ask Casso about the pending payments (a lost webhook), and cancel the ones nobody paid."""
+        now = fields.Datetime.now()
+        lifetime = timedelta(hours=const.PENDING_LIFETIME_HOURS)
+        pending = self.search([
+            ('provider_code', '=', 'casso'), ('state', '=', 'pending'), ('provider_reference', '!=', False),
+        ])
+        for tx in pending:
+            try:
+                with self.env.cr.savepoint():
+                    if tx.create_date < now - lifetime:
+                        tx._set_canceled(_(
+                            "The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
+                    elif tx.create_date < now - timedelta(minutes=2):
+                        tx.with_company(tx.company_id)._casso_sync()
+            except Exception:
+                _logger.exception("Unable to sync Casso transaction %s", tx.reference)
+
+    # === PAYMENT DATA PROCESSING === #
+
+    @api.model
+    def _search_by_reference(self, provider_code, payment_data):
+        """Override of `payment`: Casso only knows the memo, i.e. our code, saved as `provider_reference`."""
+        if provider_code != 'casso':
+            return super()._search_by_reference(provider_code, payment_data)
+        code = payment_data.get('code')
+        if not code:
+            _logger.warning("Received payment data from Casso with missing payment code")
+            return self
+        domain = [('provider_code', '=', 'casso'), ('provider_reference', '=', code)]
+        if payment_data.get('provider_id'):
+            domain.append(('provider_id', '=', payment_data['provider_id']))
+        tx = self.search(domain)
+        if not tx:
+            _logger.warning("No transaction found matching Casso payment code %s.", code)
+        return tx
+
+    def _extract_amount_data(self, payment_data):
+        """Override of `payment`: a transfer is checked on what the bank received."""
+        if self.provider_code != 'casso':
+            return super()._extract_amount_data(payment_data)
+        return {'amount': payment_data.get('amount'), 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
+
+    def _apply_updates(self, payment_data):
+        """Override of `payment`: Casso only ever reports money that arrived."""
+        if self.provider_code != 'casso':
+            return super()._apply_updates(payment_data)
+        self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment

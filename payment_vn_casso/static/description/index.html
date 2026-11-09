@@ -1,0 +1,80 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Payment Provider: Casso</h2>
+        <h3 class="oe_slogan">Let customers pay your website orders, portal documents and invoice links by VietQR bank transfer, confirmed automatically by Casso.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Payment Provider: Casso"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>A Casso account with your bank account linked, and a public HTTPS URL for your Odoo (Casso calls a webhook).</li>
+            <li>The currency <b>VND</b> enabled in Odoo. Only VND is supported.</li>
+            <li>Nothing else to install: the module depends only on the standard <code>payment</code> app. It works with <i>eCommerce</i>, the customer portal and invoice / sales order payment links.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2>What the customer sees</h2>
+        <img class="img img-fluid" style="max-width: 420px" src="pay_page.jpg" alt="VietQR payment page"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>A standard Odoo payment provider <b>Casso</b> with the usual provider form: bank, account number (or virtual account), state, published flag, journal.</li>
+            <li>At checkout the customer picks <b>VietQR (Casso)</b> and gets a <b>VietQR</b> with the amount and a unique payment code already filled in, plus the bank details to type by hand. The page updates by itself and the order is confirmed as soon as Casso reports the transfer.</li>
+            <li>The QR is built by the module: nothing is sent to Casso or to a QR service to create it.</li>
+            <li>The webhook is <b>Webhook V2</b>: every call is checked against its HMAC-SHA512 signature with the Key bảo mật Casso gives you, and a provider without a key refuses everything.</li>
+            <li>Optional safety net: with a Casso API key, a cron checks pending payments every 5 minutes and the customer can press <i>I have paid, check now</i>.</li>
+            <li>A transfer whose amount differs from the order puts the transaction in error instead of confirming it. Money that arrives late still confirms a cancelled transaction. Unpaid payments are cancelled after 24 hours.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <img class="img img-fluid" src="provider_form.jpg" alt="Casso provider configuration"/>
+        <ol>
+            <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; Casso</i>. Choose the bank, enter the account number, set the state and publish the provider. Enable the currency VND and choose the bank journal.</li>
+            <li>Copy the <b>Webhook URL</b> from the provider.</li>
+            <li>In Casso, add a <b>Webhook V2</b> integration (<i>Kết nối &gt; Tích hợp</i>) with that URL and your bank account. Paste the <b>Key bảo mật</b> Casso generates into <b>Webhook Secret Key</b> in Odoo.</li>
+            <li>Optional: paste a Casso API key and press <b>Check API Key</b>.</li>
+        </ol>
+        <p>If you also use the POS integration, give the website a different payment code prefix and its own Casso Webhook V2.</p>
+        <h3>External service and data</h3>
+        <p>Requires a Casso account. Casso sends your Odoo server the bank transfers by webhook. With an API key only, your Odoo server calls the Casso API (transaction list) with the key and a date filter. No order or customer data is sent to Casso.</p>
+        <h3>Limitations</h3>
+        <p>VND only. Casso Webhook V2 only (not the old webhook). Refunds are manual. A transfer with a wrong amount or an altered memo is not confirmed automatically; handle the money in your bank account.</p>
+        <h3>Disclaimer</h3>
+        <p>This product is developed by a third party and is not an official product of Casso.<br/>
+        <i>S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a Casso.</i></p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> Casso has no sandbox: its <i>G&#7885;i th&#7917;</i> button only simulates a transaction. Test the webhook there, then the full flow (checkout, payment, confirmation, cancel, retry) with a small real transfer. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>

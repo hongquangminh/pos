@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="redirect_form">
+        <!-- Casso has no checkout page: the customer is sent to our QR page, whose URL carries the access token. -->
+        <form t-att-action="api_url" method="get"/>
+    </template>
+
+    <template id="pay_page" name="Casso payment page">
+        <!-- Parameters description:
+            - tx: The pending transaction.
+            - provider: Its provider.
+            - bank_name: Short name of the receiving bank.
+            - memo: The transfer memo that identifies the payment.
+            - qr_url: URL of the QR image.
+            - state_url: URL polled for the state of the transaction.
+        -->
+        <t t-call="portal.frontend_layout">
+            <t t-set="page_title">Bank Transfer</t>
+            <div class="wrap">
+                <div class="container">
+                    <div class="row justify-content-center my-4">
+                        <div class="col-12 col-md-8 col-lg-5 text-center" id="o_casso_pay" t-att-data-state-url="state_url">
+                            <h3>Scan to pay</h3>
+                            <p class="text-muted">Open your banking app, scan this QR and confirm. The amount and the memo are already filled in: do not change them.</p>
+                            <img class="img-fluid border rounded p-2 mb-3" t-att-src="qr_url" width="300" height="300" alt="VietQR"/>
+                            <ul class="list-group text-start mb-3">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Amount</span>
+                                    <strong t-out="tx.amount" t-options="{'widget': 'monetary', 'display_currency': tx.currency_id}"/>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Bank</span>
+                                    <span t-out="bank_name"/>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Account number</span>
+                                    <span t-out="provider.casso_account_number"/>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Memo</span>
+                                    <strong t-out="memo"/>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span class="text-muted">Reference</span>
+                                    <span t-out="tx.reference"/>
+                                </li>
+                            </ul>
+                            <p class="text-muted small">This page updates by itself once your transfer is received. If you pay by typing the details yourself, keep the memo exactly as shown.</p>
+                            <button type="button" class="btn btn-primary" id="o_casso_check">I have paid, check now</button>
+                            <p class="text-danger mt-3 d-none" id="o_casso_wait">We have not received your transfer yet. Please wait a moment and try again.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script type="text/javascript">
+                (function () {
+                    const root = document.getElementById('o_casso_pay');
+                    const wait = document.getElementById('o_casso_wait');
+                    async function poll(check) {
+                        try {
+                            const response = await fetch(root.dataset.stateUrl + (check ? '?check=1' : ''));
+                            const result = await response.json();
+                            if (result.final) {
+                                window.location = '/payment/status';
+                                return;
+                            }
+                            wait.classList.toggle('d-none', !check);
+                        } catch (error) {
+                            // Network hiccup: the next tick tries again.
+                        }
+                    }
+                    setInterval(poll, 3000);
+                    document.getElementById('o_casso_check').addEventListener('click', () => poll(true));
+                })();
+            </script>
+        </t>
+    </template>
+
+</odoo>
