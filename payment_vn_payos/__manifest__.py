@@ -19,7 +19,7 @@
     'images': ['static/description/banner.png'],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
-    'price': 49.0,
+    'price': 29.0,
     'currency': 'EUR',
     'license': 'OPL-1',
 }
