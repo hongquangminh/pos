@@ -1,9 +1,11 @@
+import importlib.util
 import json
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.pos_payment_vn_sepay import utils
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
+from odoo.tools import file_path
 
 KEY = 'webhook-key'
 NUMBER = '0011001234567'
@@ -17,7 +19,7 @@ class TestSepayFlow(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.account = cls.env['vn.payment.account'].create({
-            'name': 'Store A', 'provider': 'sepay', 'sepay_bank_bin': '970436',
+            'name': 'Store A', 'provider': 'sepay', 'sepay_bank_id': cls.env.ref('l10n_vn_bank_list.bank_970436').id,
             'sepay_account_number': NUMBER, 'sepay_webhook_key': KEY, 'sepay_api_token': 'token',
         })
         cls.config = cls.env['pos.config'].create({'name': 'Store A POS'})
@@ -66,9 +68,39 @@ class TestSepayFlow(HttpCase):
         self.assertNotIn('SEVQR', intent.qr_code)
 
     def test_create_payment_needs_a_bank(self):
-        account = self.account.copy({'sepay_bank_bin': False})
+        account = self.account.copy({'sepay_bank_id': False})
         with self.assertRaises(UserError):
             account._create_payment(self.intent)
+
+    def _run_bank_migration(self, record, bin_):
+        """A DB from before 19.0.1.1.0: the old `sepay_bank_bin` column holds the BIN, the new link is empty."""
+        table = record._table
+        self.env.cr.execute(f"ALTER TABLE {table} ADD COLUMN sepay_bank_bin varchar")
+        self.env.cr.execute(
+            f"UPDATE {table} SET sepay_bank_id = NULL, sepay_bank_bin = %s WHERE id = %s", (bin_, record.id))
+        path = file_path('pos_payment_vn_sepay/migrations/19.0.1.1.0/post-migration.py')
+        spec = importlib.util.spec_from_file_location('sepay_post_migration', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, '19.0.1.0.1')
+        record.invalidate_recordset()
+
+    def test_migration_links_the_old_bin_to_the_bank_list(self):
+        record = self.account
+        self._run_bank_migration(record, '970415')
+        self.assertEqual(record.sepay_bank_id, self.env.ref('l10n_vn_bank_list.bank_970415'))
+
+    def test_migration_recreates_a_bank_deleted_from_the_list(self):
+        record = self.account
+        self.env['res.bank'].search([('bic', '=', '970415')]).unlink()
+        self._run_bank_migration(record, '970415')
+        self.assertEqual(record.sepay_bank_id.bic, '970415')
+
+    def test_bank_must_have_a_napas_bin(self):
+        swift = self.env['res.bank'].create(
+            {'name': 'Foreign', 'bic': 'VCBVVNVX', 'country': self.env.ref('base.vn').id})
+        with self.assertRaises(ValidationError):
+            self.account.sepay_bank_id = swift
 
     def test_prefix_must_be_2_to_5_capital_letters(self):
         for prefix in ('P', 'POSTAL', 'pos', 'P0S', False):

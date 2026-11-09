@@ -16,7 +16,7 @@
             </sheet>
             <sheet position="inside">
                 <group string="SePay" invisible="provider != 'sepay'">
-                    <field name="sepay_bank_bin" required="provider == 'sepay'"/>
+                    <field name="sepay_bank_id" required="provider == 'sepay'" options="{'no_create': True}"/>
                     <field name="sepay_account_number" required="provider == 'sepay'"/>
                     <field name="sepay_code_prefix" required="provider == 'sepay'"/>
                     <field name="sepay_sevqr"/>
