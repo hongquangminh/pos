@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">SePay Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'sepay'" name="sepay_credentials">
+                    <field name="sepay_bank_bin" required="code == 'sepay' and state != 'disabled'"/>
+                    <field name="sepay_account_number" required="code == 'sepay' and state != 'disabled'"/>
+                    <field name="sepay_code_prefix" required="code == 'sepay'"/>
+                    <field name="sepay_sevqr"/>
+                    <field name="sepay_webhook_url" widget="CopyClipboardChar"/>
+                    <field name="sepay_webhook_key" widget="CopyClipboardChar" groups="base.group_system"/>
+                    <button string="Generate Webhook Key" type="object" name="action_sepay_generate_key"
+                            class="btn-link" colspan="2" groups="base.group_system"
+                            confirm="The old key stops working: update the SePay webhook with the new one."/>
+                    <field name="sepay_environment" groups="base.group_system"/>
+                    <field name="sepay_api_token" password="True" groups="base.group_system"/>
+                    <button string="Check API Token" type="object" name="action_sepay_check_token"
+                            class="btn-link" colspan="2" invisible="not sepay_api_token"
+                            groups="base.group_system"/>
+                    <div class="text-muted" colspan="2">In SePay, add a webhook (event: money in, authentication: API Key) with the URL and the key above. The API token is optional: it only lets Odoo find a transfer whose webhook was lost.</div>
+                </group>
+            </group>
+        </field>
+    </record>
+
+</odoo>

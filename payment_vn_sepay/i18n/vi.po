@@ -1,0 +1,262 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_code_prefix
+msgid ""
+"2 to 5 letters, put before the random code the customer sends as the "
+"transfer memo. If you also use the POS app, give the website a different "
+"prefix."
+msgstr ""
+"2 đến 5 chữ cái, đặt trước mã ngẫu nhiên khách ghi trong nội dung chuyển "
+"khoản. Nếu bạn cũng dùng ứng dụng POS, hãy đặt tiền tố khác cho website."
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "<span class=\"text-muted\">Account number</span>"
+msgstr "<span class=\"text-muted\">Số tài khoản</span>"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "<span class=\"text-muted\">Amount</span>"
+msgstr "<span class=\"text-muted\">Số tiền</span>"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "<span class=\"text-muted\">Bank</span>"
+msgstr "<span class=\"text-muted\">Ngân hàng</span>"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "<span class=\"text-muted\">Memo</span>"
+msgstr "<span class=\"text-muted\">Nội dung chuyển khoản</span>"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "<span class=\"text-muted\">Reference</span>"
+msgstr "<span class=\"text-muted\">Mã tham chiếu</span>"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_environment
+msgid "API Environment"
+msgstr "Môi trường API"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_api_token
+msgid "API Token"
+msgstr "API Token"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_account_number
+msgid "Account Number"
+msgstr "Số tài khoản"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_sevqr
+msgid "Add SEVQR to Memo"
+msgstr "Thêm SEVQR vào nội dung"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_bank_bin
+msgid "Bank"
+msgstr "Ngân hàng"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "Bank Transfer"
+msgstr "Chuyển khoản ngân hàng"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.payment_provider_form
+msgid "Check API Token"
+msgstr "Kiểm tra API Token"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.payment_provider_form
+msgid "Generate Webhook Key"
+msgstr "Tạo lại Webhook Key"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "I have paid, check now"
+msgstr "Tôi đã chuyển khoản, kiểm tra ngay"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.payment_provider_form
+msgid ""
+"In SePay, add a webhook (event: money in, authentication: API Key) with the "
+"URL and the key above. The API token is optional: it only lets Odoo find a "
+"transfer whose webhook was lost."
+msgstr ""
+"Trong SePay, thêm một webhook (sự kiện: có tiền vào, xác thực: API Key) với "
+"URL và key ở trên. API token là tuỳ chọn: chỉ giúp Odoo tìm giao dịch khi "
+"webhook bị mất."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields.selection,name:payment_vn_sepay.selection__payment_provider__sepay_environment__live
+msgid "Live"
+msgstr "Thật (Live)"
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid ""
+"Open your banking app, scan this QR and confirm. The amount and the memo are"
+" already filled in: do not change them."
+msgstr ""
+"Mở ứng dụng ngân hàng, quét mã QR này và xác nhận. Số tiền và nội dung đã "
+"được điền sẵn: không sửa."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_api_token
+msgid ""
+"Optional. SePay > Company > API Access (in Test Mode for a sandbox token). "
+"Lets Odoo ask SePay for transactions when a webhook is lost."
+msgstr ""
+"Tuỳ chọn. SePay > Công ty > Truy cập API (trong Test Mode nếu là token "
+"sandbox). Cho phép Odoo hỏi SePay về giao dịch khi webhook bị mất."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_webhook_key
+msgid "Paste it into the SePay webhook (authentication: API Key)."
+msgstr "Dán vào webhook SePay (xác thực: API Key)."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_code_prefix
+msgid "Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_sevqr
+msgid ""
+"Puts 'SEVQR' before the payment code in the QR memo. SePay requires it on "
+"personal VietinBank accounts, otherwise the bank never reports the transfer."
+" Harmless on other banks."
+msgstr ""
+"Thêm 'SEVQR' trước mã thanh toán trong nội dung QR. SePay bắt buộc với tài "
+"khoản VietinBank cá nhân, nếu không ngân hàng sẽ không báo giao dịch. Không "
+"ảnh hưởng với ngân hàng khác."
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid "Scan to pay"
+msgstr "Quét mã để thanh toán"
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_provider.py:0
+msgid "SePay API token works (%s bank accounts)."
+msgstr "API token SePay hoạt động (%s tài khoản ngân hàng)."
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_provider.py:0
+msgid "SePay refused the request: %s"
+msgstr "SePay từ chối yêu cầu: %s"
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_provider.py:0
+msgid ""
+"SePay rejected the API token (HTTP 401). Check that the API Environment "
+"(Live or Test Mode) is the one the token was created in."
+msgstr ""
+"SePay từ chối API token (HTTP 401). Kiểm tra Môi trường API (Live hoặc Test "
+"Mode) đúng với nơi tạo token."
+
+#. module: payment_vn_sepay
+#: model:ir.actions.server,name:payment_vn_sepay.ir_cron_sepay_sync_pending_ir_actions_server
+msgid "SePay: sync pending payments"
+msgstr "SePay: đồng bộ thanh toán đang chờ"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields.selection,name:payment_vn_sepay.selection__payment_provider__sepay_environment__test
+msgid "Test Mode (sandbox)"
+msgstr "Test Mode (sandbox)"
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_transaction.py:0
+msgid "The SePay receiving account needs a bank and an account number."
+msgstr "Tài khoản nhận tiền SePay cần có ngân hàng và số tài khoản."
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_provider.py:0
+msgid "The account number must contain only letters and digits."
+msgstr "Số tài khoản chỉ được chứa chữ cái và chữ số."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_account_number
+msgid ""
+"The number printed in the QR: the bank account, or its virtual account."
+msgstr "Số in trong mã QR: tài khoản ngân hàng hoặc tài khoản ảo (VA)."
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.payment_provider_form
+msgid "The old key stops working: update the SePay webhook with the new one."
+msgstr "Key cũ sẽ ngừng hoạt động: hãy cập nhật webhook SePay bằng key mới."
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_provider.py:0
+msgid "The payment code prefix must be 2 to 5 upper-case letters (A-Z)."
+msgstr "Tiền tố mã thanh toán phải gồm 2 đến 5 chữ cái in hoa (A-Z)."
+
+#. module: payment_vn_sepay
+#. odoo-python
+#: code:addons/payment_vn_sepay/models/payment_transaction.py:0
+msgid "The transfer did not arrive within %s hours."
+msgstr "Chưa nhận được chuyển khoản trong %s giờ."
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid ""
+"This page updates by itself once your transfer is received. If you pay by "
+"typing the details yourself, keep the memo exactly as shown."
+msgstr ""
+"Trang tự cập nhật khi nhận được tiền. Nếu bạn tự nhập thông tin chuyển "
+"khoản, hãy giữ nguyên nội dung như trên."
+
+#. module: payment_vn_sepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
+msgid ""
+"We have not received your transfer yet. Please wait a moment and try again."
+msgstr ""
+"Chúng tôi chưa nhận được chuyển khoản của bạn. Vui lòng đợi một lát rồi thử "
+"lại."
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_webhook_key
+msgid "Webhook API Key"
+msgstr "Webhook API Key"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_webhook_url
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+#. module: payment_vn_sepay
+#: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_environment
+msgid ""
+"Which SePay API the API token belongs to. Tokens do not work across "
+"environments. The webhook is configured in SePay and does not depend on "
+"this."
+msgstr ""
+"API token thuộc môi trường SePay nào. Token không dùng chéo giữa các môi "
+"trường. Webhook được cấu hình trong SePay và không phụ thuộc mục này."
+
+#. module: payment_vn_sepay
+#: model_terms:payment.provider,pending_msg:payment_vn_sepay.payment_provider_sepay
+msgid ""
+"Your payment is waiting for the bank transfer. It is confirmed automatically"
+" once the transfer is received."
+msgstr ""
+"Thanh toán của bạn đang chờ chuyển khoản. Hệ thống tự xác nhận khi nhận được"
+" tiền."
