@@ -67,7 +67,9 @@ class VnPaymentIntent(models.Model):
     @api.model
     def pos_create(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount):
         self._check_pos_user()
-        config = self.env['pos.config'].sudo().browse(config_id).exists()
+        config = self.env['pos.config'].browse(config_id).exists()
+        config.check_access('read')  # as the caller: sudo() below would skip the store/company rules
+        config = config.sudo()
         method = self.env['pos.payment.method'].sudo().browse(payment_method_id).exists()
         if not config or method not in config.payment_method_ids:
             raise AccessError(_("This payment method is not available on this Point of Sale."))
@@ -123,10 +125,10 @@ class VnPaymentIntent(models.Model):
         """Cancel by line uuid, for when the browser lost the intent id (reload)."""
         self._check_pos_user()
         self.env['pos.config'].browse(config_id).check_access('read')
-        self.sudo().search([
-            ('config_id', '=', config_id), ('pos_line_uuid', '=', line_uuid), ('state', '=', 'pending'),
-        ])._cancel()
-        return True
+        line = [('config_id', '=', config_id), ('pos_line_uuid', '=', line_uuid)]
+        self.sudo().search(line + [('state', '=', 'pending')])._cancel()
+        # False when the customer paid (before or during the cancel): the client must keep the line.
+        return not self.sudo().search_count(line + [('state', '=', 'paid')])
 
     @api.model
     def pos_check(self, intent_id):
