@@ -7,6 +7,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
 | `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature |
 | `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback |
+| `payment_vn_payos` | Standard Odoo payment provider for website checkout, portal and invoice links (redirect to PayOS checkout, signed webhook, return check, cron). Depends only on `payment`; independent from the POS modules |
 | `pos_payment_vn_casso` | Casso adapter: VietQR built locally, Webhook V2 (HMAC-SHA512 signature) matched by transfer memo code, optional transactions-API fallback |
 | `l10n_vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
 
@@ -42,4 +43,4 @@ With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domai
 
 ## Odoo Apps
 
-The payment modules are `OPL-1`. Pricing (volume first): `pos_payment_vn_base` is free (no `price` in the manifest), each provider adapter is 29 EUR (`pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`), so a one-provider customer pays 29 EUR. The store adds the price of a module's dependencies to its own, so never put a price on `pos_payment_vn_base` again without repricing the adapters. Author M4X Solutions. `l10n_vn_bank_list` is free and `LGPL-3` (a funnel to the paid modules). The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.
+The payment modules are `OPL-1`. Pricing (volume first): `pos_payment_vn_base` is free (no `price` in the manifest), each provider adapter is 29 EUR (`pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`), so a one-provider customer pays 29 EUR. `payment_vn_payos` (website, portal and invoice links; depends only on `payment`) is also 29 EUR. The store adds the price of a module's dependencies to its own, so never put a price on `pos_payment_vn_base` again without repricing the adapters. Author M4X Solutions. `l10n_vn_bank_list` is free and `LGPL-3` (a funnel to the paid modules). The store reads the manifest, `static/description/` (`icon.png`, `banner.png`, `index.html`) and the `19.0` branch of this repository, so a manifest error unpublishes every module in it. Keep module names and descriptions in English.

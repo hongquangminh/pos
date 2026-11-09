@@ -1,0 +1,71 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * payment_vn_payos
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_payos
+#. odoo-python
+#: code:addons/payment_vn_payos/models/payment_provider.py:0
+msgid "PayOS refused the request: %s"
+msgstr "PayOS từ chối yêu cầu: %s"
+
+#. module: payment_vn_payos
+#. odoo-python
+#: code:addons/payment_vn_payos/models/payment_provider.py:0
+msgid "Webhook registered: %s"
+msgstr "Đã đăng ký webhook: %s"
+
+#. module: payment_vn_payos
+#. odoo-python
+#: code:addons/payment_vn_payos/models/payment_transaction.py:0
+msgid "Cancelled payment with status: %s"
+msgstr "Thanh toán đã bị huỷ với trạng thái: %s"
+
+#. module: payment_vn_payos
+#. odoo-python
+#: code:addons/payment_vn_payos/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %s."
+msgstr "Nhận được dữ liệu có trạng thái thanh toán không hợp lệ: %s."
+
+#. module: payment_vn_payos
+#: model:ir.model.fields,field_description:payment_vn_payos.field_payment_provider__payos_api_key
+msgid "API Key"
+msgstr "API Key"
+
+#. module: payment_vn_payos
+#: model:ir.model.fields,field_description:payment_vn_payos.field_payment_provider__payos_checksum_key
+msgid "Checksum Key"
+msgstr "Checksum Key"
+
+#. module: payment_vn_payos
+#: model:ir.model.fields,field_description:payment_vn_payos.field_payment_provider__payos_client_id
+msgid "Client ID"
+msgstr "Client ID"
+
+#. module: payment_vn_payos
+#: model:ir.cron,cron_name:payment_vn_payos.ir_cron_payos_sync_pending
+msgid "PayOS: sync pending payments"
+msgstr "PayOS: đối soát thanh toán đang chờ"
+
+#. module: payment_vn_payos
+#: model_terms:ir.ui.view,arch_db:payment_vn_payos.payment_provider_form
+msgid "A PayOS channel has a single webhook URL: use a channel that is not the one used by the POS apps."
+msgstr "Mỗi kênh PayOS chỉ có một URL webhook: hãy dùng kênh khác với kênh đang dùng cho các app POS."
+
+#. module: payment_vn_payos
+#: model_terms:ir.ui.view,arch_db:payment_vn_payos.payment_provider_form
+msgid "PayOS has no sandbox: the Test mode talks to the real PayOS API, so test with a small real amount."
+msgstr "PayOS không có sandbox: chế độ Test gọi API PayOS thật, hãy thử với số tiền nhỏ."
+
+#. module: payment_vn_payos
+#: model_terms:ir.ui.view,arch_db:payment_vn_payos.payment_provider_form
+msgid "Register Webhook"
+msgstr "Đăng ký webhook"
