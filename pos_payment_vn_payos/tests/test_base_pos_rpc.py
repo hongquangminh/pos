@@ -72,6 +72,14 @@ class TestBasePosRpc(TransactionCase):
             Intent.pos_create(self.method.id, self.other_config.id, 'line-1', 'order-1', 'Order 1', 2000)
         self.assertFalse(self.env['vn.payment.intent'].search([('config_id', '=', self.other_config.id)]))
 
+    def test_bus_message_names_the_payment_method(self):
+        sent = []
+        self.patch(self.env.registry['pos.config'], '_notify', lambda config, *args, **kw: sent.append(args))
+        intent = self._intent('pending')
+        intent.payment_method_id = self.method
+        intent._notify_pos()
+        self.assertEqual(sent, [('VN_PAYMENT_UPDATE', {'id': intent.id, 'pm_id': self.method.id})])
+
     # --- pos_cancel_line --------------------------------------------------------
 
     def test_cancel_line_keeps_a_paid_line(self):

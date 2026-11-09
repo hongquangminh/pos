@@ -1,5 +1,13 @@
 # Changelog
 
+## 19.0.1.0.2
+
+### Fixed
+- Cancelling a QR payment always closes the payment: if the provider refuses or cannot be reached, the cashier is no longer stuck with the QR dialog open (the provider's status is still checked first, so a transfer that already arrived stays `paid`).
+- Pressing Esc on the QR dialog while the connection drops no longer leaves the payment line waiting for 20 minutes.
+- A second transfer on the same QR, or money arriving for a cancelled QR after a browser reload, now alerts the cashier. Each mismatch is shown once.
+- With several Vietnam QR payment methods on one POS, a terminal only reacts to the bus messages of its own method instead of calling the server for all of them.
+
 ## 19.0.1.0.1
 
 ### Security

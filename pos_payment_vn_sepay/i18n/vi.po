@@ -54,12 +54,6 @@ msgstr "Tài khoản nhận SePay cần có ngân hàng và số tài khoản."
 #. module: pos_payment_vn_sepay
 #. odoo-python
 #: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
-msgid "The transfer already arrived."
-msgstr "Tiền đã chuyển đến, không thể hủy."
-
-#. module: pos_payment_vn_sepay
-#. odoo-python
-#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
 msgid "SePay API token works (%s bank accounts)."
 msgstr "API token SePay hợp lệ (%s tài khoản ngân hàng)."
 

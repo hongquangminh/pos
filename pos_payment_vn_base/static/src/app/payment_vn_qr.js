@@ -13,9 +13,15 @@ export class PaymentVnQr extends PaymentInterface {
     setup() {
         super.setup(...arguments);
         this.active = new Map(); // line uuid -> { intentId, apply }
-        this.known = new Set(); // intents this terminal created: only these are worth an alert
+        this.known = new Set(); // intents this terminal created: only these get a "payment arrived" alert
+        this.alerted = new Set(); // mismatch intents already shown to the cashier
         // The bus only says "something changed": the state itself is read through an RPC.
-        this.pos.data.connectWebSocket("VN_PAYMENT_UPDATE", ({ id }) => this._refresh(id));
+        // A POS can have several QR methods: only react to this one's intents.
+        this.pos.data.connectWebSocket("VN_PAYMENT_UPDATE", ({ id, pm_id }) => {
+            if (pm_id === this.payment_method_id.id) {
+                this._refresh(id);
+            }
+        });
     }
 
     async sendPaymentRequest(uuid) {
@@ -95,7 +101,6 @@ export class PaymentVnQr extends PaymentInterface {
                     finish(true);
                 } else if (FAILED.includes(state.state)) {
                     if (state.state === "mismatch") {
-                        this.known.delete(intent.id);
                         this._alertMismatch(state);
                     }
                     finish(false);
@@ -136,8 +141,19 @@ export class PaymentVnQr extends PaymentInterface {
                         }
                     },
                 },
-                // Closing the dialog any other way (Esc) must not leave a live QR behind.
-                { onClose: () => !done && this.pos.data.call(MODEL, "pos_cancel", [intent.id]).then(apply, () => {}) }
+                // Closing the dialog any other way (Esc) must not leave a live QR behind, and the
+                // payment line must not wait forever if the cancel call fails.
+                {
+                    onClose: () =>
+                        !done &&
+                        this.pos.data.call(MODEL, "pos_cancel", [intent.id]).then(
+                            (state) => {
+                                apply(state);
+                                finish(false);
+                            },
+                            () => finish(false)
+                        ),
+                }
             );
         });
     }
@@ -153,14 +169,10 @@ export class PaymentVnQr extends PaymentInterface {
         if (entry) {
             return entry.apply(state);
         }
-        // No line is waiting for it: money arrived after cancel/expiry, or after a reload.
-        if (!this.known.has(intentId)) {
-            return;
-        }
+        // No line is waiting for it: money arrived after cancel/expiry, after a reload, or twice.
         if (state.state === "mismatch") {
-            this.known.delete(intentId);
             this._alertMismatch(state);
-        } else if (state.state === "paid") {
+        } else if (state.state === "paid" && this.known.has(intentId)) {
             this.known.delete(intentId);
             this._alert(
                 _t("Order %(order)s: the customer's payment of %(amount)s arrived. Press the payment line again to complete it.", {
@@ -172,6 +184,10 @@ export class PaymentVnQr extends PaymentInterface {
     }
 
     _alertMismatch(state) {
+        if (this.alerted.has(state.id)) {
+            return;
+        }
+        this.alerted.add(state.id);
         this._alert(
             _t("Order %(order)s: money was received (%(amount)s expected) but it does not match this payment. Check the QR payments report and refund manually if needed.", {
                 order: state.order_ref,

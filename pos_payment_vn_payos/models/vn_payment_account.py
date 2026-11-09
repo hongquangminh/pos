@@ -77,7 +77,7 @@ class VnPaymentAccount(models.Model):
             'paid': amount_paid > 0,
             'amount': amount_paid,
             'txn_id': None,
-            'cancelled': data.get('status') == 'CANCELLED',
+            'cancelled': data.get('status') in ('CANCELLED', 'EXPIRED'),
         }
 
     def _verify_webhook(self, payload, headers, raw_body):
