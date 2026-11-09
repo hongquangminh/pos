@@ -181,7 +181,7 @@ class VnPaymentIntent(models.Model):
         self._lock()
         if self.state != 'pending':
             return False
-        self.state = state
+        self.write({'state': state, 'last_checked': fields.Datetime.now()})
         self._notify_pos()
         return True
 
@@ -241,8 +241,8 @@ class VnPaymentIntent(models.Model):
 
     def _apply_query(self):
         self.ensure_one()
+        self.last_checked = fields.Datetime.now()  # before the query: a failing provider is not asked again at once
         result = self.account_id._query_payment(self)
-        self.last_checked = fields.Datetime.now()
         if result.get('paid'):
             self._mark_paid(result.get('txn_id'), result['amount'])
         elif result.get('cancelled'):
@@ -261,7 +261,11 @@ class VnPaymentIntent(models.Model):
         for intent in pending | closed:
             try:
                 with self.env.cr.savepoint():
-                    intent._apply_query()
+                    try:
+                        intent._apply_query()
+                    except UserError as error:
+                        # Provider down or key revoked: expected, and the intent must still expire.
+                        _logger.warning("VN payment poll: provider query failed for intent %s: %s", intent.id, error)
                     if intent.state == 'pending' and intent.create_date < now - EXPIRE_AFTER:
                         intent._close('expired')
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others

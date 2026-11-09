@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.0.3
+
+### Fixed
+- The polling cron expires a pending QR after 30 minutes even when the provider cannot be reached (a revoked key or an outage no longer keeps it pending forever or logs an `ERROR` traceback every 2 minutes). A failing query is logged as a warning.
+- A QR that was just cancelled or expired is checked again 6 hours later, not on the next cron run, which spent provider API quota (Casso allows 2 requests per minute).
+
 ## 19.0.1.0.2
 
 ### Fixed

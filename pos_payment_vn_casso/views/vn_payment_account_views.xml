@@ -16,7 +16,7 @@
                     <field name="casso_bank_bin" required="provider == 'casso'"/>
                     <field name="casso_account_number" required="provider == 'casso'"/>
                     <field name="casso_code_prefix" required="provider == 'casso'"/>
-                    <field name="casso_webhook_secret" password="True" groups="base.group_system"/>
+                    <field name="casso_webhook_secret" password="True" required="provider == 'casso'" groups="base.group_system"/>
                     <field name="casso_api_key" password="True" groups="base.group_system"/>
                 </group>
             </sheet>
