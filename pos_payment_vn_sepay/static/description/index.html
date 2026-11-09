@@ -41,6 +41,10 @@
             <li>Optional: paste a SePay API token for the polling fallback and choose its API Environment (Live or Test Mode sandbox).</li>
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
         </ol>
+        <img class="img img-fluid mb-3" src="receiving_account_form.jpg" alt="SePay receiving account form"/>
+        <p>The cashier picks the SePay payment method and shows the QR in the Point of Sale; the payment is confirmed automatically when SePay reports the transfer.</p>
+        <img class="img img-fluid mb-3" src="payment_method.jpg" alt="Payment methods in the Point of Sale"/>
+        <img class="img img-fluid mb-3" src="pos_qr_dialog.jpg" alt="QR dialog in the Point of Sale"/>
         <h3>External service and data</h3>
         <p>Requires a SePay account with a linked bank account. SePay calls your Odoo webhook. Only if you set an API token, your Odoo server calls the SePay API v2 (transaction list, bank accounts) with the token and a date filter. No order or customer data is sent to SePay. SePay offers a Test Mode with simulated transactions: test there first, then with a small real transfer.</p>
         <h3>Limitations</h3>
