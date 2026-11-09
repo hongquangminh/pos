@@ -10,7 +10,8 @@ class SepayCommon(PaymentCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.sepay = cls._prepare_provider('sepay', update_values={
-            'sepay_bank_bin': '970436', 'sepay_account_number': NUMBER, 'sepay_code_prefix': 'WEB',
+            'sepay_bank_id': cls.env.ref('l10n_vn_bank_list.bank_970436').id,
+            'sepay_account_number': NUMBER, 'sepay_code_prefix': 'WEB',
             'sepay_webhook_key': API_KEY, 'sepay_api_token': 'token',
         })
         cls.provider = cls.sepay

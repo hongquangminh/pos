@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: SePay',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 351,
     'summary': 'Pay website, customer portal and invoice links by VietQR bank transfer, confirmed by SePay (Vietnam)',
@@ -8,7 +8,7 @@
     'author': 'M4X Solutions',
     'website': 'https://m4x.id.vn',
     'support': 'minhhong.erp@gmail.com',
-    'depends': ['payment'],
+    'depends': ['payment', 'l10n_vn_bank_list'],
     'data': [
         'views/payment_sepay_templates.xml',
         'views/payment_provider_views.xml',

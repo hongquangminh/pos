@@ -58,7 +58,7 @@ msgid "SePay API token works (%s bank accounts)."
 msgstr "API token SePay hợp lệ (%s tài khoản ngân hàng)."
 
 #. module: pos_payment_vn_sepay
-#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_bin
+#: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_id
 msgid "Bank"
 msgstr "Ngân hàng"
 
@@ -154,3 +154,14 @@ msgstr "Live (thật)"
 #: model:ir.model.fields.selection,name:pos_payment_vn_sepay.selection__vn_payment_account__sepay_environment__test
 msgid "Test Mode (sandbox)"
 msgstr "Test Mode (sandbox)"
+
+#. module: pos_payment_vn_sepay
+#. odoo-python
+#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
+msgid "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."
+msgstr "Ngân hàng phải có BIC là mã BIN NAPAS gồm 6 chữ số (xem ứng dụng Vietnam Bank List)."
+
+#. module: pos_payment_vn_sepay
+#: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_id
+msgid "From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR."
+msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã BIN NAPAS in trong mã QR."
