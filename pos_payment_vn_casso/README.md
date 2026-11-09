@@ -41,7 +41,7 @@ Only with an API key: your Odoo server calls the Casso API v2 (`/transactions`, 
 
 ## Known issues
 
-- Not yet run against a real Casso account: the webhook V2 format and signature follow Casso's documentation and its published sample (the sample is a test in this module). Whether the `id` returned by the transactions API equals the webhook `id` is not documented, so the polling fallback does not record it; the webhook names the payment later.
+- Tested once on staging against a real Casso account (2026-11-09): Webhook V2, personal VietinBank account, 2.000 VND, the payment was confirmed 28 s after the QR was shown. The real payload matched the documented one (it also carries `booking_date` and `currency`, which are covered by the signature). VietinBank put its own code in front of the memo (`ZP7DF8MK3I4I POS33QFNKF2`); the code is still found. Not yet tested: the API key polling fallback, short/late/replayed payments, other banks, and Casso's free-plan limits. Whether the `id` returned by the transactions API equals the webhook `id` is not documented, so the polling fallback does not record it; the webhook names the payment later.
 - Casso syncs the bank on its own schedule (it may lag the real transfer by up to a few minutes, depending on the bank). The module does not call Casso's force-sync endpoint (limited to one call per bank account per minute); the cashier can press *Check payment status* again.
 - The request timestamp `t` is part of the signature but is not checked for age: replays are stopped by the transaction `id`.
 
