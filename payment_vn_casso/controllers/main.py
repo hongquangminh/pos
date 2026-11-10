@@ -8,7 +8,7 @@ from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_casso import utils
 from odoo.exceptions import ValidationError
 from odoo.http import request
-from werkzeug.exceptions import Forbidden, NotFound
+from werkzeug.exceptions import NotFound
 
 _logger = get_payment_logger(__name__)
 
@@ -77,7 +77,28 @@ class CassoController(http.Controller):
             return request.make_json_response({'success': False}, status=400)
         if not provider_sudo._casso_verify_webhook(request.httprequest.headers, payload):
             _logger.warning("Received Casso data with a bad signature for provider %s.", provider_sudo.id)
-            raise Forbidden()
+            # TEMPORARY DIAGNOSTIC (do not merge): say which serialisation of the body matches the key.
+            import hashlib
+            import hmac
+            raw = request.httprequest.get_data(as_text=True)
+            header = request.httprequest.headers.get('X-Casso-Signature') or ''
+            parts = dict(p.split('=', 1) for p in header.split(',') if '=' in p)
+            key = (provider_sudo.casso_webhook_secret or '').encode()
+            variants = {
+                'sorted': json.dumps(utils._sort_keys(payload), separators=(',', ':'), ensure_ascii=False),
+                'sorted_ascii': json.dumps(utils._sort_keys(payload), separators=(',', ':')),
+                'unsorted': json.dumps(payload, separators=(',', ':'), ensure_ascii=False),
+                'raw': raw,
+            }
+            match = [
+                name for name, text in variants.items()
+                if hmac.new(key, f"{parts.get('t', '')}.{text}".encode(), hashlib.sha512).hexdigest()
+                == parts.get('v1', '').strip().lower()
+            ]
+            return request.make_json_response({
+                'diag': True, 'key_set': bool(key), 'key_len': len(key), 'header': header[:20] + '...',
+                'has_t': 't' in parts, 'v1_len': len(parts.get('v1', '')), 'match': match, 'body': raw[:1500],
+            }, status=403)
         _logger.info("notification received from Casso with data:\n%s", pprint.pformat(payload))
         transfer = payload.get('data')
         if payload.get('error') == 0 and isinstance(transfer, dict) and transfer.get('id') \
