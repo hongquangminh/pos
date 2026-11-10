@@ -16,7 +16,7 @@
             <li>The provider calls Odoo (webhook, signature verified). The POS closes the dialog and completes the payment line by itself.</li>
         </ol>
         <p>This module is the framework. It needs <b>one provider adapter</b> to work; install
-            <b>POS VN QR Pay: PayOS</b> for PayOS. More adapters can be added without touching this module.</p>
+            <b>POS VN QR Pay: PayOS</b>, <b>POS VN QR Pay: SePay</b> or <b>POS VN QR Pay: Casso</b> (one adapter is enough). More adapters can be added without touching this module.</p>
     </div>
 </section>
 
@@ -55,12 +55,12 @@
         <ul>
             <li>Odoo 19.0 <b>Community or Enterprise</b> with <b>Point of Sale</b>, the POS currency set to VND.</li>
             <li>A <b>public HTTPS</b> <code>web.base.url</code>, so the provider can reach the webhook. With several databases on one Odoo, set <code>--db-filter</code>.</li>
-            <li>An account with the payment provider (for PayOS: a payment channel with client ID, API key and checksum key).</li>
+            <li>An account with the payment provider (PayOS: a payment channel with client ID, API key and checksum key; SePay or Casso: an account with your bank account linked).</li>
             <li>A <b>self-hosted Odoo or Odoo.sh</b>. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
             <li>The Python library <code>qrcode</code> on the server: <code>pip install qrcode</code>. On Odoo.sh, add <code>qrcode</code> to the <code>requirements.txt</code> of your repository.</li>
         </ul>
         <h3>External service and data</h3>
-        <p>The provider adapter calls the provider's API from your Odoo server. For each QR payment it sends the amount in VND, a generated order code, a short description and your POS URL for the return and cancel links. No customer personal data is sent. Webhook payloads from the provider are stored on the payment record for audit.</p>
+        <p>The PayOS adapter calls the PayOS API from your Odoo server. For each QR payment it sends the amount in VND, a generated order code, a short description and your POS URL for the return and cancel links. The SePay and Casso adapters build the VietQR themselves and send nothing to create it; only if you set an optional API token or key does your server call the provider's API to look up transactions, with a date filter. No customer personal data is sent. Webhook payloads from the provider are stored on the payment record for audit.</p>
     </div>
 </section>
 
@@ -70,7 +70,7 @@
         <ul>
             <li><b>Refunds are manual:</b> the cashier transfers the money back and records it in the POS with a reason. Automatic refunds are not included.</li>
             <li>Electronic invoicing is not part of this module; use your localization's standard modules.</li>
-            <li>This module is not affiliated with any payment provider. The PayOS adapter is developed by a third party and is not an official product of payOS.
+            <li>This module is not affiliated with any payment provider. The PayOS, SePay and Casso adapters are developed by a third party and are not official products of payOS, SePay or Casso.
                 <i>(S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a payOS.)</i></li>
         </ul>
     </div>

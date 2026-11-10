@@ -40,6 +40,10 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 
 Only with an API token: your Odoo server calls the SePay API v2 (`/transactions`, `/bank-accounts`) with the token and a date filter. No order or customer data is sent. Webhook payloads from SePay are stored on the payment record for audit.
 
+## Tested
+
+In SePay Test Mode (2026-11-07): the webhook confirmed a payment, and the API token fallback (Check payment status) confirmed another one. Not yet tested: a real transfer through a bank (personal VietinBank needs `SEVQR`, see above).
+
 ## Before you go live
 
 SePay has a **Test Mode** (toggle in the SePay sidebar; separate bank accounts, webhooks and API tokens) with *Simulate transaction*. Test the webhook flow there first, then the full flow with a small real transfer. For the API-token fallback in Test Mode create the token in Test Mode and set API Environment to *Test Mode (sandbox)*; switch the account to a Live token and *Live* for production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
