@@ -1,0 +1,49 @@
+"""MoMo signatures. Pure functions, no Odoo import, so they can be tested alone.
+
+Formulas follow the field order of MoMo's official samples (github.com/momo-wallet/payment, `captureWallet`
+create request and the IPN / return check): HMAC-SHA256 over `key=value` pairs joined by `&`, keys in
+alphabetical order, with the `accessKey` of the partner added by the receiver. Same code as
+`pos_payment_vn_momo.utils` on purpose: the two apps are sold separately and must not depend on each other;
+`tests/test_utils.py` holds the same vectors.
+"""
+import hashlib
+import hmac
+
+CREATE_KEYS = (
+    'accessKey', 'amount', 'extraData', 'ipnUrl', 'orderId', 'orderInfo', 'partnerCode', 'redirectUrl',
+    'requestId', 'requestType')
+RESULT_KEYS = (
+    'accessKey', 'amount', 'extraData', 'message', 'orderId', 'orderInfo', 'orderType', 'partnerCode', 'payType',
+    'requestId', 'responseTime', 'resultCode', 'transId')
+QUERY_KEYS = ('accessKey', 'orderId', 'partnerCode', 'requestId')
+
+
+def _hmac(data: str, secret: str) -> str:
+    return hmac.new(secret.encode(), data.encode(), hashlib.sha256).hexdigest()
+
+
+def _raw(keys, data: dict, access_key: str) -> str:
+    values = {**data, 'accessKey': access_key}
+    return '&'.join(f"{key}={'' if values.get(key) is None else values[key]}" for key in keys)
+
+
+def sign_create(data: dict, access_key: str, secret: str) -> str:
+    """Signature of a `/v2/gateway/api/create` body (without its `signature`)."""
+    return _hmac(_raw(CREATE_KEYS, data, access_key), secret)
+
+
+def sign_query(data: dict, access_key: str, secret: str) -> str:
+    """Signature of a `/v2/gateway/api/query` body."""
+    return _hmac(_raw(QUERY_KEYS, data, access_key), secret)
+
+
+def sign_result(data: dict, access_key: str, secret: str) -> str:
+    return _hmac(_raw(RESULT_KEYS, data, access_key), secret)
+
+
+def verify_result(data: dict, access_key: str, secret: str) -> bool:
+    """Check the `signature` of an IPN body or a return URL query (same fields, same signature)."""
+    received = data.get('signature')
+    if not isinstance(received, str) or not secret or not access_key:
+        return False
+    return hmac.compare_digest(sign_result(data, access_key, secret), received.lower())
