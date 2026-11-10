@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_account_view_form_momo" model="ir.ui.view">
+        <field name="name">vn.payment.account.form.momo</field>
+        <field name="model">vn.payment.account</field>
+        <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="inside">
+                <group string="MoMo" invisible="provider != 'momo'" groups="base.group_system">
+                    <field name="momo_partner_code" required="provider == 'momo'"/>
+                    <field name="momo_access_key" required="provider == 'momo'"/>
+                    <field name="momo_secret_key" password="True" required="provider == 'momo'"/>
+                    <field name="momo_sandbox"/>
+                    <field name="momo_api_url" placeholder="Default of the environment"/>
+                    <div class="text-muted" colspan="2">MoMo needs no webhook registration: the "Webhook URL" above is sent to MoMo with every payment request, so each store account has its own. The QR is scanned with the MoMo app. A QR cannot be revoked once shown: it expires on its own, and money that still arrives after a cancel is kept as a mismatch for the cashier. Sandbox payments need the MoMo test app, not the production one.</div>
+                </group>
+            </sheet>
+        </field>
+    </record>
+</odoo>

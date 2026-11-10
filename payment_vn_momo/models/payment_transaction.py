@@ -1,0 +1,153 @@
+import time
+import uuid
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.addons.payment.logging import get_payment_logger
+from odoo.addons.payment_vn_momo import const, utils
+from odoo.addons.payment_vn_momo.controllers.main import MomoController
+from odoo.exceptions import ValidationError
+from odoo.tools import urls
+
+_logger = get_payment_logger(__name__)
+
+
+class PaymentTransaction(models.Model):
+    _inherit = 'payment.transaction'
+
+    def _get_specific_rendering_values(self, processing_values):
+        """Override of `payment` to create the MoMo payment and return the URL of its page.
+
+        Note: self.ensure_one() from `_get_processing_values`
+        """
+        if self.provider_code != 'momo':
+            return super()._get_specific_rendering_values(processing_values)
+
+        provider = self.provider_id
+        # Saved now: it is the only key the return URL, the IPN and the cron have to find us.
+        # Microsecond clock: unique per MoMo partner code even when a test and a production database share it.
+        # (The POS app prefixes its order ids with `P`, so the two can never collide on a shared partner code.)
+        self.provider_reference = str(time.time_ns() // 1000)
+        base_url = provider.get_base_url()
+        lang = (self.partner_lang or '').split('_')[0]
+        payload = {
+            'partnerCode': provider.momo_partner_code,
+            'requestId': uuid.uuid4().hex,
+            'amount': str(int(round(self.amount))),
+            'orderId': self.provider_reference,
+            'orderInfo': f"Thanh toan {self.reference}",
+            'redirectUrl': urls.urljoin(base_url, MomoController._return_url),
+            'ipnUrl': urls.urljoin(base_url, MomoController._ipn_url),
+            'requestType': 'captureWallet',
+            'extraData': '',
+            'lang': 'vi' if lang in ('vi', '') else 'en',
+        }
+        payload['signature'] = utils.sign_create(payload, provider.momo_access_key, provider.momo_secret_key)
+        try:
+            data = self._send_api_request('POST', const.CREATE_ENDPOINT, json=payload)
+            if not isinstance(data, dict) or data.get('resultCode') != const.RESULT_PAID or not data.get('payUrl'):
+                raise ValidationError(_(
+                    "MoMo refused the payment: %(message)s (code %(code)s)",
+                    message=(data or {}).get('message'), code=(data or {}).get('resultCode')))
+        except ValidationError as error:
+            self._set_error(str(error))
+            return {}
+        return {'api_url': data['payUrl']}
+
+    # === SYNC WITH MOMO === #
+
+    def _momo_sync(self):
+        """Ask MoMo for the status of the payment and process it. IPN fallback.
+
+        :raise ValidationError: If MoMo cannot be reached or answers something unusable.
+        """
+        self.ensure_one()
+        provider = self.provider_id
+        payload = {
+            'partnerCode': provider.momo_partner_code,
+            'requestId': uuid.uuid4().hex,
+            'orderId': self.provider_reference,
+            'lang': 'vi',
+        }
+        payload['signature'] = utils.sign_query(payload, provider.momo_access_key, provider.momo_secret_key)
+        data = provider._send_api_request('POST', const.QUERY_ENDPOINT, json=payload)
+        if not isinstance(data, dict) or data.get('resultCode') is None:
+            raise ValidationError(_("MoMo answered something unusable."))
+        if data['resultCode'] not in (const.RESULT_PAID, *const.RESULTS_PENDING, *const.RESULTS_CANCELLED):
+            # E.g. an unknown order: the customer never reached MoMo, nothing to process yet. A failed query
+            # must not turn a transaction into an error: only the IPN and the return page can say that.
+            _logger.info("MoMo query for %s: %s", self.reference, data)
+            return
+        # shortcut: the answer is believed without a signature (it comes over TLS from MoMo's host, like
+        # the PayOS status call).
+        # Same shape as a return URL / IPN, so one code path decides.
+        self._process('momo', {
+            'orderId': self.provider_reference, 'amount': data.get('amount'),
+            'resultCode': data['resultCode'], 'transId': data.get('transId'),
+        })
+
+    @api.model
+    def _cron_momo_sync_pending(self):
+        """Close what a lost IPN and an abandoned browser tab leave behind: paid but never confirmed,
+        or never paid and past the payment window."""
+        now = fields.Datetime.now()
+        window = timedelta(minutes=const.LINK_LIFETIME_MINUTES)
+        txs = self.search([
+            ('provider_code', '=', 'momo'), ('state', 'in', ('draft', 'pending')),
+            ('provider_reference', '!=', False),
+            ('create_date', '<', now - timedelta(minutes=2)),
+            ('create_date', '>', now - timedelta(days=3)),
+        ], limit=100)
+        for tx in txs:
+            try:
+                with self.env.cr.savepoint():
+                    tx.with_company(tx.company_id)._momo_sync()
+                    if tx.state in ('draft', 'pending') and tx.create_date < now - window:
+                        tx._set_canceled(_("The payment window of MoMo elapsed."))
+            except Exception:
+                _logger.exception("Unable to sync MoMo transaction %s", tx.reference)
+
+    # === PAYMENT DATA PROCESSING === #
+
+    @api.model
+    def _search_by_reference(self, provider_code, payment_data):
+        """Override of `payment`: MoMo only knows our `orderId`, saved as `provider_reference`."""
+        if provider_code != 'momo':
+            return super()._search_by_reference(provider_code, payment_data)
+        order_id = payment_data.get('orderId')
+        if not order_id:
+            _logger.warning("Received payment data from MoMo with missing orderId")
+            return self
+        tx = self.search([('provider_code', '=', 'momo'), ('provider_reference', '=', str(order_id))])
+        if not tx:
+            _logger.warning("No transaction found matching MoMo order id %s.", order_id)
+        return tx
+
+    def _extract_amount_data(self, payment_data):
+        """Override of `payment`: MoMo sends the amount in whole dong."""
+        if self.provider_code != 'momo':
+            return super()._extract_amount_data(payment_data)
+        amount = payment_data.get('amount')
+        return {
+            'amount': int(amount) if amount not in (None, '') else None,
+            'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0,
+        }
+
+    def _apply_updates(self, payment_data):
+        """Override of `payment` to update the transaction based on the payment data."""
+        if self.provider_code != 'momo':
+            return super()._apply_updates(payment_data)
+
+        try:
+            code = int(payment_data.get('resultCode'))
+        except (TypeError, ValueError):
+            code = None
+        if code == const.RESULT_PAID:
+            self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment
+        elif code in const.RESULTS_PENDING:
+            self._set_pending()
+        elif code in const.RESULTS_CANCELLED:
+            self._set_canceled(_("Cancelled payment with code: %s", code))
+        else:
+            _logger.info("MoMo code %s for transaction %s.", code, self.reference)
+            self._set_error(_("Received data with invalid payment status: %s.", code))

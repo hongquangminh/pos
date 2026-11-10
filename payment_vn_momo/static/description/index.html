@@ -1,0 +1,71 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Payment Provider: MoMo</h2>
+        <h3 class="oe_slogan">Let customers pay your website orders, portal documents and invoice links from their MoMo e-wallet.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Payment Provider: MoMo"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>A MoMo merchant account (Partner Code, Access Key, Secret Key). The MoMo sandbox works for tests.</li>
+            <li>The currency <b>VND</b> enabled in Odoo. Only VND is supported.</li>
+            <li>Nothing else to install: the module depends only on the standard <code>payment</code> app. It works with <i>eCommerce</i>, the customer portal and invoice / sales order payment links.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>A standard Odoo payment provider <b>MoMo</b> with the usual provider form: Partner Code, Access Key, Secret Key, state (Test = MoMo sandbox, Enabled = production), published flag, journal.</li>
+            <li>The customer is redirected to the MoMo payment page and pays from the MoMo e-wallet (QR scanned with the app, or the app opened on a phone). The order is confirmed automatically.</li>
+            <li>Every MoMo message is checked with your Secret Key (HMAC-SHA256). The IPN is acknowledged the way MoMo expects, so MoMo retries only when it should.</li>
+            <li>The customer's return from MoMo is signed too: the order is confirmed even if the IPN cannot reach your server.</li>
+            <li>Safety net: a cron asks MoMo about pending payments every 5 minutes and cancels the ones nobody paid, so a lost IPN or a closed browser tab does not leave a paid order unconfirmed.</li>
+            <li>A paid amount that differs from the order amount puts the transaction in error instead of confirming the order.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <ol>
+            <li>Get your Partner Code, Access Key and Secret Key from MoMo for Business. For tests, MoMo's sample code carries shared sandbox credentials, and payments are made with the MoMo test app.</li>
+            <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; MoMo</i>. Fill in the three values, set the state (Test or Enabled) and publish the provider. Enable the currency VND.</li>
+            <li>Nothing to register at MoMo: the <b>IPN URL</b> shown on the provider is sent with every payment (public HTTPS <code>web.base.url</code> required).</li>
+            <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
+        </ol>
+        <h3>External service and data</h3>
+        <p>Requires a MoMo merchant account. Your server sends to MoMo the amount in dong, a generated order id, the Odoo reference without accents, the language and the return and IPN URLs of your website. No customer name, email or address is sent.</p>
+        <h3>Limitations</h3>
+        <p>VND only, MoMo wallet only (no card or ATM payment through MoMo). Refunds are manual (from the MoMo merchant portal, then registered in Odoo).</p>
+        <h3>Disclaimer</h3>
+        <p>This product is developed by a third party and is not an official product of MoMo.<br/>
+        <i>S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a MoMo.</i></p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> MoMo has a free sandbox: run the full flow (checkout, payment, cancel, expiry, retry) there first, then once in production with a small amount. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
