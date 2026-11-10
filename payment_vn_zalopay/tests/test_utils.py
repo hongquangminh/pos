@@ -10,6 +10,8 @@ CALLBACK_MAC = '8db8809eeefe9a9bae451d15be788a073da25169492bd7a039b6c8cd00a3b5eb
 REDIRECT_CHECKSUM = '372bcddba5093d3f56f79701193b6fc4ac103f8053c0aff228d9b6ebabb80171'
 REDIRECT = {'appid': '2553', 'apptransid': '230210_9', 'pmcid': '38', 'bankcode': '', 'amount': '1000',
             'discountamount': '0', 'status': '1'}
+REFUND_MAC = '9a8a735a60b0c273b3005cabed3d0978f1ebf4dfc066650ad4d32abf6b4c3ba6'
+QUERY_REFUND_MAC = 'b8d351a9915d679f7fe95c0a28e785fcc6ef9a619a535706815a31eb9bdeb4af'
 
 
 class TestZalopaySignatures(unittest.TestCase):
@@ -40,3 +42,8 @@ class TestZalopaySignatures(unittest.TestCase):
     def test_vn_day_is_gmt_plus_7(self):
         self.assertEqual(utils.vn_day(datetime(2026, 11, 10, 16, 59)), '261110')
         self.assertEqual(utils.vn_day(datetime(2026, 11, 10, 17, 0)), '261111')
+
+    def test_refund_macs(self):
+        self.assertEqual(
+            utils.sign_refund('2553', '261110000012345', 20000, 'Hoan tien S1', 1762574400123, 'key-one'), REFUND_MAC)
+        self.assertEqual(utils.sign_query_refund('2553', '261110_2553_1', 1762574400123, 'key-one'), QUERY_REFUND_MAC)

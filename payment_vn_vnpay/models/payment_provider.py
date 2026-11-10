@@ -32,6 +32,11 @@ class PaymentProvider(models.Model):
             provider.vnpay_ipn_url = (
                 provider.get_base_url() + '/payment/vnpay/ipn' if provider.code == 'vnpay' else False)
 
+    def _compute_feature_support_fields(self):
+        """Override of `payment` to enable refunds (full and partial) through the VNPay refund API."""
+        super()._compute_feature_support_fields()
+        self.filtered(lambda p: p.code == 'vnpay').update({'support_refund': 'partial'})
+
     def _get_supported_currencies(self):
         """Override of `payment` to return VND only."""
         supported_currencies = super()._get_supported_currencies()

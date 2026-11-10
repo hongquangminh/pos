@@ -67,6 +67,80 @@ class PaymentTransaction(models.Model):
             order['embed_data'], order['item'], provider.zalopay_key1)
         return order
 
+    # === REFUND === #
+
+    def _send_refund_request(self):
+        """Override of `payment` to refund the ZaloPay order (`/v2/refund`).
+
+        ZaloPay only confirms that it received the request: the refund stays pending until
+        `/v2/query_refund` says it is done (see `_zalopay_sync_refund`).
+
+        Note: self.ensure_one() from `_refund`
+        """
+        if self.provider_code != 'zalopay':
+            return super()._send_refund_request()
+
+        provider = self.provider_id
+        source = self.source_transaction_id
+        # ZaloPay wants its own transaction id: the query API gives it back, so nothing is stored on our side.
+        answer = provider._send_api_request('POST', '/v2/query', data={
+            'app_id': provider.zalopay_app_id,
+            'app_trans_id': source.provider_reference,
+            'mac': utils.sign_query(provider.zalopay_app_id, source.provider_reference, provider.zalopay_key1),
+        })
+        if answer.get('return_code') != const.RETURN_SUCCESS or not answer.get('zp_trans_id'):
+            raise ValidationError(_(
+                "ZaloPay does not know a paid order for %(ref)s: %(message)s",
+                ref=source.reference, message=answer.get('sub_return_message') or answer.get('return_message')))
+        # `yymmdd_<app_id>_<unique>`, the format ZaloPay requires; the same id asks for the status later.
+        self.provider_reference = (
+            f"{utils.vn_day(fields.Datetime.now())}_{provider.zalopay_app_id}_{time.time_ns() // 1000}")
+        amount = int(round(-self.amount))  # a refund transaction carries a negative amount
+        description = f"Hoan tien {source.reference}"[:256]
+        timestamp = int(time.time() * 1000)
+        data = self._send_api_request('POST', '/v2/refund', data={
+            'app_id': provider.zalopay_app_id,
+            'm_refund_id': self.provider_reference,
+            'zp_trans_id': answer['zp_trans_id'],
+            'amount': amount,
+            'timestamp': timestamp,
+            'description': description,
+            'mac': utils.sign_refund(
+                provider.zalopay_app_id, answer['zp_trans_id'], amount, description, timestamp,
+                provider.zalopay_key1),
+        })
+        if data.get('return_code') not in (const.RETURN_SUCCESS, const.RETURN_PROCESSING):
+            raise ValidationError(_(
+                "ZaloPay refused the refund: %s", data.get('sub_return_message') or data.get('return_message')))
+        self._set_pending()
+
+    def _zalopay_sync_refund(self):
+        """Ask ZaloPay for the status of the refund and close the refund transaction.
+
+        :raise ValidationError: If ZaloPay cannot be reached or answers something unusable.
+        """
+        self.ensure_one()
+        provider = self.provider_id
+        timestamp = int(time.time() * 1000)
+        data = self._send_api_request('POST', '/v2/query_refund', data={
+            'app_id': provider.zalopay_app_id,
+            'm_refund_id': self.provider_reference,
+            'timestamp': timestamp,
+            'mac': utils.sign_query_refund(
+                provider.zalopay_app_id, self.provider_reference, timestamp, provider.zalopay_key1),
+        })
+        code = data.get('return_code')
+        if code == const.RETURN_SUCCESS:
+            self._set_done()
+        elif code == const.RETURN_PROCESSING or data.get('sub_return_code') in const.REFUND_PENDING_SUB_CODES:
+            return  # still in progress: the cron asks again
+        elif code == const.RETURN_FAILED:
+            self._set_error(_(
+                "ZaloPay did not complete the refund: %s",
+                data.get('sub_return_message') or data.get('return_message')))
+        else:
+            raise ValidationError(_("ZaloPay answered something unexpected."))
+
     # === SYNC WITH ZALOPAY === #
 
     def _zalopay_sync(self):
@@ -92,7 +166,7 @@ class PaymentTransaction(models.Model):
         now = fields.Datetime.now()
         window = timedelta(minutes=const.LINK_LIFETIME_MINUTES + 5)
         txs = self.search([
-            ('provider_code', '=', 'zalopay'), ('state', 'in', ('draft', 'pending')),
+            ('provider_code', '=', 'zalopay'), ('operation', '!=', 'refund'), ('state', 'in', ('draft', 'pending')),
             ('provider_reference', '!=', False),
             ('create_date', '<', now - timedelta(minutes=2)),
             ('create_date', '>', now - timedelta(days=3)),
@@ -105,6 +179,17 @@ class PaymentTransaction(models.Model):
                         tx._set_canceled(_("The payment window of ZaloPay elapsed."))
             except Exception:
                 _logger.exception("Unable to sync ZaloPay transaction %s", tx.reference)
+        # A refund is closed by ZaloPay, whenever it is done: no window, unlike an order nobody paid.
+        refunds = self.search([
+            ('provider_code', '=', 'zalopay'), ('operation', '=', 'refund'), ('state', '=', 'pending'),
+            ('provider_reference', '!=', False),
+        ], limit=100)
+        for refund in refunds:
+            try:
+                with self.env.cr.savepoint():
+                    refund.with_company(refund.company_id)._zalopay_sync_refund()
+            except Exception:
+                _logger.exception("Unable to sync ZaloPay refund %s", refund.reference)
 
     # === PAYMENT DATA PROCESSING === #
 

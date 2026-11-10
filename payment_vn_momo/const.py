@@ -2,6 +2,7 @@ SANDBOX_URL = 'https://test-payment.momo.vn'
 PRODUCTION_URL = 'https://payment.momo.vn'
 CREATE_ENDPOINT = '/v2/gateway/api/create'
 QUERY_ENDPOINT = '/v2/gateway/api/query'
+REFUND_ENDPOINT = '/v2/gateway/api/refund'
 
 # The only currency MoMo settles, in whole dong.
 SUPPORTED_CURRENCY = 'VND'
