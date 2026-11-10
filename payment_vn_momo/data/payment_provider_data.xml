@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_provider_momo" model="payment.provider">
+        <field name="name">MoMo</field>
+        <field name="code">momo</field>
+        <field name="image_128" type="base64" file="payment_vn_momo/static/description/icon.png"/>
+        <field name="module_id" ref="base.module_payment_vn_momo"/>
+        <field name="redirect_form_view_id" ref="redirect_form"/>
+        <field name="payment_method_ids" eval="[Command.set([ref('payment_method_momo')])]"/>
+    </record>
+
+</odoo>
