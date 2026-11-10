@@ -32,7 +32,7 @@
             <li>A standard Odoo payment provider <b>Casso</b> with the usual provider form: bank, account number (or virtual account), state, published flag, journal.</li>
             <li>At checkout the customer picks <b>VietQR (Casso)</b> and gets a <b>VietQR</b> with the amount and a unique payment code already filled in, plus the bank details to type by hand. The page updates by itself and the order is confirmed as soon as Casso reports the transfer.</li>
             <li>The QR is built by the module: nothing is sent to Casso or to a QR service to create it.</li>
-            <li>The webhook is <b>Webhook V2</b>: every call is checked against its HMAC-SHA512 signature with the Key bảo mật Casso gives you, and a provider without a key refuses everything.</li>
+            <li>The webhook is <b>Webhook V2</b>: every call is checked against its HMAC-SHA512 signature with the Key b&#7843;o m&#7853;t Casso gives you, and a provider without a key refuses everything.</li>
             <li>Optional safety net: with a Casso API key, a cron checks pending payments every 5 minutes and the customer can press <i>I have paid, check now</i>.</li>
             <li>A transfer whose amount differs from the order puts the transaction in error instead of confirming it. Money that arrives late still confirms a cancelled transaction. Unpaid payments are cancelled after 24 hours.</li>
         </ul>
@@ -46,7 +46,7 @@
         <ol>
             <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; Casso</i>. Choose the bank, enter the account number, set the state and publish the provider. Enable the currency VND and choose the bank journal.</li>
             <li>Copy the <b>Webhook URL</b> from the provider.</li>
-            <li>In Casso, add a <b>Webhook V2</b> integration (<i>Kết nối &gt; Tích hợp</i>) with that URL and your bank account. Paste the <b>Key bảo mật</b> Casso generates into <b>Webhook Secret Key</b> in Odoo.</li>
+            <li>In Casso, add a <b>Webhook V2</b> integration (<i>K&#7871;t n&#7889;i &gt; T&#237;ch h&#7907;p</i>) with that URL and your bank account. Paste the <b>Key b&#7843;o m&#7853;t</b> Casso generates into <b>Webhook Secret Key</b> in Odoo.</li>
             <li>Optional: paste a Casso API key and press <b>Check API Key</b>.</li>
         </ol>
         <p>If you also use the POS integration, give the website a different payment code prefix and its own Casso Webhook V2.</p>
