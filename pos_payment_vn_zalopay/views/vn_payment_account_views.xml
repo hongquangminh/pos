@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_account_view_form_zalopay" model="ir.ui.view">
+        <field name="name">vn.payment.account.form.zalopay</field>
+        <field name="model">vn.payment.account</field>
+        <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="inside">
+                <group string="ZaloPay" invisible="provider != 'zalopay'" groups="base.group_system">
+                    <field name="zalopay_app_id" required="provider == 'zalopay'"/>
+                    <field name="zalopay_key1" password="True" required="provider == 'zalopay'"/>
+                    <field name="zalopay_key2" password="True" required="provider == 'zalopay'"/>
+                    <field name="zalopay_sandbox"/>
+                    <field name="zalopay_api_url" placeholder="Default of the environment"/>
+                    <div class="text-muted" colspan="2">Key 1 signs the orders Odoo sends, Key 2 checks the callbacks ZaloPay sends. The "Webhook URL" above is sent with every order as its callback URL (ZaloPay requires public HTTPS in production); it can also be set as the app's callback URL in the ZaloPay Merchant Portal. The QR is a NAPAS VietQR: the customer scans it with ZaloPay or any banking app.</div>
+                </group>
+            </sheet>
+        </field>
+    </record>
+</odoo>
