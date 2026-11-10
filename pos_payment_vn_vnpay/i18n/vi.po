@@ -1,0 +1,70 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pos_payment_vn_vnpay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields,field_description:pos_payment_vn_vnpay.field_vn_payment_account__vnpay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: pos_payment_vn_vnpay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_vnpay.vn_payment_account_view_form_vnpay
+msgid "Default of the environment"
+msgstr "Mặc định theo môi trường"
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields,field_description:pos_payment_vn_vnpay.field_vn_payment_account__vnpay_hash_secret
+msgid "Hash Secret"
+msgstr "Hash Secret"
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields,field_description:pos_payment_vn_vnpay.field_vn_payment_account__vnpay_payment_url
+msgid "Payment URL"
+msgstr "URL thanh toán"
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields,field_description:pos_payment_vn_vnpay.field_vn_payment_account__vnpay_sandbox
+msgid "Sandbox"
+msgstr "Sandbox (thử nghiệm)"
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields,field_description:pos_payment_vn_vnpay.field_vn_payment_account__vnpay_tmn_code
+msgid "Terminal Code (TmnCode)"
+msgstr "Mã terminal (TmnCode)"
+
+#. module: pos_payment_vn_vnpay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_vnpay.vn_payment_account_view_form_vnpay
+msgid ""
+"The \"Webhook URL\" above is the IPN URL to give VNPay (sandbox: merchant "
+"portal &gt; Account information &gt; edit the terminal; production: ask "
+"VNPay). VNPay keeps one IPN URL per terminal: use a terminal of its own, not"
+" the one of the website payment provider. The QR opens a VNPay page where "
+"the customer picks VNPAY-QR in a banking app, a card or the VNPay app."
+msgstr "\"Webhook URL\" ở trên chính là URL IPN cần gửi cho VNPay (sandbox: cổng merchant &gt; Thông tin tài khoản &gt; sửa terminal; production: liên hệ VNPay). VNPay chỉ giữ một URL IPN cho mỗi terminal: dùng terminal riêng, không dùng chung với nhà cung cấp thanh toán của website. Mã QR mở một trang VNPay, tại đó khách chọn VNPAY-QR trong app ngân hàng, thẻ hoặc app VNPay."
+
+#. module: pos_payment_vn_vnpay
+#: model:ir.model.fields.selection,name:pos_payment_vn_vnpay.selection__vn_payment_account__provider__vnpay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_vnpay.vn_payment_account_view_form_vnpay
+msgid "VNPay"
+msgstr "VNPay"
+
+#. module: pos_payment_vn_vnpay
+#. odoo-python
+#: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
+msgid "VNPay answered with an invalid signature."
+msgstr "VNPay trả lời với chữ ký không hợp lệ."
+
+#. module: pos_payment_vn_vnpay
+#. odoo-python
+#: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
+msgid "VNPay is not reachable: %s"
+msgstr "Không kết nối được VNPay: %s"

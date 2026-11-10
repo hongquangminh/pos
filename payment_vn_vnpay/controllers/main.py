@@ -1,0 +1,46 @@
+import pprint
+
+from odoo import http
+from odoo.addons.payment.logging import get_payment_logger
+from odoo.addons.payment_vn_vnpay import const, utils
+from odoo.http import request
+
+_logger = get_payment_logger(__name__)
+
+
+class VnpayController(http.Controller):
+    _return_url = '/payment/vnpay/return'
+    _ipn_url = '/payment/vnpay/ipn'
+
+    @http.route(
+        _return_url, type='http', auth='public', methods=['GET'], csrf=False, save_session=False)
+    def vnpay_return_from_checkout(self, **data):
+        """Customer is back from VNPay (paid, cancelled or failed). The signed query string carries the
+        result, so the order is confirmed even when the IPN cannot reach this server."""
+        _logger.info("handling redirection from VNPay with data:\n%s", pprint.pformat(data))
+        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('vnpay', data)
+        if tx_sudo:
+            if utils.verify(data, tx_sudo.provider_id.vnpay_hash_secret):
+                tx_sudo._process('vnpay', data)
+            else:
+                _logger.warning("Received VNPay return data with invalid signature for %s.", tx_sudo.reference)
+        return request.redirect('/payment/status')
+
+    @http.route(_ipn_url, type='http', auth='public', methods=['GET'], csrf=False, save_session=False)
+    def vnpay_ipn(self, **data):
+        """VNPay -> Odoo, the payment result. The answer tells VNPay whether to retry (anything but 00 does)."""
+        _logger.info("notification received from VNPay with data:\n%s", pprint.pformat(data))
+        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('vnpay', data)
+        if not tx_sudo:
+            return request.make_json_response(const.IPN_NOT_FOUND)
+        if not utils.verify(data, tx_sudo.provider_id.vnpay_hash_secret):
+            _logger.warning("Received VNPay IPN with invalid signature for %s.", tx_sudo.reference)
+            return request.make_json_response(const.IPN_INVALID_CHECKSUM)
+        if tx_sudo.state == 'done':
+            return request.make_json_response(const.IPN_ALREADY_CONFIRMED)
+        amount = data.get('vnp_Amount', '')
+        if not amount.isdigit() or int(amount) != int(round(tx_sudo.amount)) * 100:
+            _logger.warning("VNPay IPN for %s with amount %s.", tx_sudo.reference, amount)
+            return request.make_json_response(const.IPN_INVALID_AMOUNT)
+        tx_sudo._process('vnpay', data)
+        return request.make_json_response(const.IPN_OK)
