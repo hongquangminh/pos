@@ -85,6 +85,22 @@ class TestBaseRefund(TransactionCase):
         self.assertEqual(first['refund_id'], again['refund_id'])
         self.assertEqual(len(self.calls), 1)
 
+    def test_a_double_click_that_used_up_the_payment_gets_the_refund_already_made(self):
+        order, intent = self._paid_order()
+        Refund = self.env['vn.payment.refund']
+        first = self._refund(order)
+        # The second request waited for the lock: its first look finds nothing, by the second the first one is done.
+        lookups = []
+
+        def find_done(model, config, uuid):
+            lookups.append(uuid)
+            return Refund.browse(first['refund_id']) if len(lookups) > 1 else Refund
+
+        self.patch(type(Refund), '_find_done', find_done)
+        again = self._refund(order)
+        self.assertEqual((again['state'], again['refund_id']), ('done', first['refund_id']))
+        self.assertEqual(len(self.calls), 1)
+
     def test_a_refund_cannot_exceed_what_is_left_of_the_payment(self):
         order, intent = self._paid_order()
         self.assertEqual(self._refund(order, 1500, uuid='a')['state'], 'done')

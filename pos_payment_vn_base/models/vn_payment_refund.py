@@ -79,12 +79,14 @@ class VnPaymentRefund(models.Model):
             return done._pos_payload()
 
         intent = self._find_intent(account, origin_order_ids or [], amount)
+        # A double click can have refunded this line while we waited for the lock, which also used up the intent:
+        # that answer must come before "nothing left to refund", or the cashier is told to transfer by hand again.
+        done = self._find_done(config, line_uuid)
+        if done:
+            return done._pos_payload()
         if not intent:
             return {'state': 'failed', 'refund_id': False, 'message': _(
                 "No QR payment of the original order has %s left to refund through the gateway.", amount)}
-        done = self._find_done(config, line_uuid)  # a double click can have refunded it while we waited for the lock
-        if done:
-            return done._pos_payload()
         refund = self.sudo().create({
             'intent_id': intent.id, 'config_id': config.id, 'pos_line_uuid': line_uuid,
             'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
