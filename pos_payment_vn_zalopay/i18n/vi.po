@@ -1,0 +1,70 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * pos_payment_vn_zalopay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_app_id
+msgid "App ID"
+msgstr "App ID"
+
+#. module: pos_payment_vn_zalopay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_zalopay.vn_payment_account_view_form_zalopay
+msgid "Default of the environment"
+msgstr "Mặc định theo môi trường"
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_key1
+msgid "Key 1"
+msgstr "Key 1"
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_key2
+msgid "Key 2"
+msgstr "Key 2"
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_sandbox
+msgid "Sandbox"
+msgstr "Sandbox (thử nghiệm)"
+
+#. module: pos_payment_vn_zalopay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_zalopay.vn_payment_account_view_form_zalopay
+msgid ""
+"Key 1 signs the orders Odoo sends, Key 2 checks the callbacks ZaloPay sends. "
+"The \"Webhook URL\" above is sent with every order as its callback URL "
+"(ZaloPay requires public HTTPS in production); it can also be set as the "
+"app's callback URL in the ZaloPay Merchant Portal. The QR is a NAPAS VietQR: "
+"the customer scans it with ZaloPay or any banking app."
+msgstr "Key 1 dùng để ký các đơn Odoo gửi đi, Key 2 dùng để kiểm tra callback ZaloPay gửi về. \"Webhook URL\" ở trên được gửi kèm mỗi đơn làm callback URL (production bắt buộc HTTPS công khai); cũng có thể đặt làm callback URL của ứng dụng trong ZaloPay Merchant Portal. Mã QR là NAPAS VietQR: khách quét bằng ZaloPay hoặc app ngân hàng bất kỳ."
+
+#. module: pos_payment_vn_zalopay
+#: model:ir.model.fields.selection,name:pos_payment_vn_zalopay.selection__vn_payment_account__provider__zalopay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_zalopay.vn_payment_account_view_form_zalopay
+msgid "ZaloPay"
+msgstr "ZaloPay"
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "ZaloPay is not reachable: %s"
+msgstr "Không kết nối được ZaloPay: %s"
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "ZaloPay refused the payment: %s"
+msgstr "ZaloPay từ chối thanh toán: %s"

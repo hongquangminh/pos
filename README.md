@@ -13,6 +13,8 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | `payment_vn_casso` | Standard Odoo payment provider for website checkout, portal and invoice links with Casso (static VietQR page built locally, Webhook V2 HMAC-SHA512 signature matched by memo code, optional transactions-API fallback, cron). Depends on `payment` and the free `l10n_vn_bank_list`; independent from the POS modules |
 | `pos_payment_vn_vnpay` | VNPay adapter: a payment gateway, not a bank transfer. The QR holds a short link of Odoo that forwards the phone to the signed VNPay payment page; result by IPN (`GET /vn_pay/vnpay/ipn`, HMAC-SHA512), signed return page and `querydr` polling |
 | `payment_vn_vnpay` | Standard Odoo payment provider for website checkout, portal and invoice links with VNPay (redirect to the VNPay payment page with VNPAY-QR / card / bank choice, signed return and IPN answered with `RspCode`, `querydr` cron). Depends only on `payment`; independent from the POS modules |
+| `pos_payment_vn_zalopay` | ZaloPay adapter: a payment gateway. Odoo creates an order through the ZaloPay API and the POS shows the returned NAPAS VietQR; result by callback (`POST /vn_pay/zalopay/<account_id>/callback`, HMAC-SHA256 with Key 2, sent as the order's `callback_url`) and `/v2/query` polling |
+| `payment_vn_zalopay` | Standard Odoo payment provider for website checkout, portal and invoice links with ZaloPay (redirect to the ZaloPay gateway, callback answered with `return_code`, signed return, `/v2/query` cron). Depends only on `payment`; independent from the POS modules |
 | `l10n_vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
 
 ## How it works
@@ -20,7 +22,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 This is the POS flow (`pos_payment_vn_*`); the website modules (`payment_vn_*`) are described in their own README.
 
 1. The cashier picks a payment method with *Integrate with* = **Vietnam QR (webhook)**. The POS creates an intent, the adapter prepares the payment (PayOS: a payment link through its API; SePay and Casso: a static VietQR built locally with a unique memo code), the POS shows the QR.
-2. The customer pays. The provider calls `/vn_pay/<provider>/<account_id>/webhook` (`payos`, `sepay` or `casso`; VNPay calls `GET /vn_pay/vnpay/ipn`, one URL per terminal); the webhook is authenticated (PayOS and Casso: signature; SePay: API key) and the intent becomes `paid` (or `mismatch` if the amount differs).
+2. The customer pays. The provider calls `/vn_pay/<provider>/<account_id>/webhook` (`payos`, `sepay` or `casso`; VNPay calls `GET /vn_pay/vnpay/ipn`, one URL per terminal; ZaloPay calls `POST /vn_pay/zalopay/<account_id>/callback`, given with each order); the webhook is authenticated (PayOS and Casso: signature; SePay: API key) and the intent becomes `paid` (or `mismatch` if the amount differs).
 3. The server notifies the POS (`pos.config._notify`), the POS reads the state and completes the payment line. The POS also polls every 3 s, and a cron (every 2 min) queries the provider for intents whose webhook never arrived (SePay and Casso need the optional API token/key for this).
 
 Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks PayOS immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
@@ -53,6 +55,8 @@ Real tests on staging (Odoo 19 Enterprise, small amounts of 2.000đ; the provide
 | `payment_vn_payos` | Real payment through a portal payment link, 2026-11-09 | `website_sale` checkout, own webhook channel, cancel/expiry |
 | `payment_vn_sepay` | SePay Test Mode: webhook and API polling, 2026-11-09 | `website_sale` checkout, real VietinBank transfer, cancel/expiry |
 | `payment_vn_casso` | Real payment through a portal link and through `website_sale` checkout, 2026-11-10 | Cancel/expiry (24 h), wrong amount |
+| `pos_payment_vn_zalopay` | Unit tests with independent HMAC vectors and mocked ZaloPay answers | Everything against ZaloPay: no demo credentials are published, the sandbox account comes from ZaloPay |
+| `payment_vn_zalopay` | Unit tests with independent HMAC vectors and mocked ZaloPay answers | Everything against ZaloPay (same reason) |
 
 - Refunds are manual in phase 1 (transfer back, then record it in the POS or in Odoo with a reason).
 - Electronic invoices use the standard `l10n_vn_edi_viettel_pos`; nothing is added here.

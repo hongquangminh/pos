@@ -1,0 +1,42 @@
+import unittest
+from datetime import datetime
+
+from odoo.addons.pos_payment_vn_zalopay import utils
+
+# Computed with `openssl dgst -sha256 -hmac` over the strings of the ZaloPay specification, not with this code.
+CREATE_MAC = 'b4191a8e93b17f4dd7704f146d8f978bf3355acd333d12d9ce2b53d023fa342f'
+QUERY_MAC = '12bbde25ae50d3ee538b7aa1e3792070fef57914f2467612d7e3cdbc8676c58d'
+CALLBACK_MAC = '8db8809eeefe9a9bae451d15be788a073da25169492bd7a039b6c8cd00a3b5eb'
+REDIRECT_CHECKSUM = '372bcddba5093d3f56f79701193b6fc4ac103f8053c0aff228d9b6ebabb80171'
+REDIRECT = {'appid': '2553', 'apptransid': '230210_9', 'pmcid': '38', 'bankcode': '', 'amount': '1000',
+            'discountamount': '0', 'status': '1'}
+
+
+class TestZalopaySignatures(unittest.TestCase):
+
+    def test_create_mac(self):
+        self.assertEqual(
+            utils.sign_create(1, '230210_9', 'u', 1000, 1675995274797, '{}', '[]', 'k1'), CREATE_MAC)
+
+    def test_query_mac(self):
+        self.assertEqual(utils.sign_query(1, '230210_9', 'k1'), QUERY_MAC)
+
+    def test_callback_mac(self):
+        data = '{"app_trans_id":"x"}'
+        self.assertTrue(utils.verify_callback(data, CALLBACK_MAC, 'k2'))
+        self.assertTrue(utils.verify_callback(data, CALLBACK_MAC.upper(), 'k2'))
+        self.assertFalse(utils.verify_callback(data + ' ', CALLBACK_MAC, 'k2'))
+        self.assertFalse(utils.verify_callback(data, CALLBACK_MAC, 'other'))
+        self.assertFalse(utils.verify_callback(data, CALLBACK_MAC, ''))
+        self.assertFalse(utils.verify_callback(None, CALLBACK_MAC, 'k2'))
+        self.assertFalse(utils.verify_callback(data, None, 'k2'))
+
+    def test_redirect_checksum(self):
+        self.assertEqual(utils.sign_redirect(REDIRECT, 'k2'), REDIRECT_CHECKSUM)
+        self.assertTrue(utils.verify_redirect({**REDIRECT, 'checksum': REDIRECT_CHECKSUM}, 'k2'))
+        self.assertFalse(utils.verify_redirect({**REDIRECT, 'checksum': REDIRECT_CHECKSUM, 'status': '2'}, 'k2'))
+        self.assertFalse(utils.verify_redirect(REDIRECT, 'k2'))
+
+    def test_vn_day_is_gmt_plus_7(self):
+        self.assertEqual(utils.vn_day(datetime(2026, 11, 10, 16, 59)), '261110')
+        self.assertEqual(utils.vn_day(datetime(2026, 11, 10, 17, 0)), '261111')

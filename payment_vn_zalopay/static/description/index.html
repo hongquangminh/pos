@@ -1,0 +1,71 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Payment Provider: ZaloPay</h2>
+        <h3 class="oe_slogan">Let customers pay your website orders, portal documents and invoice links with ZaloPay: the ZaloPay app, VietQR in any banking app, ATM or card.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Payment Provider: ZaloPay"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>A ZaloPay merchant account (App ID, Key 1 and Key 2). ZaloPay gives sandbox credentials on request for tests.</li>
+            <li>The currency <b>VND</b> enabled in Odoo. Only VND is supported.</li>
+            <li>Nothing else to install: the module depends only on the standard <code>payment</code> app. It works with <i>eCommerce</i>, the customer portal and invoice / sales order payment links.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>A standard Odoo payment provider <b>ZaloPay</b> with the usual provider form: App ID, Key 1, Key 2, state (Test = ZaloPay sandbox, Enabled = production), published flag, journal.</li>
+            <li>The customer is redirected to the ZaloPay payment gateway and pays with the ZaloPay app, a VietQR in any banking app, an ATM / bank account or a card, depending on your ZaloPay contract. The order is confirmed automatically.</li>
+            <li>Every ZaloPay callback is checked with your Key 2 (HMAC-SHA256) and answered the way ZaloPay expects, so ZaloPay retries only when it should. The callback URL travels with each order: nothing to register.</li>
+            <li>The customer's return from ZaloPay is checked too: Odoo then asks the ZaloPay API, so the order is confirmed even if the callback cannot reach your server.</li>
+            <li>Safety net: a cron asks ZaloPay about pending payments every 5 minutes and cancels the ones nobody paid, so a lost callback or a closed browser tab does not leave a paid order unconfirmed.</li>
+            <li>A paid amount that differs from the order amount puts the transaction in error instead of confirming the order.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <ol>
+            <li>Ask ZaloPay for a sandbox account (App ID, Key 1, Key 2). For production, register at <code>mc.zalopay.vn</code>: ZaloPay checks your integration and gives the production values.</li>
+            <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; ZaloPay</i>. Fill in the three values, set the state (Test or Enabled) and publish the provider. Enable the currency VND.</li>
+            <li>The <b>Callback URL</b> shown on the provider is sent with every order (public HTTPS <code>web.base.url</code> required in production). You can also set it in the ZaloPay Merchant Portal.</li>
+            <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
+        </ol>
+        <h3>External service and data</h3>
+        <p>Requires a ZaloPay merchant account. Your Odoo server sends to ZaloPay the amount in dong, a generated reference, the Odoo reference without accents as the order description, and the return and callback URLs of your website. No customer name, email, phone or address is sent.</p>
+        <h3>Limitations</h3>
+        <p>VND only. Refunds are manual (from the ZaloPay Merchant Portal, then registered in Odoo). Orders last 15 minutes, as ZaloPay requires. The methods shown on the ZaloPay page depend on your contract with ZaloPay.</p>
+        <h3>Disclaimer</h3>
+        <p>This product is developed by a third party and is not an official product of Zalopay.<br/>
+        <i>S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a Zalopay.</i></p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> ZaloPay has a sandbox: run the full flow (checkout, payment, expiry, retry) there first, then once in production with a small amount. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
