@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_account_view_form_shopeepay" model="ir.ui.view">
+        <field name="name">vn.payment.account.form.shopeepay</field>
+        <field name="model">vn.payment.account</field>
+        <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="inside">
+                <group string="ShopeePay" invisible="provider != 'shopeepay'" groups="base.group_system">
+                    <field name="shopeepay_client_id" required="provider == 'shopeepay'"/>
+                    <field name="shopeepay_secret_key" password="True" required="provider == 'shopeepay'"/>
+                    <field name="shopeepay_merchant_ext_id" required="provider == 'shopeepay'"/>
+                    <field name="shopeepay_store_ext_id" required="provider == 'shopeepay'"/>
+                    <field name="shopeepay_sandbox"/>
+                    <field name="shopeepay_api_url" placeholder="Default of the environment"/>
+                    <div class="text-muted" colspan="2">Client ID, Secret Key and the merchant / store IDs come from ShopeePay after the merchant agreement. Give ShopeePay the "Webhook URL" above as the callback URL of this merchant. The customer scans the QR from the ShopeePay app.</div>
+                </group>
+            </sheet>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,79 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pos_payment_vn_shopeepay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-10 10:25+0000\n"
+"PO-Revision-Date: 2026-11-10 10:25+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_client_id
+msgid "Client ID"
+msgstr "Client ID"
+
+#. module: pos_payment_vn_shopeepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_shopeepay.vn_payment_account_view_form_shopeepay
+msgid ""
+"Client ID, Secret Key and the merchant / store IDs come from ShopeePay after"
+" the merchant agreement. Give ShopeePay the \"Webhook URL\" above as the "
+"callback URL of this merchant. The customer scans the QR from the ShopeePay "
+"app."
+msgstr "Client ID, Secret Key cùng mã merchant / cửa hàng do ShopeePay cấp sau khi ký hợp đồng merchant. Gửi cho ShopeePay \"Webhook URL\" ở trên làm callback URL của merchant này. Khách quét mã QR từ app ShopeePay."
+
+#. module: pos_payment_vn_shopeepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_shopeepay.vn_payment_account_view_form_shopeepay
+msgid "Default of the environment"
+msgstr "Mặc định theo môi trường"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_merchant_ext_id
+msgid "Merchant ID"
+msgstr "Mã merchant"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_sandbox
+msgid "Sandbox"
+msgstr "Sandbox (thử nghiệm)"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_secret_key
+msgid "Secret Key"
+msgstr "Secret Key"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields.selection,name:pos_payment_vn_shopeepay.selection__vn_payment_account__provider__shopeepay
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_shopeepay.vn_payment_account_view_form_shopeepay
+msgid "ShopeePay"
+msgstr "ShopeePay"
+
+#. module: pos_payment_vn_shopeepay
+#. odoo-python
+#: code:addons/pos_payment_vn_shopeepay/models/vn_payment_account.py:0
+msgid "ShopeePay is not reachable: %s"
+msgstr "Không kết nối được ShopeePay: %s"
+
+#. module: pos_payment_vn_shopeepay
+#. odoo-python
+#: code:addons/pos_payment_vn_shopeepay/models/vn_payment_account.py:0
+msgid "ShopeePay refused the request: %s"
+msgstr "ShopeePay từ chối yêu cầu: %s"
+
+#. module: pos_payment_vn_shopeepay
+#: model:ir.model.fields,field_description:pos_payment_vn_shopeepay.field_vn_payment_account__shopeepay_store_ext_id
+msgid "Store ID"
+msgstr "Mã cửa hàng"

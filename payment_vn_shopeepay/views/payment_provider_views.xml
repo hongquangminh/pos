@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">ShopeePay Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'shopeepay'" name="shopeepay_credentials">
+                    <field name="shopeepay_client_id" required="code == 'shopeepay' and state != 'disabled'"/>
+                    <field name="shopeepay_secret_key" required="code == 'shopeepay' and state != 'disabled'" password="True"/>
+                    <field name="shopeepay_merchant_ext_id" required="code == 'shopeepay' and state != 'disabled'"/>
+                    <field name="shopeepay_store_ext_id" required="code == 'shopeepay' and state != 'disabled'"/>
+                    <field name="shopeepay_webhook_url" widget="CopyClipboardChar"/>
+                    <field name="shopeepay_api_url" placeholder="Default of the provider state"/>
+                    <div class="text-muted" colspan="2">Client ID, Secret Key and the merchant / store IDs come from ShopeePay after the merchant agreement. Test mode uses the ShopeePay sandbox. Give ShopeePay the callback URL above. Without the callback, orders are still confirmed when the customer comes back from ShopeePay and by a cron that asks ShopeePay every 5 minutes.</div>
+                </group>
+            </group>
+        </field>
+    </record>
+
+</odoo>

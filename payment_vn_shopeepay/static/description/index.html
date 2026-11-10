@@ -1,0 +1,67 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Payment Provider: ShopeePay</h2>
+        <h3 class="oe_slogan">ShopeePay Checkout for your Odoo website, customer portal and invoice payment links.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Payment Provider: ShopeePay"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>A ShopeePay merchant agreement: Client ID, Secret Key, Merchant ID and Store ID (ShopeePay Vietnam gives them after an NDA and a commercial agreement).</li>
+            <li>Currency VND. Depends only on the standard <code>payment</code> module.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>ShopeePay as a standard payment provider: website checkout (<code>website_sale</code>), customer portal, invoice and sales order payment links.</li>
+            <li>The customer pays on the ShopeePay Checkout page with the ShopeePay wallet, SPayLater, a card or a bank transfer, as enabled on your merchant account.</li>
+            <li>The callback and the redirect are never trusted blindly: Odoo reads the session status with a signed call, so a forged call cannot confirm an order.</li>
+            <li>Fallback cron: a lost callback or an abandoned tab is closed within minutes.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <ol>
+            <li>Sign the merchant agreement with ShopeePay and get the sandbox credentials.</li>
+            <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; ShopeePay</i>, fill in Client ID, Secret Key, Merchant ID and Store ID, set the state to Test or Enabled and Published.</li>
+            <li>Give ShopeePay the <b>Callback URL</b> shown on the provider (public HTTPS <code>web.base.url</code> required).</li>
+        </ol>
+        <h3>External service and data</h3>
+        <p>Requires a ShopeePay merchant account. The module sends to ShopeePay the amount, the Odoo transaction reference, your merchant and store IDs and the return URL of your website. No customer personal data is sent.</p>
+        <h3>Limitations</h3>
+        <p>Built from ShopeePay's public documentation; it has not been run against a real ShopeePay account yet, so test it in the sandbox first. The sandbox and production addresses are the defaults of the module; if the ones ShopeePay gives you differ, put them on the provider. Refunds are manual.</p>
+        <h3>Disclaimer</h3>
+        <p>This product is developed by a third party and is not an official product of ShopeePay or Shopee.<br/>
+        <i>S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a ShopeePay hay Shopee.</i></p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> ShopeePay gives you a sandbox with the agreement: run the full flow (QR, callback, payment confirmation, cancel, retry) there first, then once in production with a small amount. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
