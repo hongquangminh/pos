@@ -3,7 +3,7 @@ import logging
 import time
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -90,12 +90,17 @@ class VnPaymentRefund(models.Model):
             'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
             'provider_ref': account._refund_new_ref(),
         })
-        # shortcut: a commit in an RPC, because the provider call below cannot be rolled back and the row above must
-        # survive a crash or a lost answer. Upgrade to a queue job when Odoo offers one in the POS RPC layer.
-        self.env.cr.commit()
+        self._commit()
         refund._send()
-        self.env.cr.commit()
+        self._commit()
         return refund._pos_payload()
+
+    @api.model
+    def _commit(self):
+        """A commit in an RPC, because the provider call cannot be rolled back and the refund row must survive a crash
+        or a lost answer (core does the same, and skips it under test). Upgrade to a queue job if Odoo offers one."""
+        if not modules.module.current_test:
+            self.env.cr.commit()
 
     @api.model
     def pos_refund_manual(self, refund_id):
