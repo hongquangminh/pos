@@ -1,6 +1,6 @@
 # POS Vietnam QR Pay (`pos_payment_vn_base`)
 
-Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos` (PayOS), `pos_payment_vn_sepay` (SePay) or `pos_payment_vn_casso` (Casso).
+Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, `pos_payment_vn_zalopay` or `pos_payment_vn_shopeepay`.
 
 - Version: 19.0.1.0.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
@@ -30,4 +30,4 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 
 This module moves real money. Test the full flow (QR, webhook, confirmation, cancel, retry) with a **small amount**, on a separate receiving account or POS if possible, before production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
 
-Not affiliated with any payment provider (PayOS, SePay, Casso).
+Not affiliated with any payment provider.

@@ -2,7 +2,7 @@
     'name': 'Payment Provider: ShopeePay',
     'version': '19.0.1.0.0',
     'category': 'Accounting/Payment Providers',
-    'sequence': 350,
+    'sequence': 356,
     'summary': 'Pay website, customer portal and invoice links with ShopeePay Checkout (Vietnam)',
     'description': " ",  # Non-empty string to avoid loading the README file.
     'author': 'M4X Solutions',

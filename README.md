@@ -25,11 +25,11 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 
 This is the POS flow (`pos_payment_vn_*`); the website modules (`payment_vn_*`) are described in their own README.
 
-1. The cashier picks a payment method with *Integrate with* = **Vietnam QR (webhook)**. The POS creates an intent, the adapter prepares the payment (PayOS: a payment link through its API; SePay and Casso: a static VietQR built locally with a unique memo code), the POS shows the QR.
-2. The customer pays. The provider calls `/vn_pay/<provider>/<account_id>/webhook` (`payos`, `sepay` or `casso`; VNPay calls `GET /vn_pay/vnpay/ipn`, one URL per terminal; MoMo calls `POST /vn_pay/momo/<account_id>/ipn`; ZaloPay calls `POST /vn_pay/zalopay/<account_id>/callback`, given with each order); the webhook is authenticated (PayOS and Casso: signature; SePay: API key) and the intent becomes `paid` (or `mismatch` if the amount differs).
+1. The cashier picks a payment method with *Integrate with* = **Vietnam QR (webhook)**. The POS creates an intent, the adapter prepares the payment (PayOS, MoMo, ZaloPay and ShopeePay: a payment created through the provider's API; SePay and Casso: a static VietQR built locally with a unique memo code; VNPay: a short link of Odoo to the signed VNPay page), the POS shows the QR.
+2. The customer pays. The provider calls `/vn_pay/<provider>/<account_id>/webhook` (`payos`, `sepay` or `casso`; VNPay calls `GET /vn_pay/vnpay/ipn`, one URL per terminal; MoMo calls `POST /vn_pay/momo/<account_id>/ipn`; ZaloPay calls `POST /vn_pay/zalopay/<account_id>/callback`, given with each order; ShopeePay calls `POST /vn_pay/shopeepay/<account_id>/webhook`); the call is authenticated (signature for all but two: SePay sends an API key, and the ShopeePay callback is not trusted, it only triggers a signed status call) and the intent becomes `paid` (or `mismatch` if the amount differs).
 3. The server notifies the POS (`pos.config._notify`), the POS reads the state and completes the payment line. The POS also polls every 3 s, and a cron (every 2 min) queries the provider for intents whose webhook never arrived (SePay and Casso need the optional API token/key for this).
 
-Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks PayOS immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
+Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks the provider immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
 
 Safety rules (design review #2):
 
@@ -41,8 +41,8 @@ Provider keys are stored on `vn.payment.account` (system group only) and never s
 
 ## Setup (per store)
 
-1. At the provider: PayOS: create a payment channel, note client ID, API key, checksum key. SePay and Casso: link the bank account and add a webhook (steps in the adapter's README).
-2. *Point of Sale > Configuration > VN QR Receiving Accounts*: create an account, fill the keys. PayOS: **Register Webhook** (needs a public HTTPS `web.base.url`). SePay and Casso: copy the Webhook URL into the provider.
+1. At the provider (exact steps in each adapter's README): PayOS: create a payment channel, note client ID, API key, checksum key. SePay and Casso: link the bank account and add a webhook. VNPay, MoMo, ZaloPay, ShopeePay: get the merchant credentials.
+2. *Point of Sale > Configuration > VN QR Receiving Accounts*: create an account, fill the keys. PayOS: **Register Webhook** (needs a public HTTPS `web.base.url`). SePay, Casso, VNPay and ShopeePay: copy the Webhook/IPN URL into the provider. MoMo and ZaloPay: nothing to register, the URL travels with every request.
 3. On the payment method: *Integrate with* = Vietnam QR, pick the receiving account. Journal type must be bank. POS currency must be VND.
 
 With several databases on one Odoo, set `--db-filter` (or a `dbfilter` per domain): the webhook route is `auth='public'` and cannot choose a database.
@@ -59,6 +59,8 @@ Real tests on staging (Odoo 19 Enterprise, small amounts of 2.000đ; the provide
 | `payment_vn_payos` | Real payment through a portal payment link, 2026-11-09 | `website_sale` checkout, own webhook channel, cancel/expiry |
 | `payment_vn_sepay` | SePay Test Mode: webhook and API polling, 2026-11-09 | `website_sale` checkout, real VietinBank transfer, cancel/expiry |
 | `payment_vn_casso` | Real payment through a portal link and through `website_sale` checkout, 2026-11-10 | Cancel/expiry (24 h), wrong amount |
+| `pos_payment_vn_vnpay` | Automated tests only (signatures checked against `openssl` vectors) | Everything against VNPay (the sandbox terminal answered "not approved") |
+| `payment_vn_vnpay` | Real VNPay terminal, 2026-11-10: portal link paid, payment cancelled on the VNPay page | IPN delivery, `querydr` fallback, expiry, wrong amount, `website_sale` checkout |
 | `pos_payment_vn_momo`, `payment_vn_momo` | Automated tests only (signatures checked against `openssl` vectors) | Everything against the MoMo sandbox / a real payment |
 | `pos_payment_vn_zalopay` | Unit tests with independent HMAC vectors and mocked ZaloPay answers | Everything against ZaloPay: no demo credentials are published, the sandbox account comes from ZaloPay |
 | `payment_vn_zalopay` | Unit tests with independent HMAC vectors and mocked ZaloPay answers | Everything against ZaloPay (same reason) |
