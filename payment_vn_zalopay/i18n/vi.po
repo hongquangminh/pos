@@ -1,0 +1,104 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * payment_vn_zalopay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_app_id
+msgid "App ID"
+msgstr "App ID"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_callback_url
+msgid "Callback URL"
+msgstr "URL callback"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,help:payment_vn_zalopay.field_payment_provider__zalopay_key2
+msgid "Checks the callbacks ZaloPay sends to Odoo."
+msgstr "Dùng để kiểm tra callback ZaloPay gửi về Odoo."
+
+#. module: payment_vn_zalopay
+#: model_terms:ir.ui.view,arch_db:payment_vn_zalopay.payment_provider_form
+msgid "Default of the provider state"
+msgstr "Mặc định theo trạng thái nhà cung cấp"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_key1
+msgid "Key 1"
+msgstr "Key 1"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_key2
+msgid "Key 2"
+msgstr "Key 2"
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,help:payment_vn_zalopay.field_payment_provider__zalopay_api_url
+msgid "Leave empty to use the ZaloPay address of the provider state (sandbox for Test)."
+msgstr "Để trống để dùng địa chỉ ZaloPay theo trạng thái nhà cung cấp (Thử nghiệm dùng sandbox)."
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %s."
+msgstr "Nhận được dữ liệu có trạng thái thanh toán không hợp lệ: %s."
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,help:payment_vn_zalopay.field_payment_provider__zalopay_key1
+msgid "Signs the orders Odoo sends to ZaloPay."
+msgstr "Dùng để ký các đơn Odoo gửi cho ZaloPay."
+
+#. module: payment_vn_zalopay
+#: model_terms:ir.ui.view,arch_db:payment_vn_zalopay.payment_provider_form
+msgid "Test mode uses the ZaloPay sandbox (sb-openapi.zalopay.vn) with the sandbox App ID and keys ZaloPay gives you; Enabled uses production. The callback URL above is sent with every order (ZaloPay requires public HTTPS in production); you can also set it as the callback URL of the app in the ZaloPay Merchant Portal. Without the callback, orders are still confirmed when the customer comes back from ZaloPay and by a cron that asks ZaloPay every 5 minutes. Which payment methods the ZaloPay page offers (ZaloPay app, VietQR, ATM, card) depends on your contract."
+msgstr "Chế độ Thử nghiệm dùng sandbox ZaloPay (sb-openapi.zalopay.vn) với App ID và key sandbox do ZaloPay cấp; chế độ Bật dùng production. URL callback ở trên được gửi kèm mỗi đơn (production bắt buộc HTTPS công khai); cũng có thể đặt làm callback URL của ứng dụng trong ZaloPay Merchant Portal. Nếu không có callback, đơn hàng vẫn được xác nhận khi khách quay lại từ ZaloPay và bởi một cron hỏi ZaloPay mỗi 5 phút. Các phương thức trang ZaloPay hiển thị (app ZaloPay, VietQR, ATM, thẻ) phụ thuộc vào hợp đồng của bạn."
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields,help:payment_vn_zalopay.field_payment_provider__zalopay_app_id
+msgid "The app_id ZaloPay gave you (sandbox and production have different ones)."
+msgstr "app_id do ZaloPay cấp (sandbox và production khác nhau)."
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid "The payment window of ZaloPay elapsed."
+msgstr "Đã hết thời gian chờ thanh toán của ZaloPay."
+
+#. module: payment_vn_zalopay
+#: model:ir.model.fields.selection,name:payment_vn_zalopay.selection__payment_provider__code__zalopay
+#: model:payment.method,name:payment_vn_zalopay.payment_method_zalopay
+#: model:payment.provider,name:payment_vn_zalopay.payment_provider_zalopay
+msgid "ZaloPay"
+msgstr "ZaloPay"
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+#: code:addons/payment_vn_zalopay/models/payment_provider.py:0
+msgid "ZaloPay answered something unexpected."
+msgstr "ZaloPay trả lời không đúng định dạng."
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid "ZaloPay refused the order: %s"
+msgstr "ZaloPay từ chối đơn hàng: %s"
+
+#. module: payment_vn_zalopay
+#: model:ir.actions.server,name:payment_vn_zalopay.ir_cron_zalopay_sync_pending_ir_actions_server
+msgid "ZaloPay: sync pending payments"
+msgstr "ZaloPay: đồng bộ các thanh toán đang chờ"

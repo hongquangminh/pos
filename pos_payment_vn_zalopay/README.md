@@ -1,0 +1,52 @@
+# POS VN QR Pay: ZaloPay (`pos_payment_vn_zalopay`)
+
+ZaloPay adapter for POS Vietnam QR Pay: the cashier shows a NAPAS VietQR (also on the customer display); the customer scans it with the ZaloPay app or any banking app. ZaloPay confirms by callback.
+
+- Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
+- Support: minhhong.erp@gmail.com
+
+## How it differs from the transfer-QR adapters (SePay, Casso)
+
+ZaloPay is a payment gateway: for each payment Odoo creates an order through the ZaloPay API (`/v2/create`) and ZaloPay returns the QR (`qr_code`, a NAPAS VietQR the customer pays in ZaloPay or a banking app). The money goes to ZaloPay's merchant account, not straight to your bank account.
+
+## Install
+
+Install `pos_payment_vn_base` requirements first (see its README), then install this module.
+
+## Configure
+
+1. Get a ZaloPay merchant account. **Sandbox:** ask ZaloPay (your business contact, or the integration chat group) for a sandbox account: **App ID**, **Key 1**, **Key 2**. **Production:** register at https://mc.zalopay.vn/user-register; after ZaloPay's checks they give you the production values.
+2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **ZaloPay**, fill in the three values and keep **Sandbox** ticked until ZaloPay gives you the production account.
+3. The **Webhook URL** shown on the account (`<web.base.url>/vn_pay/zalopay/<account id>/callback`) is sent with every order as its callback URL, so nothing has to be registered. It must be public HTTPS in production.
+4. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
+
+One account per store (or per ZaloPay app): the callback URL carries the account id, so several stores can share one Odoo.
+
+Orders last 15 minutes. If the callback is lost, a cron (`/v2/query`, every 2 minutes) records the payment, and the cashier can press **Check payment status** at once.
+
+## Cancel
+
+ZaloPay has no API to cancel an order. When the cashier cancels, the intent is closed in Odoo and the order expires by itself after 15 minutes. A customer who still pays that QR in the meantime is recorded as a `mismatch` and the cashier is alerted, as for any late payment.
+
+## Data sent to ZaloPay
+
+From your Odoo server: the amount in dong, a generated reference, an order text without accents (`Thanh toan POS <order>`), the callback URL of your Odoo. The `app_user` is the fixed text `pos`. No customer data.
+
+## Before you go live
+
+- Refunds are manual (refund from the ZaloPay Merchant Portal, then record it in the POS with a reason).
+- ZaloPay's integration process ends with a check by ZaloPay QC in the sandbox and a few real transactions in production.
+
+## Known issues (unconfirmed ZaloPay behaviour)
+
+- **Not tested against ZaloPay yet.** The module follows ZaloPay's published "APIs Integration Document"; signatures are unit-tested with independent HMAC vectors, the flows with mocked answers. ZaloPay publishes no demo credentials, so the first sandbox payment is still to be done.
+- If your account has no NAPAS VietQR product, Create Order returns no `qr_code`; the QR then holds the `order_url`, which opens in the ZaloPay app only.
+- The callback `amount` is assumed to be the order amount even when the customer used a ZaloPay promotion; if ZaloPay sends the net amount, such a payment is recorded as a `mismatch` for the cashier to check.
+- Query Order never closes an intent as cancelled (a failed card can be retried on the same order); the base cron expires it after 30 minutes.
+
+## Disclaimer
+
+This product is developed by a third party and is not an official product of Zalopay.
+
+Sản phẩm này được phát triển bởi bên thứ ba, không phải là sản phẩm chính thức của Zalopay.
