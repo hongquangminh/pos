@@ -1,0 +1,111 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * payment_vn_momo
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_access_key
+msgid "Access Key"
+msgstr "Access Key"
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "Cancelled payment with code: %s"
+msgstr "Thanh toán đã bị huỷ với mã: %s"
+
+#. module: payment_vn_momo
+#: model_terms:ir.ui.view,arch_db:payment_vn_momo.payment_provider_form
+msgid "Default of the provider state"
+msgstr "Mặc định theo trạng thái nhà cung cấp"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_ipn_url
+msgid "IPN URL"
+msgstr "URL IPN"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_api_url
+msgid ""
+"Leave empty to use the MoMo address of the provider state (sandbox for "
+"Test)."
+msgstr "Để trống để dùng địa chỉ MoMo theo trạng thái nhà cung cấp (Thử nghiệm dùng sandbox)."
+
+#. module: payment_vn_momo
+#: model:ir.model.fields.selection,name:payment_vn_momo.selection__payment_provider__code__momo
+#: model:payment.method,name:payment_vn_momo.payment_method_momo
+#: model:payment.provider,name:payment_vn_momo.payment_provider_momo
+msgid "MoMo"
+msgstr "MoMo"
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "MoMo answered something unusable."
+msgstr "MoMo trả lời với nội dung không dùng được."
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "MoMo refused the payment: %(message)s (code %(code)s)"
+msgstr "MoMo từ chối thanh toán: %(message)s (mã %(code)s)"
+
+#. module: payment_vn_momo
+#: model:ir.actions.server,name:payment_vn_momo.ir_cron_momo_sync_pending_ir_actions_server
+msgid "MoMo: sync pending payments"
+msgstr "MoMo: đồng bộ các thanh toán đang chờ"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_partner_code
+msgid "Partner Code"
+msgstr "Partner Code"
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %s."
+msgstr "Nhận dữ liệu với trạng thái thanh toán không hợp lệ: %s."
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_secret_key
+msgid "Secret Key"
+msgstr "Secret Key"
+
+#. module: payment_vn_momo
+#: model_terms:ir.ui.view,arch_db:payment_vn_momo.payment_provider_form
+msgid ""
+"Test mode uses the MoMo sandbox (test-payment.momo.vn); pay there with the "
+"MoMo test app. The IPN URL above is sent to MoMo with every payment: nothing"
+" to register, and the POS app does not share it. Without the IPN, orders are"
+" still confirmed when the customer comes back from MoMo and by a cron that "
+"asks MoMo every 5 minutes."
+msgstr "Chế độ Thử nghiệm dùng sandbox MoMo (test-payment.momo.vn); thanh toán ở đó bằng app MoMo test. URL IPN ở trên được gửi cho MoMo kèm mỗi giao dịch: không cần đăng ký gì, và app POS không dùng chung URL này. Nếu IPN không tới, đơn vẫn được xác nhận khi khách quay lại từ MoMo và bằng cron hỏi MoMo mỗi 5 phút."
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_partner_code
+msgid "The partnerCode MoMo gave you (the merchant account)."
+msgstr "partnerCode do MoMo cấp cho bạn (tài khoản merchant)."
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "The payment window of MoMo elapsed."
+msgstr "Đã hết thời gian thanh toán của MoMo."
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_secret_key
+msgid "Used to sign and check every message."
+msgstr "Dùng để ký và kiểm tra mọi thông điệp."
