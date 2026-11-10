@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="redirect_form">
+        <!-- The signed parameters travel as form fields: a GET form drops the query string of its action. -->
+        <form t-att-action="api_url" method="get">
+            <input t-foreach="params" t-as="name" type="hidden" t-att-name="name" t-att-value="params[name]"/>
+        </form>
+    </template>
+
+</odoo>

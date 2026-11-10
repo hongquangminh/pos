@@ -1,0 +1,113 @@
+# Vietnamese translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * payment_vn_vnpay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid "Cancelled payment with code: %s"
+msgstr "Thanh toán đã bị huỷ với mã: %s"
+
+#. module: payment_vn_vnpay
+#: model_terms:ir.ui.view,arch_db:payment_vn_vnpay.payment_provider_form
+msgid "Default of the provider state"
+msgstr "Mặc định theo trạng thái nhà cung cấp"
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_hash_secret
+msgid "Hash Secret"
+msgstr "Hash Secret"
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_ipn_url
+msgid "IPN URL"
+msgstr "URL IPN"
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,help:payment_vn_vnpay.field_payment_provider__vnpay_payment_url
+msgid ""
+"Leave empty to use the VNPay address of the provider state (sandbox for "
+"Test)."
+msgstr "Để trống để dùng địa chỉ VNPay theo trạng thái nhà cung cấp (Thử nghiệm dùng sandbox)."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_payment_url
+msgid "Payment URL"
+msgstr "URL thanh toán"
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %(code)s."
+msgstr "Nhận được dữ liệu có trạng thái thanh toán không hợp lệ: %(code)s."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_tmn_code
+msgid "Terminal Code"
+msgstr "Mã terminal"
+
+#. module: payment_vn_vnpay
+#: model_terms:ir.ui.view,arch_db:payment_vn_vnpay.payment_provider_form
+msgid ""
+"Test mode uses the VNPay sandbox (sandbox.vnpayment.vn). Give VNPay the IPN "
+"URL above (sandbox: merchant portal &gt; Account information &gt; edit the "
+"terminal). VNPay keeps one IPN URL per terminal: use a terminal of its own, "
+"not the one of the POS app. Without the IPN, orders are still confirmed when"
+" the customer comes back from VNPay and by a cron that asks VNPay every 5 "
+"minutes."
+msgstr "Chế độ Thử nghiệm dùng sandbox VNPay (sandbox.vnpayment.vn). Hãy gửi URL IPN ở trên cho VNPay (sandbox: cổng merchant &gt; Thông tin tài khoản &gt; sửa terminal). VNPay chỉ giữ một URL IPN cho mỗi terminal: dùng terminal riêng, không dùng chung với ứng dụng POS. Nếu không có IPN, đơn hàng vẫn được xác nhận khi khách quay lại từ VNPay và bởi một cron hỏi VNPay mỗi 5 phút."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,help:payment_vn_vnpay.field_payment_provider__vnpay_hash_secret
+msgid "The HashSecret VNPay gave you, used to sign and check every message."
+msgstr "HashSecret do VNPay cấp, dùng để ký và kiểm tra mọi thông điệp."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,help:payment_vn_vnpay.field_payment_provider__vnpay_tmn_code
+msgid "The TmnCode VNPay gave you (the merchant terminal)."
+msgstr "TmnCode do VNPay cấp (terminal của merchant)."
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid "The payment window of VNPay elapsed."
+msgstr "Đã hết thời gian chờ thanh toán của VNPay."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields,help:payment_vn_vnpay.field_payment_provider__vnpay_api_url
+msgid ""
+"Transaction query address. Leave empty to use the VNPay address of the "
+"provider state."
+msgstr "Địa chỉ truy vấn giao dịch. Để trống để dùng địa chỉ VNPay theo trạng thái nhà cung cấp."
+
+#. module: payment_vn_vnpay
+#: model:ir.model.fields.selection,name:payment_vn_vnpay.selection__payment_provider__code__vnpay
+#: model:payment.method,name:payment_vn_vnpay.payment_method_vnpay
+#: model:payment.provider,name:payment_vn_vnpay.payment_provider_vnpay
+msgid "VNPay"
+msgstr "VNPay"
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid "VNPay answered with an invalid signature."
+msgstr "VNPay trả lời với chữ ký không hợp lệ."
+
+#. module: payment_vn_vnpay
+#: model:ir.actions.server,name:payment_vn_vnpay.ir_cron_vnpay_sync_pending_ir_actions_server
+msgid "VNPay: sync pending payments"
+msgstr "VNPay: đồng bộ các thanh toán đang chờ"

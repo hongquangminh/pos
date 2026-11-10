@@ -1,0 +1,74 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">Payment Provider: VNPay</h2>
+        <h3 class="oe_slogan">Let customers pay your website orders, portal documents and invoice links with VNPay: VNPAY-QR, domestic bank card or international card.</h3>
+        <img class="img img-fluid" src="banner.png" alt="Payment Provider: VNPay"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>A VNPay merchant terminal (TmnCode and HashSecret). The free VNPay sandbox works for tests.</li>
+            <li>The currency <b>VND</b> enabled in Odoo. Only VND is supported.</li>
+            <li>Nothing else to install: the module depends only on the standard <code>payment</code> app. It works with <i>eCommerce</i>, the customer portal and invoice / sales order payment links.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>A standard Odoo payment provider <b>VNPay</b> with the usual provider form: TmnCode, HashSecret, state (Test = VNPay sandbox, Enabled = production), published flag, journal.</li>
+            <li>The customer is redirected to the VNPay payment page and chooses there: VNPAY-QR from a banking app, domestic card / bank account, international card or the VNPay app. The order is confirmed automatically.</li>
+            <li>Every VNPay message is checked with your HashSecret (HMAC-SHA512). The IPN is answered the way VNPay expects, so VNPay retries only when it should.</li>
+            <li>The customer's return from VNPay is signed too: the order is confirmed even if the IPN cannot reach your server.</li>
+            <li>Safety net: a cron asks VNPay (<code>querydr</code>) about pending payments every 5 minutes and cancels the ones nobody paid, so a lost IPN or a closed browser tab does not leave a paid order unconfirmed.</li>
+            <li>A paid amount that differs from the order amount puts the transaction in error instead of confirming the order.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Setup</h2>
+        <ol>
+            <li>Register on the VNPay sandbox (<code>sandbox.vnpayment.vn/devreg</code>): the activation email gives your TmnCode, HashSecret and a test card. For production VNPay gives you the same after contract.</li>
+            <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; VNPay</i>. Fill in the two values, set the state (Test or Enabled) and publish the provider. Enable the currency VND.</li>
+            <li>Give VNPay the <b>IPN URL</b> shown on the provider (public HTTPS <code>web.base.url</code> required).</li>
+            <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
+        </ol>
+        <p>VNPay keeps one IPN URL per terminal: use a terminal of its own, not the one used by a POS integration.</p>
+        <h3>External service and data</h3>
+        <p>Requires a VNPay merchant account. The customer's browser sends to VNPay the amount in dong, a generated reference, the Odoo reference without accents, the language, your website's return URL and the customer's IP address (required by VNPay). No customer name, email or address is sent.</p>
+        <h3>Limitations</h3>
+        <p>VND only. Refunds are manual (from the VNPay merchant portal, then registered in Odoo). A payment VNPay flags as suspicious stays pending until you accept it in the merchant portal.</p>
+        <h3>Production addresses</h3>
+        <p>The production payment and API addresses are the defaults of the module; if the ones in your VNPay go-live email differ, put them in the provider's <i>Payment URL</i> and <i>API URL</i> fields.</p>
+        <h3>Disclaimer</h3>
+        <p>This product is developed by a third party and is not an official product of VNPAY.<br/>
+        <i>S&#7843;n ph&#7849;m n&#224;y &#273;&#432;&#7907;c ph&#225;t tri&#7875;n b&#7903;i b&#234;n th&#7913; ba, kh&#244;ng ph&#7843;i l&#224; s&#7843;n ph&#7849;m ch&#237;nh th&#7913;c c&#7911;a VNPAY.</i></p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module moves real money. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> VNPay has a free sandbox: run the full flow (checkout, payment, cancel, expiry, retry) there first, then once in production with a small amount. Do not test with large amounts.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first, or was tested with a large amount.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
