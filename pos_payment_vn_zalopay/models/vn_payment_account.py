@@ -1,7 +1,6 @@
 import json
 import time
 
-import requests
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
@@ -27,7 +26,7 @@ class VnPaymentAccount(models.Model):
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()
-        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base = self._vn_base_url()
         for account in self.filtered(lambda a: a.provider == 'zalopay'):
             # ZaloPay answers `return_code`, not the generic `success`: it has a route of its own.
             account.webhook_url = f"{base}/vn_pay/zalopay/{account.id}/callback" if account.id else False
@@ -40,14 +39,7 @@ class VnPaymentAccount(models.Model):
 
     def _zalopay_request(self, path, payload):
         self.ensure_one()
-        try:
-            response = requests.post(self._zalopay_api_url() + path, data=payload, timeout=TIMEOUT)
-            body = response.json()
-            if not isinstance(body, dict):
-                raise ValueError(response.text[:100])
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("ZaloPay is not reachable: %s", error)) from error
-        return body
+        return self._vn_http_json('ZaloPay', 'POST', self._zalopay_api_url() + path, timeout=TIMEOUT, data=payload)
 
     # ---- adapter hooks --------------------------------------------------------
 
@@ -58,7 +50,7 @@ class VnPaymentAccount(models.Model):
         # `yymmdd_` in GMT+7, then the millisecond clock: unique per app even when a test and a production
         # database share it. The website app uses the microsecond clock, so the two never collide.
         app_trans_id = f"{utils.vn_day(fields.Datetime.now())}_{now_ms}"
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base_url = self._vn_base_url()
         order = {
             'app_id': self.zalopay_app_id,
             'app_user': 'pos',
@@ -110,11 +102,6 @@ class VnPaymentAccount(models.Model):
             'txn_id': str(data['zp_trans_id']) if paid and data.get('zp_trans_id') else None,
             'cancelled': False,
         }
-
-    def _verify_webhook(self, payload, headers, raw_body):
-        if self.provider != 'zalopay':
-            return super()._verify_webhook(payload, headers, raw_body)
-        return False  # ZaloPay calls the callback route of this adapter, never the generic JSON webhook.
 
     def _zalopay_parse_callback(self, payload):
         """`{'provider_ref', 'txn_id', 'amount'}` of an authentic order callback, else None."""

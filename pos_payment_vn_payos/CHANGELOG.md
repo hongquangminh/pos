@@ -1,5 +1,9 @@
 # Changelog
 
+## 19.0.1.0.3
+
+### Changed
+- Calls PayOS through the shared `_vn_http_json` helper of the base module. Same requests and answers; when PayOS refuses without a description the message now shows PayOS's result code instead of the HTTP status.
 ## 19.0.1.0.2
 
 ### Changed

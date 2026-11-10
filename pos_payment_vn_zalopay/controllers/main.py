@@ -29,8 +29,7 @@ class ZalopayPosController(http.Controller):
         if not result:
             _logger.warning("ZaloPay callback with a bad signature for account %s", account.id)
             return request.make_json_response(CALLBACK_INVALID)
-        intent = request.env['vn.payment.intent'].sudo().search([
-            ('account_id', '=', account.id), ('provider_ref', '=', result['provider_ref'])], limit=1)
+        intent = request.env['vn.payment.intent']._find_by_ref(account, result['provider_ref'])
         if intent:
             intent._mark_paid(result['txn_id'], result['amount'], payload)
         else:

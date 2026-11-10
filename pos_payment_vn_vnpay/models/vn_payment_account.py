@@ -1,7 +1,6 @@
 import time
 from datetime import timedelta
 
-import requests
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError
 from odoo.http import request
@@ -34,7 +33,7 @@ class VnPaymentAccount(models.Model):
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()
-        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base = self._vn_base_url()
         for account in self.filtered(lambda a: a.provider == 'vnpay'):
             # VNPay keeps one IPN URL per terminal: it cannot carry the account id.
             account.webhook_url = f"{base}/vn_pay/vnpay/ipn"
@@ -56,23 +55,15 @@ class VnPaymentAccount(models.Model):
 
     def _vnpay_request(self, body):
         self.ensure_one()
-        try:
-            response = requests.post(self._vnpay_api_url(), json=body, timeout=TIMEOUT)
-            data = response.json()
-            if not isinstance(data, dict):
-                raise ValueError(response.text[:100])
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("VNPay is not reachable: %s", error)) from error
-        return data
+        return self._vn_http_json('VNPay', 'POST', self._vnpay_api_url(), timeout=TIMEOUT, json=body)
 
     # ---- adapter hooks --------------------------------------------------------
 
     def _create_payment(self, intent):
         if self.provider != 'vnpay':
             return super()._create_payment(intent)
-        # Millisecond clock: unique per terminal even when a test and a production database share it.
-        txn_ref = f"P{int(time.time() * 1000)}"
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        txn_ref = self._vn_new_reference()
+        base_url = self._vn_base_url()
         created = intent.create_date
         params = {
             'vnp_Version': API_VERSION,
@@ -136,8 +127,3 @@ class VnPaymentAccount(models.Model):
             'txn_id': data.get('vnp_TransactionNo'),
             'cancelled': status == FAILED_STATUS,
         }
-
-    def _verify_webhook(self, payload, headers, raw_body):
-        if self.provider != 'vnpay':
-            return super()._verify_webhook(payload, headers, raw_body)
-        return False  # VNPay calls the IPN route of this adapter (GET), never the generic JSON webhook.

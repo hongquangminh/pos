@@ -1,7 +1,5 @@
-import time
 import uuid
 
-import requests
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
@@ -28,7 +26,7 @@ class VnPaymentAccount(models.Model):
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()
-        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base = self._vn_base_url()
         for account in self.filtered(lambda a: a.provider == 'momo'):
             # MoMo takes the IPN URL in every payment request, so each account has its own.
             account.webhook_url = f"{base}/vn_pay/momo/{account.id}/ipn" if account.id else False
@@ -41,23 +39,15 @@ class VnPaymentAccount(models.Model):
 
     def _momo_request(self, path, body):
         self.ensure_one()
-        try:
-            response = requests.post(self._momo_api_url() + path, json=body, timeout=TIMEOUT)
-            data = response.json()
-            if not isinstance(data, dict):
-                raise ValueError(response.text[:100])
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("MoMo is not reachable: %s", error)) from error
-        return data
+        return self._vn_http_json('MoMo', 'POST', self._momo_api_url() + path, timeout=TIMEOUT, json=body)
 
     # ---- adapter hooks --------------------------------------------------------
 
     def _create_payment(self, intent):
         if self.provider != 'momo':
             return super()._create_payment(intent)
-        # Millisecond clock: unique per partner code even when a test and a production database share it.
-        order_id = f"P{int(time.time() * 1000)}"
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        order_id = self._vn_new_reference()
+        base_url = self._vn_base_url()
         body = {
             'partnerCode': self.momo_partner_code,
             'requestId': uuid.uuid4().hex,
@@ -108,7 +98,3 @@ class VnPaymentAccount(models.Model):
             'cancelled': code in RESULT_CANCELLED,
         }
 
-    def _verify_webhook(self, payload, headers, raw_body):
-        if self.provider != 'momo':
-            return super()._verify_webhook(payload, headers, raw_body)
-        return False  # MoMo calls the IPN route of this adapter, never the generic JSON webhook.

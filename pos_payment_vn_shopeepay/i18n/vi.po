@@ -64,12 +64,6 @@ msgstr "ShopeePay"
 #. module: pos_payment_vn_shopeepay
 #. odoo-python
 #: code:addons/pos_payment_vn_shopeepay/models/vn_payment_account.py:0
-msgid "ShopeePay is not reachable: %s"
-msgstr "Không kết nối được ShopeePay: %s"
-
-#. module: pos_payment_vn_shopeepay
-#. odoo-python
-#: code:addons/pos_payment_vn_shopeepay/models/vn_payment_account.py:0
 msgid "ShopeePay refused the request: %s"
 msgstr "ShopeePay từ chối yêu cầu: %s"
 

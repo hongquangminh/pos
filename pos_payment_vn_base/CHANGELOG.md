@@ -1,5 +1,13 @@
 # Changelog
 
+## 19.0.1.1.0
+
+### Added
+- Helpers for adapters, so a provider no longer copies them: `account._vn_http_json()` (calls the provider, returns its JSON object, any network or format failure is a `UserError`), `account._vn_base_url()`, `account._vn_new_reference()`, `intent._find_by_ref(account, provider_ref)`, and `VnCustomerPageMixin` for the pages a provider sends the customer's phone back to.
+
+### Changed
+- `_verify_webhook` and `_parse_webhook` have a safe default (reject / nothing) instead of raising `NotImplementedError`: an adapter whose provider calls a route of its own no longer has to stub them. No change for a provider that implements them.
+- The "is not reachable" message is one translatable string in this module (`Không kết nối được %s: %s`), shared by the adapters that use `_vn_http_json`.
 ## 19.0.1.0.3
 
 ### Fixed
