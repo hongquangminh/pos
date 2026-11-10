@@ -19,6 +19,7 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | `payment_vn_zalopay` | Standard Odoo payment provider for website checkout, portal and invoice links with ZaloPay (redirect to the ZaloPay gateway, callback answered with `return_code`, signed return, `/v2/query` cron). Depends only on `payment`; independent from the POS modules |
 | `pos_payment_vn_shopeepay` | ShopeePay adapter: Merchant Presented Mode dynamic QR the customer scans in the ShopeePay app; callback (not trusted, it only triggers a signed *Check Transaction Status* call), polling cron, *Invalidate QR* on cancel. Built from the public docs, not yet run against a real ShopeePay account. Depends on the base only |
 | `payment_vn_shopeepay` | Standard Odoo payment provider for website checkout, portal and invoice links with ShopeePay Checkout (redirect to the ShopeePay page, signed status call on return, callback and cron). Built from the public docs, not yet run against a real ShopeePay account. Depends only on `payment`; independent from the POS modules |
+| `pos_payment_vn_reconcile` | Matches paid QR payments (PayOS, SePay, Casso) with bank statement lines by the memo code and reconciles them with the POS session payment on the outstanding account, partial by partial. Depends on the base only |
 | `l10n_vn_bank_list` | Data only: 53 Vietnamese `res.bank` records with the NAPAS BIN in `bic` (what `l10n_vn` puts in the VietQR). Free, LGPL-3 |
 
 ## How it works
