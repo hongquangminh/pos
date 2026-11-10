@@ -1,0 +1,237 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_code_prefix
+msgid ""
+"2 to 5 letters, put before the random code the customer sends as the "
+"transfer memo. If you also use the POS app, give the website a different "
+"prefix."
+msgstr ""
+"2 đến 5 chữ cái, đặt trước mã ngẫu nhiên khách ghi trong nội dung chuyển "
+"khoản. Nếu bạn cũng dùng ứng dụng POS, hãy đặt tiền tố khác cho website."
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "<span class=\"text-muted\">Account number</span>"
+msgstr "<span class=\"text-muted\">Số tài khoản</span>"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "<span class=\"text-muted\">Amount</span>"
+msgstr "<span class=\"text-muted\">Số tiền</span>"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "<span class=\"text-muted\">Bank</span>"
+msgstr "<span class=\"text-muted\">Ngân hàng</span>"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "<span class=\"text-muted\">Memo</span>"
+msgstr "<span class=\"text-muted\">Nội dung chuyển khoản</span>"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "<span class=\"text-muted\">Reference</span>"
+msgstr "<span class=\"text-muted\">Mã tham chiếu</span>"
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_account_number
+msgid "Account Number"
+msgstr "Số tài khoản"
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_bank_id
+msgid "Bank"
+msgstr "Ngân hàng"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "Bank Transfer"
+msgstr "Chuyển khoản ngân hàng"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "I have paid, check now"
+msgstr "Tôi đã chuyển khoản, kiểm tra ngay"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid ""
+"Open your banking app, scan this QR and confirm. The amount and the memo are"
+" already filled in: do not change them."
+msgstr ""
+"Mở ứng dụng ngân hàng, quét mã QR này và xác nhận. Số tiền và nội dung đã "
+"được điền sẵn: không sửa."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_code_prefix
+msgid "Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid "Scan to pay"
+msgstr "Quét mã để thanh toán"
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "Casso refused the request: %s"
+msgstr "Casso từ chối yêu cầu: %s"
+
+#. module: payment_vn_casso
+#: model:ir.actions.server,name:payment_vn_casso.ir_cron_casso_sync_pending_ir_actions_server
+msgid "Casso: sync pending payments"
+msgstr "Casso: đồng bộ thanh toán đang chờ"
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_transaction.py:0
+msgid "The Casso receiving account needs a bank and an account number."
+msgstr "Tài khoản nhận tiền Casso cần có ngân hàng và số tài khoản."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "The account number must contain only letters and digits."
+msgstr "Số tài khoản chỉ được chứa chữ cái và chữ số."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_account_number
+msgid ""
+"The number printed in the QR: the bank account, or its virtual account."
+msgstr "Số in trong mã QR: tài khoản ngân hàng hoặc tài khoản ảo (VA)."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "The payment code prefix must be 2 to 5 upper-case letters (A-Z)."
+msgstr "Tiền tố mã thanh toán phải gồm 2 đến 5 chữ cái in hoa (A-Z)."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_transaction.py:0
+msgid "The transfer did not arrive within %s hours."
+msgstr "Chưa nhận được chuyển khoản trong %s giờ."
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid ""
+"This page updates by itself once your transfer is received. If you pay by "
+"typing the details yourself, keep the memo exactly as shown."
+msgstr ""
+"Trang tự cập nhật khi nhận được tiền. Nếu bạn tự nhập thông tin chuyển "
+"khoản, hãy giữ nguyên nội dung như trên."
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
+msgid ""
+"We have not received your transfer yet. Please wait a moment and try again."
+msgstr ""
+"Chúng tôi chưa nhận được chuyển khoản của bạn. Vui lòng đợi một lát rồi thử "
+"lại."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_webhook_url
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+#. module: payment_vn_casso
+#: model_terms:payment.provider,pending_msg:payment_vn_casso.payment_provider_casso
+msgid ""
+"Your payment is waiting for the bank transfer. It is confirmed automatically"
+" once the transfer is received."
+msgstr ""
+"Thanh toán của bạn đang chờ chuyển khoản. Hệ thống tự xác nhận khi nhận được"
+" tiền."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_api_key
+msgid "API Key"
+msgstr "API Key"
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_api_key
+msgid ""
+"Optional. Casso > Settings > API Keys. Lets Odoo ask Casso for transactions "
+"when a webhook is lost."
+msgstr ""
+"Tuỳ chọn. Casso > Thiết lập > API Keys. Cho phép Odoo hỏi Casso về giao dịch "
+"khi webhook bị mất."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_webhook_secret
+msgid "Webhook Secret Key"
+msgstr "Key bảo mật Webhook"
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_webhook_secret
+msgid ""
+"The 'Key bảo mật' that Casso generates for the Webhook V2 integration. "
+"Without it every webhook is rejected."
+msgstr ""
+"'Key bảo mật' do Casso sinh ra cho tích hợp Webhook V2. Nếu thiếu, mọi "
+"webhook đều bị từ chối."
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.payment_provider_form
+msgid "Check API Key"
+msgstr "Kiểm tra API Key"
+
+#. module: payment_vn_casso
+#: model_terms:ir.ui.view,arch_db:payment_vn_casso.payment_provider_form
+msgid ""
+"In Casso, add a <b>Webhook V2</b> integration (Kết nối &gt; Tích hợp) with "
+"the Webhook URL above, then paste the Key bảo mật Casso generates into the "
+"Webhook Secret Key. The API key is optional: it only lets Odoo find a "
+"transfer whose webhook was lost."
+msgstr ""
+"Trong Casso, thêm tích hợp <b>Webhook V2</b> (Kết nối &gt; Tích hợp) với "
+"Webhook URL ở trên, rồi dán Key bảo mật do Casso sinh ra vào Key bảo mật "
+"Webhook. API key là tuỳ chọn: chỉ giúp Odoo tìm giao dịch khi webhook bị "
+"mất."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "Casso API key works and the account %s is linked."
+msgstr "API key Casso hoạt động và tài khoản %s đã được liên kết."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid ""
+"Casso API key works (%s bank accounts) but the account %s is not among them."
+msgstr ""
+"API key Casso hoạt động (%s tài khoản ngân hàng) nhưng tài khoản %s không "
+"nằm trong đó."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid ""
+"Casso rejected the API key (HTTP 401). Create a new one in Casso > Settings "
+"> API Keys."
+msgstr ""
+"Casso từ chối API key (HTTP 401). Hãy tạo key mới trong Casso > Thiết lập > "
+"API Keys."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."
+msgstr "Ngân hàng phải có BIC là mã BIN NAPAS gồm 6 chữ số (xem ứng dụng Vietnam Bank List)."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_bank_id
+msgid "From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR."
+msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã BIN NAPAS in trong mã QR."
