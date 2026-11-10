@@ -8,6 +8,7 @@ const POLL_MS = 3000;
 const GIVE_UP_MS = 20 * 60 * 1000;
 const FAILED = ["cancelled", "expired", "mismatch"];
 const MODEL = "vn.payment.intent";
+const REFUND_MODEL = "vn.payment.refund";
 
 export class PaymentVnQr extends PaymentInterface {
     setup() {
@@ -28,20 +29,7 @@ export class PaymentVnQr extends PaymentInterface {
         const order = this.pos.getOrder();
         const line = order.payment_ids.find((l) => l.uuid === uuid);
         if (line.amount < 0) {
-            // Phase 1: refunds are a manual bank transfer, the cashier confirms it was sent.
-            return new Promise((resolve) =>
-                this.env.services.dialog.add(
-                    ConfirmationDialog,
-                    {
-                        title: this.payment_method_id.name,
-                        body: _t("Transfer %s back to the customer by hand, then confirm.", this.env.utils.formatCurrency(-line.amount)),
-                        confirmLabel: _t("Transfer done"),
-                        confirm: () => resolve(true),
-                        cancel: () => resolve(false),
-                    },
-                    { onClose: () => resolve(false) }
-                )
-            );
+            return this._refund(order, line, uuid);
         }
         let intent;
         try {
@@ -63,6 +51,68 @@ export class PaymentVnQr extends PaymentInterface {
             return true;
         }
         return this._wait(uuid, intent, line);
+    }
+
+    /**
+     * A negative line: the provider sends the money back when it has a refund API; otherwise (or when it
+     * refuses) the cashier transfers by hand and confirms.
+     */
+    async _refund(order, line, uuid) {
+        const originOrderIds = [
+            ...new Set(order.lines.map((l) => l.refunded_orderline_id?.order_id?.id).filter(Boolean)),
+        ];
+        let result;
+        try {
+            result = await this.pos.data.call(REFUND_MODEL, "pos_refund", [
+                this.payment_method_id.id,
+                this.pos.config.id,
+                uuid,
+                order.uuid,
+                order.name,
+                -line.amount,
+                originOrderIds,
+            ]);
+        } catch (error) {
+            result = { state: "failed", message: this._errorMessage(error) };
+        }
+        const amount = this.env.utils.formatCurrency(-line.amount);
+        if (result.state === "done") {
+            return true;
+        }
+        if (result.state === "pending") {
+            this._alert(
+                _t("The refund of %(amount)s was sent. %(message)s", {
+                    amount,
+                    message: result.message || _t("The provider confirms it later: see QR Refunds in the reporting menu."),
+                })
+            );
+            return true;
+        }
+        // "manual": no refund API. "failed": the provider (or the lookup of the original payment) refused.
+        const body =
+            result.state === "failed"
+                ? _t("The refund could not be sent through the payment gateway: %(message)s. Transfer %(amount)s back to the customer by hand, then confirm.", {
+                      message: result.message,
+                      amount,
+                  })
+                : _t("Transfer %s back to the customer by hand, then confirm.", amount);
+        const confirmed = await new Promise((resolve) =>
+            this.env.services.dialog.add(
+                ConfirmationDialog,
+                {
+                    title: this.payment_method_id.name,
+                    body,
+                    confirmLabel: _t("Transfer done"),
+                    confirm: () => resolve(true),
+                    cancel: () => resolve(false),
+                },
+                { onClose: () => resolve(false) }
+            )
+        );
+        if (confirmed && result.refund_id) {
+            await this.pos.data.call(REFUND_MODEL, "pos_refund_manual", [result.refund_id]).catch(() => {});
+        }
+        return confirmed;
     }
 
     async sendPaymentCancel(order, uuid) {
@@ -196,10 +246,14 @@ export class PaymentVnQr extends PaymentInterface {
         );
     }
 
+    _errorMessage(error) {
+        return typeof error === "string" ? error : error?.data?.message || _t("An error occurred.");
+    }
+
     _alert(error) {
         this.env.services.dialog.add(AlertDialog, {
             title: _t("Vietnam QR payment"),
-            body: typeof error === "string" ? error : error?.data?.message || _t("An error occurred."),
+            body: this._errorMessage(error),
         });
     }
 }

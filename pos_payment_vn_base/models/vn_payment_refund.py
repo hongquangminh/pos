@@ -1,0 +1,213 @@
+import json
+import logging
+import time
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+_logger = logging.getLogger(__name__)
+
+# A refund the provider has not closed after this long is not asked again (the provider's portal has the truth).
+RECHECK_WINDOW = timedelta(days=30)
+
+
+class VnPaymentRefund(models.Model):
+    """Money sent back to the customer through the provider API, for one negative POS payment line.
+
+    The row is written (and committed) *before* the provider is called: a refund cannot be rolled back, so a crash
+    or a retry must find it. States: `pending` (sent, outcome not final or not known), `done`, `failed` (the provider
+    refused: nothing was refunded), `manual` (the provider refused and the cashier transferred the money by hand).
+    """
+    _name = 'vn.payment.refund'
+    _description = 'Vietnam QR Payment Refund'
+    _order = 'id desc'
+
+    intent_id = fields.Many2one('vn.payment.intent', required=True, index=True, ondelete='restrict')
+    account_id = fields.Many2one(related='intent_id.account_id', store=True, index=True)
+    config_id = fields.Many2one('pos.config', required=True, index=True)
+    pos_line_uuid = fields.Char(index=True)
+    pos_order_uuid = fields.Char()
+    pos_order_ref = fields.Char()
+    pos_order_id = fields.Many2one('pos.order', ondelete='set null')
+    pos_payment_id = fields.Many2one('pos.payment', ondelete='set null')
+    amount = fields.Integer(required=True, help="VND, no minor unit.")
+    state = fields.Selection([
+        ('pending', 'Pending'),
+        ('done', 'Done'),
+        ('failed', 'Failed'),
+        ('manual', 'Done by hand'),
+    ], default='pending', required=True, index=True)
+    provider_ref = fields.Char(index=True, help="The id of this refund request at the provider.")
+    provider_txn_id = fields.Char()
+    message = fields.Text(help="What the provider answered, or why the outcome is unknown.")
+    raw_payload = fields.Text()
+    last_checked = fields.Datetime()
+
+    _provider_ref_uniq = models.Constraint(
+        'unique(account_id, provider_ref)', "This provider reference is already used.")
+
+    # ---- POS RPC entry points -------------------------------------------------
+
+    @api.model
+    def pos_refund(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount, origin_order_ids):
+        """Refund `amount` (positive) of a refund line through the provider.
+
+        Answers `{'state': 'manual'}` when the provider has no refund API (the cashier transfers by hand), else
+        `{'state': 'done'|'pending'|'failed', 'message', 'refund_id'}`. A refusal is an answer, not an error: the
+        cashier can then choose to transfer by hand.
+        """
+        self.env['vn.payment.intent']._check_pos_user()
+        config = self.env['pos.config'].browse(config_id).exists()
+        config.check_access('read')  # as the caller: sudo() below would skip the store/company rules
+        config = config.sudo()
+        method = self.env['pos.payment.method'].sudo().browse(payment_method_id).exists()
+        if not config or method not in config.payment_method_ids:
+            raise AccessError(_("This payment method is not available on this Point of Sale."))
+        account = method.vn_payment_account_id
+        if method.use_payment_terminal != 'vn_qr' or not account:
+            raise UserError(_("This payment method is not configured for Vietnam QR."))
+        amount = int(round(amount))
+        if amount <= 0:
+            raise UserError(_("The amount to refund must be positive."))
+        if not account._refund_supported():
+            return {'state': 'manual'}
+
+        # The line uuid survives a browser reload: a retry after F5 gets the refund already made, never a second one.
+        done = self._find_done(config, line_uuid)
+        if done:
+            return done._pos_payload()
+
+        intent = self._find_intent(account, origin_order_ids or [], amount)
+        if not intent:
+            return {'state': 'failed', 'refund_id': False, 'message': _(
+                "No QR payment of the original order has %s left to refund through the gateway.", amount)}
+        done = self._find_done(config, line_uuid)  # a double click can have refunded it while we waited for the lock
+        if done:
+            return done._pos_payload()
+        refund = self.sudo().create({
+            'intent_id': intent.id, 'config_id': config.id, 'pos_line_uuid': line_uuid,
+            'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
+            'provider_ref': account._refund_new_ref(),
+        })
+        # shortcut: a commit in an RPC, because the provider call below cannot be rolled back and the row above must
+        # survive a crash or a lost answer. Upgrade to a queue job when Odoo offers one in the POS RPC layer.
+        self.env.cr.commit()
+        refund._send()
+        self.env.cr.commit()
+        return refund._pos_payload()
+
+    @api.model
+    def pos_refund_manual(self, refund_id):
+        """The provider refused and the cashier transferred the money by hand: keep the trace."""
+        self.env['vn.payment.intent']._check_pos_user()
+        refund = self.sudo().browse(refund_id).exists()
+        refund.config_id.with_user(self.env.user).check_access('read')
+        if refund.state == 'failed':
+            refund.state = 'manual'
+        return True
+
+    @api.model
+    def _find_done(self, config, line_uuid):
+        return self.sudo().search([
+            ('config_id', '=', config.id), ('pos_line_uuid', '=', line_uuid),
+            ('state', 'in', ('pending', 'done', 'manual')),
+        ], limit=1)
+
+    @api.model
+    def _find_intent(self, account, order_ids, amount):
+        """The paid QR payment of the original order that can still give `amount` back (locked)."""
+        intents = self.env['vn.payment.intent'].sudo().search([
+            ('account_id', '=', account.id), ('state', '=', 'paid'), ('pos_order_id', 'in', order_ids),
+        ], order='id')
+        for intent in intents:
+            intent._lock()  # two cashiers cannot refund the same money at once
+            if intent.paid_amount - intent.refunded_amount >= amount:
+                return intent
+        return self.env['vn.payment.intent']
+
+    def _pos_payload(self):
+        self.ensure_one()
+        return {'state': self.state, 'message': self.message, 'refund_id': self.id}
+
+    # ---- provider call --------------------------------------------------------
+
+    def _send(self):
+        self.ensure_one()
+        try:
+            result = self.account_id._refund_payment(self)
+        except Exception as error:  # noqa: BLE001 - the request may have reached the provider: never call it failed
+            _logger.exception("VN payment refund %s: provider call failed", self.id)
+            result = {'state': 'pending', 'message': _(
+                "The answer of the provider is unknown (%s). Check this refund in the provider's portal.", error)}
+        self._apply(result)
+
+    def _apply(self, result):
+        """Record the answer of the provider for a pending refund. `result`: see `_refund_payment`."""
+        self.ensure_one()
+        values = {'last_checked': fields.Datetime.now(), 'message': result.get('message')}
+        if result.get('txn_id'):
+            values['provider_txn_id'] = result['txn_id']
+        if result.get('payload'):
+            values['raw_payload'] = json.dumps(result['payload'])
+        previous = self.state
+        values['state'] = result['state'] if result['state'] in ('done', 'failed') else 'pending'
+        self.write(values)
+        if previous == 'pending' and self.state == 'failed' and self.pos_order_id:
+            # The refund line was accepted (pending) and the provider refused it later: someone must pay the customer.
+            self.pos_order_id.message_post(body=_(
+                "The refund of %(amount)s through %(provider)s failed: %(message)s",
+                amount=self.amount, provider=self.account_id.provider, message=self.message or ''))
+
+    @api.model
+    def _cron_poll_refunds(self):
+        """Close the refunds a provider confirms later (asynchronous refunds)."""
+        now = fields.Datetime.now()
+        pending = self.sudo().search([('state', '=', 'pending'), ('create_date', '>', now - RECHECK_WINDOW)])
+        for refund in pending:
+            try:
+                with self.env.cr.savepoint():
+                    refund._apply(refund.account_id._query_refund(refund))
+            except Exception:  # noqa: BLE001 - one bad refund must not stop the others
+                _logger.exception("VN payment refund poll failed for refund %s", refund.id)
+
+
+class VnPaymentIntent(models.Model):
+    _inherit = 'vn.payment.intent'
+
+    refund_ids = fields.One2many('vn.payment.refund', 'intent_id')
+    refunded_amount = fields.Integer(
+        compute='_compute_refunded_amount', help="Refunded through the provider (or by hand), not yet failed.")
+
+    @api.depends('refund_ids.amount', 'refund_ids.state')
+    def _compute_refunded_amount(self):
+        for intent in self:
+            intent.refunded_amount = sum(r.amount for r in intent.refund_ids if r.state != 'failed')
+
+
+class VnPaymentAccount(models.Model):
+    _inherit = 'vn.payment.account'
+
+    # Adapter hooks for refunds. An adapter whose provider can send money back overrides the three of them,
+    # each one checks `self.provider` and falls back to super().
+
+    def _refund_supported(self):
+        """True when `_refund_payment` can send money back through the provider API."""
+        return False
+
+    def _refund_new_ref(self):
+        """The id of a refund request at the provider (unique per account)."""
+        return f"R{int(time.time() * 1000)}"
+
+    def _refund_payment(self, refund):
+        """Ask the provider to send `refund.amount` of `refund.intent_id` back to the customer.
+
+        Return `{'state': 'done'|'pending'|'failed', 'txn_id': str|None, 'message': str|None, 'payload': dict|None}`:
+        `done` when the provider confirms, `failed` when it refuses (nothing was refunded), `pending` when it
+        accepted and will confirm later. Raise only when the outcome is unknown (the call may have reached it).
+        """
+        raise NotImplementedError(self.provider)
+
+    def _query_refund(self, refund):
+        """Same answer as `_refund_payment`, for a refund that is still `pending`."""
+        return {'state': 'pending'}

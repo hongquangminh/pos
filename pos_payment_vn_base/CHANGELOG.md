@@ -1,5 +1,12 @@
 # Changelog
 
+## 19.0.1.1.0
+
+### Added
+- Refunds through the provider. A negative payment line on a Vietnam QR method now asks the provider to send the money back when its adapter supports it (new hooks `_refund_supported`, `_refund_payment`, `_query_refund`, `_refund_new_ref` on `vn.payment.account`); otherwise, or when the provider refuses, the cashier still transfers by hand and confirms.
+- New model `vn.payment.refund` (menu *Reporting > VN QR Refunds*): one row per refund, written and committed *before* the provider is called, so a crash or a browser reload can never refund twice (the refund line uuid is idempotent). States: pending, done, failed, done by hand. The *To check* filter lists the refunds that need a person.
+- The refund is taken from the paid QR payment of the original order (never more than what is left of it); a cron (every 10 minutes) closes the refunds a provider confirms later, and a refund that fails after the cashier was told it was sent is posted on the POS order.
+
 ## 19.0.1.0.3
 
 ### Fixed
