@@ -14,7 +14,9 @@ class PaymentProvider(models.Model):
     _inherit = 'payment.provider'
 
     code = fields.Selection(selection_add=[('casso', 'Casso')], ondelete={'casso': 'set default'})
-    casso_bank_bin = fields.Selection(utils.BANKS, string="Bank", copy=False)
+    casso_bank_id = fields.Many2one(
+        'res.bank', string="Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     casso_account_number = fields.Char(
         string="Account Number", copy=False,
         help="The number printed in the QR: the bank account, or its virtual account.")
@@ -50,11 +52,14 @@ class PaymentProvider(models.Model):
 
     # === CONSTRAINT METHODS === #
 
-    @api.constrains('casso_code_prefix', 'casso_account_number')
+    @api.constrains('casso_code_prefix', 'casso_account_number', 'casso_bank_id')
     def _check_casso_fields(self):
         for provider in self.filtered(lambda p: p.code == 'casso'):
             if not re.fullmatch('[A-Z]{2,5}', provider.casso_code_prefix or ''):
                 raise ValidationError(_("The payment code prefix must be 2 to 5 upper-case letters (A-Z)."))
+            if provider.casso_bank_id and not re.fullmatch('[0-9]{6}', provider.casso_bank_id.bic or ''):
+                raise ValidationError(_(
+                    "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."))
             if provider.casso_account_number and not re.fullmatch('[0-9A-Za-z]+', provider.casso_account_number):
                 raise ValidationError(_("The account number must contain only letters and digits."))
 

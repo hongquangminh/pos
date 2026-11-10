@@ -3,7 +3,7 @@
 Casso as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer sees a VietQR page, pays by bank transfer from any Vietnamese banking app, and Casso tells Odoo when the money is in.
 
 - Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
-- Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
+- Depends on `payment` and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN). Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
 ## How it differs from PayOS
@@ -51,7 +51,6 @@ Refunds are manual (transfer back, then register it in Odoo).
 - A second transfer with the same code (the customer pays twice) is not flagged in Odoo.
 - Casso syncs the bank on its own schedule (it may lag the real transfer by up to a few minutes, depending on the bank). The *check now* button does not force Casso's sync (limited to one call per bank account per minute): press it again.
 - The request timestamp `t` is part of the signature but is not checked for age: replays are harmless because a confirmed transaction does not change.
-- The same webhook flow with the same code was tested for the POS app against a real Casso account (Webhook V2, personal VietinBank account, 2.000 VND; VietinBank put its own code in front of the memo and the code is still found). The website flow is covered by the automated tests; see the CHANGELOG for what was tested live.
 
 ## Disclaimer
 

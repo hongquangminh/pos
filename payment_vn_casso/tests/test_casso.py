@@ -28,6 +28,12 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.casso in providers, expected, currency.name)
 
+    def test_bank_must_have_a_napas_bin(self):
+        swift = self.env['res.bank'].create(
+            {'name': 'Foreign', 'bic': 'VCBVVNVX', 'country': self.env.ref('base.vn').id})
+        with self.assertRaises(ValidationError):
+            self.casso.casso_bank_id = swift
+
     def test_code_prefix_and_account_number_are_checked(self):
         with self.assertRaises(ValidationError):
             self.casso.casso_code_prefix = 'web'
@@ -68,7 +74,7 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         tx = self._create_casso_tx()
         response = self.url_open(tx._casso_get_page_url())
         self.assertEqual(response.status_code, 200)
-        for text in ('WEBABCD2345', NUMBER, 'Vietcombank', '/report/barcode/'):
+        for text in ('WEBABCD2345', NUMBER, self.casso.casso_bank_id.name, '/report/barcode/'):
             self.assertIn(text, response.text)
 
     def test_page_refuses_a_wrong_token(self):

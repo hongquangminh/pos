@@ -49,7 +49,7 @@ msgid "Account Number"
 msgstr "Số tài khoản"
 
 #. module: payment_vn_casso
-#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_bank_bin
+#: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_bank_id
 msgid "Bank"
 msgstr "Ngân hàng"
 
@@ -224,3 +224,14 @@ msgid ""
 msgstr ""
 "Casso từ chối API key (HTTP 401). Hãy tạo key mới trong Casso > Thiết lập > "
 "API Keys."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/models/payment_provider.py:0
+msgid "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."
+msgstr "Ngân hàng phải có BIC là mã BIN NAPAS gồm 6 chữ số (xem ứng dụng Vietnam Bank List)."
+
+#. module: payment_vn_casso
+#: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_bank_id
+msgid "From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR."
+msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã BIN NAPAS in trong mã QR."

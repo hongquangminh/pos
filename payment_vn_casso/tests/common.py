@@ -10,7 +10,8 @@ class CassoCommon(PaymentCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.casso = cls._prepare_provider('casso', update_values={
-            'casso_bank_bin': '970436', 'casso_account_number': NUMBER, 'casso_code_prefix': 'WEB',
+            'casso_bank_id': cls.env.ref('l10n_vn_bank_list.bank_970436').id,
+            'casso_account_number': NUMBER, 'casso_code_prefix': 'WEB',
             'casso_webhook_secret': SECRET, 'casso_api_key': 'key',
         })
         cls.provider = cls.casso

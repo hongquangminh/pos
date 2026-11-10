@@ -23,7 +23,7 @@ class PaymentTransaction(models.Model):
             return super()._get_specific_rendering_values(processing_values)
 
         provider = self.provider_id
-        if not provider.sepay_bank_bin or not provider.sepay_account_number:
+        if not provider.sepay_bank_id or not provider.sepay_account_number:
             self._set_error(_("The SePay receiving account needs a bank and an account number."))
             return {}
         self.provider_reference = provider._sepay_new_code()
@@ -47,7 +47,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         provider = self.provider_id
         return utils.build_vietqr(
-            provider.sepay_bank_bin, provider.sepay_account_number, int(self.amount), self._sepay_get_memo())
+            provider.sepay_bank_id.bic, provider.sepay_account_number, int(self.amount), self._sepay_get_memo())
 
     # === SYNC WITH SEPAY === #
 

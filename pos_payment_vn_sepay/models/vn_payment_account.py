@@ -24,7 +24,9 @@ class VnPaymentAccount(models.Model):
     _inherit = 'vn.payment.account'
 
     provider = fields.Selection(selection_add=[('sepay', 'SePay')], ondelete={'sepay': 'cascade'})
-    sepay_bank_bin = fields.Selection(utils.BANKS, string="Bank")
+    sepay_bank_id = fields.Many2one(
+        'res.bank', string="Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     sepay_account_number = fields.Char(
         string="Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
     sepay_code_prefix = fields.Char(
@@ -48,11 +50,14 @@ class VnPaymentAccount(models.Model):
         help="Optional. SePay > Company > API Access (in Test Mode for a sandbox token). "
              "Lets Odoo ask SePay for transactions when a webhook is lost.")
 
-    @api.constrains('sepay_code_prefix', 'sepay_account_number')
+    @api.constrains('sepay_code_prefix', 'sepay_account_number', 'sepay_bank_id')
     def _check_sepay_fields(self):
         for account in self.filtered(lambda a: a.provider == 'sepay'):
             if not re.fullmatch('[A-Z]{2,5}', account.sepay_code_prefix or ''):
                 raise ValidationError(_("The payment code prefix must be 2 to 5 upper-case letters (A-Z)."))
+            if account.sepay_bank_id and not re.fullmatch('[0-9]{6}', account.sepay_bank_id.bic or ''):
+                raise ValidationError(_(
+                    "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."))
             if account.sepay_account_number and not re.fullmatch('[0-9A-Za-z]+', account.sepay_account_number):
                 raise ValidationError(_("The account number must contain only letters and digits."))
 
@@ -83,7 +88,7 @@ class VnPaymentAccount(models.Model):
     def _create_payment(self, intent):
         if self.provider != 'sepay':
             return super()._create_payment(intent)
-        if not self.sepay_bank_bin or not self.sepay_account_number:
+        if not self.sepay_bank_id or not self.sepay_account_number:
             raise UserError(_("The SePay receiving account needs a bank and an account number."))
         code = utils.new_code(self.sepay_code_prefix)
         while self.env['vn.payment.intent'].sudo().search_count(
@@ -92,7 +97,7 @@ class VnPaymentAccount(models.Model):
         intent.write({
             'provider_ref': code,
             'qr_code': utils.build_vietqr(
-                self.sepay_bank_bin, self.sepay_account_number, intent.amount,
+                self.sepay_bank_id.bic, self.sepay_account_number, intent.amount,
                 f"SEVQR {code}" if self.sepay_sevqr else code),
         })
 

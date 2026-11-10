@@ -39,7 +39,7 @@ class SepayController(http.Controller):
         return request.render('payment_vn_sepay.pay_page', {
             'tx': tx_sudo,
             'provider': provider,
-            'bank_name': dict(utils.BANKS).get(provider.sepay_bank_bin),
+            'bank_name': provider.sepay_bank_id.name,
             'memo': tx_sudo._sepay_get_memo(),
             'qr_url': '/report/barcode/?' + urlencode({
                 'barcode_type': 'QR', 'value': tx_sudo._sepay_get_qr_payload(), 'width': 300, 'height': 300}),

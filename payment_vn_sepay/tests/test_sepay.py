@@ -1,3 +1,4 @@
+import importlib.util
 import json
 from datetime import timedelta
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from odoo.addons.payment_vn_sepay.tests.common import API_KEY, NUMBER, SepayComm
 from odoo.exceptions import ValidationError
 from odoo.fields import Datetime
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_path, mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
 
@@ -27,6 +28,36 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
             providers = self.env['payment.provider']._get_compatible_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.sepay in providers, expected, currency.name)
+
+    def _run_bank_migration(self, record, bin_):
+        """A DB from before 19.0.1.1.0: the old `sepay_bank_bin` column holds the BIN, the new link is empty."""
+        table = record._table
+        self.env.cr.execute(f"ALTER TABLE {table} ADD COLUMN sepay_bank_bin varchar")
+        self.env.cr.execute(
+            f"UPDATE {table} SET sepay_bank_id = NULL, sepay_bank_bin = %s WHERE id = %s", (bin_, record.id))
+        path = file_path('payment_vn_sepay/migrations/19.0.1.1.0/post-migration.py')
+        spec = importlib.util.spec_from_file_location('sepay_post_migration', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, '19.0.1.0.1')
+        record.invalidate_recordset()
+
+    def test_migration_links_the_old_bin_to_the_bank_list(self):
+        record = self.sepay
+        self._run_bank_migration(record, '970415')
+        self.assertEqual(record.sepay_bank_id, self.env.ref('l10n_vn_bank_list.bank_970415'))
+
+    def test_migration_recreates_a_bank_deleted_from_the_list(self):
+        record = self.sepay
+        self.env['res.bank'].search([('bic', '=', '970415')]).unlink()
+        self._run_bank_migration(record, '970415')
+        self.assertEqual(record.sepay_bank_id.bic, '970415')
+
+    def test_bank_must_have_a_napas_bin(self):
+        swift = self.env['res.bank'].create(
+            {'name': 'Foreign', 'bic': 'VCBVVNVX', 'country': self.env.ref('base.vn').id})
+        with self.assertRaises(ValidationError):
+            self.sepay.sepay_bank_id = swift
 
     def test_code_prefix_and_account_number_are_checked(self):
         with self.assertRaises(ValidationError):

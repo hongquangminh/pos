@@ -23,7 +23,7 @@ class PaymentTransaction(models.Model):
             return super()._get_specific_rendering_values(processing_values)
 
         provider = self.provider_id
-        if not provider.casso_bank_bin or not provider.casso_account_number:
+        if not provider.casso_bank_id or not provider.casso_account_number:
             self._set_error(_("The Casso receiving account needs a bank and an account number."))
             return {}
         self.provider_reference = provider._casso_new_code()
@@ -46,7 +46,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         provider = self.provider_id
         return utils.build_vietqr(
-            provider.casso_bank_bin, provider.casso_account_number, int(self.amount), self._casso_get_memo())
+            provider.casso_bank_id.bic, provider.casso_account_number, int(self.amount), self._casso_get_memo())
 
     # === SYNC WITH CASSO === #
 
