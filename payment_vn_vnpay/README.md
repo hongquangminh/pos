@@ -36,6 +36,7 @@ From the customer's browser, to VNPay: the amount in dong, a generated reference
 
 ## Known issues (unconfirmed VNPay behaviour)
 
+- Tested on a real VNPay terminal (2026-11-10, 2.000 VND): a sales order paid through its portal link ended as *Done* with its payment posted, and a payment cancelled on the VNPay page ended as *Cancelled* (code 24). Not yet tested: IPN delivery, the `querydr` fallback, expiry, wrong amount, the `website_sale` checkout. The VNPay sandbox could not be used (its terminal answered "not approved").
 - A payment VNPay flags as suspicious (response code `07`) stays **pending** until you accept it in the merchant portal; whether VNPay then sends a new IPN is not documented.
 - Only the customer-side flow is covered; the sandbox cannot confirm how the production hosts answer `querydr`.
 
