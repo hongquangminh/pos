@@ -2,7 +2,7 @@
 
 PayOS adapter for POS Vietnam QR Pay: the customer scans a QR in the POS, PayOS confirms the transfer by webhook.
 
-- Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.0.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
@@ -30,6 +30,8 @@ PayOS has no sandbox, so test with a small real amount on a separate receiving a
 Refunds are manual.
 
 ## Known issues (unconfirmed PayOS behaviour)
+
+Tested on a real PayOS channel on 2026-11-05 (2.000 VND): the webhook closed the QR dialog and the payload matched the code. Cancel, expiry, short or late payment and replay edge cases were not run.
 
 Two points of the PayOS webhook behaviour are not documented by PayOS and are not confirmed yet. We are asking PayOS support; until there is an answer, the module is built to stay safe in either case:
 

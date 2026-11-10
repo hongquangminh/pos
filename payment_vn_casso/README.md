@@ -47,6 +47,7 @@ Refunds are manual (transfer back, then register it in Odoo).
 
 ## Known issues
 
+- Tested on a real Casso account (2026-11-10, VietinBank, 2.000 VND, Webhook V2): a sales order paid through its portal link and an order paid through the `website_sale` checkout were both confirmed by the webhook. Not yet tested: the API key fallback, cancel, expiry after 24 hours, wrong amount.
 - A customer who edits the amount or the memo in the banking app causes an error or a missed match; the QR page tells them not to.
 - A second transfer with the same code (the customer pays twice) is not flagged in Odoo.
 - Casso syncs the bank on its own schedule (it may lag the real transfer by up to a few minutes, depending on the bank). The *check now* button does not force Casso's sync (limited to one call per bank account per minute): press it again.

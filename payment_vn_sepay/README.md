@@ -45,6 +45,7 @@ Refunds are manual (transfer back, then register it in Odoo).
 
 ## Known issues
 
+- Tested in SePay Test Mode (2026-11-09, simulated 2.000 VND transfer): the webhook confirmed the transaction, and the API token fallback confirmed another one with the webhook off. Not yet tested: the website checkout (`website_sale`), a real transfer (personal VietinBank with `SEVQR`), cancel, expiry, wrong amount.
 - A customer who edits the amount or the memo in the banking app causes an error or a missed match; the QR page tells them not to.
 - A second transfer with the same code (the customer pays twice) is not flagged in Odoo.
 
