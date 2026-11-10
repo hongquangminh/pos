@@ -1,0 +1,105 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* payment_vn_shopeepay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-10 10:29+0000\n"
+"PO-Revision-Date: 2026-11-10 10:29+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_api_url
+msgid "API URL"
+msgstr "URL API"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_webhook_url
+msgid "Callback URL"
+msgstr "URL callback"
+
+#. module: payment_vn_shopeepay
+#. odoo-python
+#: code:addons/payment_vn_shopeepay/models/payment_transaction.py:0
+msgid "Cancelled payment with status: %s"
+msgstr "Thanh toán đã bị huỷ với trạng thái: %s"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_client_id
+msgid "Client ID"
+msgstr "Client ID"
+
+#. module: payment_vn_shopeepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_shopeepay.payment_provider_form
+msgid ""
+"Client ID, Secret Key and the merchant / store IDs come from ShopeePay after"
+" the merchant agreement. Test mode uses the ShopeePay sandbox. Give "
+"ShopeePay the callback URL above. Without the callback, orders are still "
+"confirmed when the customer comes back from ShopeePay and by a cron that "
+"asks ShopeePay every 5 minutes."
+msgstr "Client ID, Secret Key cùng mã merchant / cửa hàng do ShopeePay cấp sau khi ký hợp đồng merchant. Chế độ Thử nghiệm dùng sandbox của ShopeePay. Gửi cho ShopeePay URL callback ở trên. Không có callback, đơn hàng vẫn được xác nhận khi khách quay lại từ ShopeePay và bởi một cron hỏi ShopeePay mỗi 5 phút."
+
+#. module: payment_vn_shopeepay
+#: model_terms:ir.ui.view,arch_db:payment_vn_shopeepay.payment_provider_form
+msgid "Default of the provider state"
+msgstr "Mặc định theo trạng thái nhà cung cấp"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,help:payment_vn_shopeepay.field_payment_provider__shopeepay_api_url
+msgid ""
+"Leave empty to use the ShopeePay Checkout address of the provider state "
+"(sandbox for Test)."
+msgstr "Để trống để dùng địa chỉ ShopeePay Checkout theo trạng thái nhà cung cấp (Thử nghiệm dùng sandbox)."
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_merchant_ext_id
+msgid "Merchant ID"
+msgstr "Mã merchant"
+
+#. module: payment_vn_shopeepay
+#. odoo-python
+#: code:addons/payment_vn_shopeepay/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %s."
+msgstr "Nhận được dữ liệu có trạng thái thanh toán không hợp lệ: %s."
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_secret_key
+msgid "Secret Key"
+msgstr "Secret Key"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields.selection,name:payment_vn_shopeepay.selection__payment_provider__code__shopeepay
+#: model:payment.method,name:payment_vn_shopeepay.payment_method_shopeepay
+#: model:payment.provider,name:payment_vn_shopeepay.payment_provider_shopeepay
+msgid "ShopeePay"
+msgstr "ShopeePay"
+
+#. module: payment_vn_shopeepay
+#. odoo-python
+#: code:addons/payment_vn_shopeepay/models/payment_provider.py:0
+msgid "ShopeePay answered with an unreadable body."
+msgstr "ShopeePay trả về nội dung không đọc được."
+
+#. module: payment_vn_shopeepay
+#. odoo-python
+#: code:addons/payment_vn_shopeepay/models/payment_transaction.py:0
+msgid "ShopeePay did not return a checkout page."
+msgstr "ShopeePay không trả về trang thanh toán."
+
+#. module: payment_vn_shopeepay
+#: model:ir.actions.server,name:payment_vn_shopeepay.ir_cron_shopeepay_sync_pending_ir_actions_server
+msgid "ShopeePay: sync pending payments"
+msgstr "ShopeePay: đồng bộ các thanh toán đang chờ"
+
+#. module: payment_vn_shopeepay
+#: model:ir.model.fields,field_description:payment_vn_shopeepay.field_payment_provider__shopeepay_store_ext_id
+msgid "Store ID"
+msgstr "Mã cửa hàng"
