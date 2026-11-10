@@ -68,16 +68,36 @@ class PaymentTransaction(models.Model):
         pending = self.search([
             ('provider_code', '=', 'casso'), ('state', '=', 'pending'), ('provider_reference', '!=', False),
         ])
-        for tx in pending:
+        for tx in pending.filtered(lambda tx: tx.create_date < now - lifetime):
             try:
                 with self.env.cr.savepoint():
-                    if tx.create_date < now - lifetime:
-                        tx._set_canceled(_(
-                            "The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
-                    elif tx.create_date < now - timedelta(minutes=2):
-                        tx.with_company(tx.company_id)._casso_sync()
+                    tx._set_canceled(_("The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
             except Exception:
-                _logger.exception("Unable to sync Casso transaction %s", tx.reference)
+                _logger.exception("Unable to cancel Casso transaction %s", tx.reference)
+        waiting = pending.filtered(lambda tx: now - lifetime <= tx.create_date < now - timedelta(minutes=2))
+        for provider, txs in waiting.grouped('provider_id').items():
+            if not provider.sudo().casso_api_key:
+                continue
+            # One walk through the transfer list for all of them: a call per payment would pass the cron's time
+            # limit, and Casso allows few requests per minute.
+            since = fields.Datetime.to_datetime(min(txs.mapped('create_date'))) - timedelta(
+                minutes=const.QUERY_MARGIN_MINUTES)
+            try:
+                amounts = {
+                    code: amount for codes, amount in provider._casso_transfers(since, const.QUERY_PAGES, 'cron')
+                    for code in codes}
+            except Exception:
+                _logger.exception("Unable to read the Casso transfers of provider %s", provider.id)
+                continue
+            for tx in txs:
+                if tx.provider_reference not in amounts:
+                    continue
+                try:
+                    with self.env.cr.savepoint():
+                        tx.with_company(tx.company_id)._process(
+                            'casso', {'code': tx.provider_reference, 'amount': amounts[tx.provider_reference]})
+                except Exception:
+                    _logger.exception("Unable to sync Casso transaction %s", tx.reference)
 
     # === PAYMENT DATA PROCESSING === #
 
@@ -104,8 +124,15 @@ class PaymentTransaction(models.Model):
             return super()._extract_amount_data(payment_data)
         return {'amount': payment_data.get('amount'), 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
 
+    def _casso_amount_is_short(self, payment_data):
+        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        amount = (self._extract_amount_data(payment_data) or {}).get('amount')
+        return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
+
     def _apply_updates(self, payment_data):
         """Override of `payment`: Casso only ever reports money that arrived."""
         if self.provider_code != 'casso':
             return super()._apply_updates(payment_data)
+        if self._casso_amount_is_short(payment_data):
+            return  # a wrong amount is already in `error`; only a person can settle it
         self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment

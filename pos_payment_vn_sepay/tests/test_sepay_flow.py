@@ -47,6 +47,10 @@ class TestSepayFlow(HttpCase):
         intent.invalidate_recordset()
         return intent.state
 
+    def test_webhook_finds_the_code_after_a_bank_tag_that_looks_like_the_prefix(self):
+        self._post(code=None, content=f'POSVCB.NNNNNNNN.{CODE} chuyen tien')
+        self.assertEqual(self._state(), 'paid')
+
     # ---- QR -------------------------------------------------------------------
 
     def test_create_payment_sets_code_and_a_valid_qr(self):

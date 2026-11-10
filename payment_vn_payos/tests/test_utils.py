@@ -1,8 +1,8 @@
 import hashlib
 import hmac
-import unittest
 
 from odoo.addons.payment_vn_payos import utils
+from odoo.tests import BaseCase
 
 KEY = 'checksum-key'
 
@@ -11,7 +11,7 @@ def _hmac(text):
     return hmac.new(KEY.encode(), text.encode(), hashlib.sha256).hexdigest()
 
 
-class TestPayosSignatures(unittest.TestCase):
+class TestPayosSignatures(BaseCase):
 
     def test_payment_request_string_is_alphabetical(self):
         signature = utils.sign_payment_request(

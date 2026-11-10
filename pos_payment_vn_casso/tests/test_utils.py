@@ -1,8 +1,8 @@
 import hashlib
 import hmac
-import unittest
 
 from odoo.addons.pos_payment_vn_casso import utils
+from odoo.tests import BaseCase
 
 # Sample published by Casso (github.com/CassoHQ/casso-webhook-v2-verify-signature), used as the reference vector.
 SECRET = 'mgExMrjj4i7a1p8Cs6LmFbpCd8lbw4sSX4LZXPag7TKazeIogtR90tvWYTkwQbvs'
@@ -20,7 +20,7 @@ PAYLOAD = {
 }
 
 
-class TestCassoUtils(unittest.TestCase):
+class TestCassoUtils(BaseCase):
 
     def test_signature_matches_the_casso_reference_vector(self):
         self.assertTrue(utils.verify_casso_signature(SECRET, HEADER, PAYLOAD))
@@ -49,5 +49,8 @@ class TestCassoUtils(unittest.TestCase):
 
     def test_payment_code_helpers(self):
         self.assertRegex(utils.new_code('POS'), r'^POS[A-HJ-NP-Z2-9]{8}$')
-        self.assertEqual(utils.find_code('POS', 'FT24 pos-abcd 2345 chuyen tien'), 'POSABCD2345')
-        self.assertIsNone(utils.find_code('POS', 'DH12345678', 'POSABC', None))
+        self.assertEqual(utils.find_codes('POS', 'FT24 pos-abcd 2345 chuyen tien'), ['POSABCD2345'])
+        self.assertEqual(utils.find_codes('POS', 'DH12345678', 'POSABC', None), [])
+        # Prefix `MB`, memo of an MB Bank transfer: `MBVCB` + the bank's number comes before our code.
+        self.assertEqual(utils.find_codes('MB', 'MBVCB.7712345678.MBK7Q2M9XW.chuyen tien'), ['MBK7Q2M9XW'])
+        self.assertEqual(utils.find_codes('MB', 'MBVCB.NNNNNNNN.MBK7Q2M9XW'), ['MBVCBNNNNN', 'MBK7Q2M9XW'])

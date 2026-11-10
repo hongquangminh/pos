@@ -61,6 +61,21 @@ class TestBasePosRpc(TransactionCase):
         })
         return order
 
+    def test_manager_does_not_see_accounts_and_payments_of_another_company(self):
+        manager = new_test_user(self.env, 'vn_manager', groups='point_of_sale.group_pos_manager')
+        other_account = self.env['vn.payment.account'].create({
+            'name': 'Other', 'provider': 'payos', 'company_id': self.other_company.id,
+            'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': 'key',
+        })
+        mine = self._intent()
+        theirs = self.env['vn.payment.intent'].create({
+            'account_id': other_account.id, 'config_id': self.other_config.id, 'amount': 2000, 'provider_ref': 'x',
+        })
+        self.assertEqual(self.env['vn.payment.account'].with_user(manager).search([]), self.account)
+        self.assertEqual(self.env['vn.payment.intent'].with_user(manager).search([]), mine)
+        with self.assertRaises(AccessError):
+            theirs.with_user(manager).read(['amount'])
+
     # --- pos_create -------------------------------------------------------------
 
     def test_pos_create_is_idempotent_for_the_same_line(self):

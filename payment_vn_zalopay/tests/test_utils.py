@@ -1,7 +1,7 @@
-import unittest
 from datetime import datetime
 
 from odoo.addons.payment_vn_zalopay import utils
+from odoo.tests import BaseCase
 
 # Computed with `openssl dgst -sha256 -hmac` over the strings of the ZaloPay specification, not with this code.
 CREATE_MAC = 'b4191a8e93b17f4dd7704f146d8f978bf3355acd333d12d9ce2b53d023fa342f'
@@ -12,7 +12,7 @@ REDIRECT = {'appid': '2553', 'apptransid': '230210_9', 'pmcid': '38', 'bankcode'
             'discountamount': '0', 'status': '1'}
 
 
-class TestZalopaySignatures(unittest.TestCase):
+class TestZalopaySignatures(BaseCase):
 
     def test_create_mac(self):
         self.assertEqual(

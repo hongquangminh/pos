@@ -108,6 +108,11 @@ class PaymentTransaction(models.Model):
         amount = payment_data.get('amountPaid') if paid else payment_data.get('amount')
         return {'amount': amount, 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
 
+    def _payos_amount_is_short(self, payment_data):
+        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        amount = (self._extract_amount_data(payment_data) or {}).get('amount')
+        return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
+
     def _apply_updates(self, payment_data):
         """Override of `payment` to update the transaction based on the payment data."""
         if self.provider_code != 'payos':
@@ -117,6 +122,8 @@ class PaymentTransaction(models.Model):
         if status in const.PENDING_STATUSES:
             self._set_pending()
         elif status in const.PAID_STATUSES:
+            if self._payos_amount_is_short(payment_data):
+                return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled link
         elif status in const.CANCELLED_STATUSES:
             self._set_canceled(_("Cancelled payment with status: %s", status))

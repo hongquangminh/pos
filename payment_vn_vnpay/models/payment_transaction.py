@@ -141,6 +141,11 @@ class PaymentTransaction(models.Model):
             'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0,
         }
 
+    def _vnpay_amount_is_short(self, payment_data):
+        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        amount = (self._extract_amount_data(payment_data) or {}).get('amount')
+        return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
+
     def _apply_updates(self, payment_data):
         """Override of `payment` to update the transaction based on the payment data."""
         if self.provider_code != 'vnpay':
@@ -149,6 +154,8 @@ class PaymentTransaction(models.Model):
         response_code = payment_data.get('vnp_ResponseCode')
         status = payment_data.get('vnp_TransactionStatus')
         if response_code == const.RESPONSE_PAID and status in (None, const.STATUS_PAID):
+            if self._vnpay_amount_is_short(payment_data):
+                return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment
         elif status == const.STATUS_PENDING or response_code == const.RESPONSE_SUSPECTED:
             self._set_pending()

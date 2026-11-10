@@ -21,6 +21,8 @@ class VnPaymentController(http.Controller):
             payload = json.loads(raw_body)
         except ValueError:
             return request.make_response('', status=400)
+        if not isinstance(payload, dict):  # `[]` is valid JSON; every provider reads the body as an object
+            return request.make_response('', status=400)
         if not account._verify_webhook(payload, request.httprequest.headers, raw_body):
             _logger.warning("VN payment webhook with a bad signature for account %s", account.id)
             return request.make_response('', status=401)

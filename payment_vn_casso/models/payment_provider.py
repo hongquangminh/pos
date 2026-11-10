@@ -135,6 +135,25 @@ class PaymentProvider(models.Model):
         return utils.verify_casso_signature(
             self.sudo().casso_webhook_secret, headers.get('X-Casso-Signature'), payload)
 
+    def _casso_transfers(self, since, pages, reference):
+        """Walk the incoming transfers since `since` (newest first), page by page.
+
+        :return: a generator of (payment codes in the transfer, amount)
+        :raise ValidationError: if Casso cannot be reached or refuses.
+        """
+        self.ensure_one()
+        # `fromDate` is a Vietnam local date, so this lists the whole day. Matching is by code, the date only narrows.
+        params = {'fromDate': utils.to_vn_date(since), 'sort': 'DESC', 'pageSize': 100}
+        for page in range(1, pages + 1):
+            data = self.sudo()._send_api_request(
+                'GET', '/transactions', params={**params, 'page': page}, reference=reference)['data']
+            for transfer in data['records']:
+                if (transfer.get('amount') or 0) > 0 \
+                        and self._casso_match(transfer.get('bankSubAccId'), transfer.get('virtualAccount')):
+                    yield utils.find_codes(self.casso_code_prefix, transfer.get('description')), int(transfer['amount'])
+            if not data.get('nextPage'):
+                break
+
     def _casso_find_transfer(self, tx):
         """Ask Casso for the incoming transfer that carries the code of `tx` (polling fallback).
 
@@ -145,19 +164,9 @@ class PaymentProvider(models.Model):
         if not self.sudo().casso_api_key:
             return None
         since = fields.Datetime.to_datetime(tx.create_date) - timedelta(minutes=const.QUERY_MARGIN_MINUTES)
-        # `fromDate` is a Vietnam local date, so this lists the whole day. Matching is by code, the date only narrows.
-        params = {'fromDate': utils.to_vn_date(since), 'sort': 'DESC', 'pageSize': 100}
-        for page in range(1, const.QUERY_PAGES + 1):
-            data = self.sudo()._send_api_request(
-                'GET', '/transactions', params={**params, 'page': page}, reference=tx.reference)['data']
-            for transfer in data['records']:
-                if (transfer.get('amount') or 0) > 0 \
-                        and utils.find_code(self.casso_code_prefix, transfer.get('description')) \
-                        == tx.provider_reference \
-                        and self._casso_match(transfer.get('bankSubAccId'), transfer.get('virtualAccount')):
-                    return {'code': tx.provider_reference, 'amount': int(transfer['amount'])}
-            if not data.get('nextPage'):
-                break
+        for codes, amount in self._casso_transfers(since, const.QUERY_PAGES, tx.reference):
+            if tx.provider_reference in codes:
+                return {'code': tx.provider_reference, 'amount': amount}
         return None
 
     # === ACTIONS === #

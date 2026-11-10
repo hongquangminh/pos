@@ -1,6 +1,6 @@
-import unittest
 
 from odoo.addons.pos_payment_vn_momo import utils
+from odoo.tests import BaseCase
 
 ACCESS_KEY, SECRET = 'F8BBA842ECF85', 'K951B6PE1waDMi640xX08PD3vg6EkVlz'
 CREATE = {
@@ -18,7 +18,7 @@ RESULT = {
 }
 
 
-class TestMomoSignatures(unittest.TestCase):
+class TestMomoSignatures(BaseCase):
 
     def test_create_request_signature(self):
         self.assertEqual(utils.sign_create(CREATE, ACCESS_KEY, SECRET), CREATE_HASH)

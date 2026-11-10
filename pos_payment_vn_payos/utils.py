@@ -42,6 +42,8 @@ def sign_webhook_data(data: dict, checksum_key: str) -> str:
 
 
 def verify_webhook(payload: dict, checksum_key: str) -> bool:
+    if not isinstance(payload, dict):
+        return False
     data, signature = payload.get('data'), payload.get('signature')
     if not isinstance(data, dict) or not isinstance(signature, str) or not checksum_key:
         return False

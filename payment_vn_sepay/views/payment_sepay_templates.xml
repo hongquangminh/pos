@@ -65,7 +65,7 @@
                                 window.location = '/payment/status';
                                 return;
                             }
-                            wait.classList.toggle('d-none', !check);
+                            if (check) wait.classList.remove('d-none');
                         } catch (error) {
                             // Network hiccup: the next tick tries again.
                         }

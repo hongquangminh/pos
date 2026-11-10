@@ -33,8 +33,9 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
    - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`, `ODOO_PYTHON` (python của venv Odoo, ví dụ `/home/ubuntu/odoo-workspace/19.0/venv/bin/python`; deploy chạy `pip install -r requirements.txt` bằng nó trước `UPDATE_CMD`)
 5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của staging (service `odoo19e`, DB `dev-odoo-19-20261019`, user `ubuntu`):
    ```
-   /home/ubuntu/odoo-workspace/19.0/venv/bin/python /home/ubuntu/odoo-workspace/19.0/src/odoo-bin -c /home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf -d dev-odoo-19-20261019 -u pos_payment_vn_base,pos_payment_vn_payos --stop-after-init --no-http && sudo systemctl restart odoo19e
+   /home/ubuntu/odoo-workspace/19.0/venv/bin/python /home/ubuntu/odoo-workspace/19.0/src/odoo-bin -c /home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf -d dev-odoo-19-20261019 -u l10n_vn_bank_list,payment_vn_casso,payment_vn_momo,payment_vn_payos,payment_vn_sepay,payment_vn_shopeepay,payment_vn_vnpay,payment_vn_zalopay,pos_payment_vn_base,pos_payment_vn_casso,pos_payment_vn_momo,pos_payment_vn_payos,pos_payment_vn_sepay,pos_payment_vn_shopeepay,pos_payment_vn_vnpay,pos_payment_vn_zalopay --stop-after-init --no-http && sudo systemctl restart odoo19e
    ```
+   `-u` liệt kê mọi module của repo (Odoo bỏ qua module chưa cài). Thêm module mới vào repo thì thêm tên vào `UPDATE_CMD` của từng environment, nếu không code mới chạy nhưng view, data và migration không được áp dụng. Environment `production` cần cùng danh sách.
    `--no-http` để tiến trình cập nhật không đụng cổng 8170 của service đang chạy. User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
    Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
 
@@ -51,7 +52,7 @@ GIT_SSH_COMMAND="ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes" \
 git -C ~/odoo-workspace/19.0/extra-addons/pos config core.sshCommand "ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes"
 ```
 
-Sau đó thêm thư mục vào `addons_path`, restart Odoo, rồi cài hai module một lần (Apps, hoặc `odoo-bin -d <db> -i pos_payment_vn_base,pos_payment_vn_payos --stop-after-init`). `-u` trong `UPDATE_CMD` chỉ cập nhật module đã cài, không cài mới.
+Sau đó thêm thư mục vào `addons_path`, restart Odoo, rồi cài các module cần dùng một lần (Apps, hoặc `odoo-bin -d <db> -i pos_payment_vn_base,pos_payment_vn_payos --stop-after-init`). `-u` trong `UPDATE_CMD` chỉ cập nhật module đã cài, không cài mới.
 
 ## Chưa làm (có chủ đích)
 

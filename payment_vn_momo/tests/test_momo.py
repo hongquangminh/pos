@@ -120,6 +120,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
     def test_wrong_amount_is_an_error_not_a_payment(self):
         tx = self._create_momo_tx()
         tx._process('momo', self._result(amount=1000))
+        tx._process('momo', self._result(amount=1000))
         self.assertEqual(tx.state, 'error')
 
     def test_payment_after_cancel_still_counts(self):

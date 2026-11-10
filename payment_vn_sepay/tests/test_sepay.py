@@ -151,6 +151,12 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
         self.assertEqual(self._post_webhook().status_code, 200)
         self.assertEqual(tx.state, 'done')
 
+    def test_webhook_finds_the_code_after_a_bank_tag_that_looks_like_the_prefix(self):
+        self.sepay.sepay_code_prefix = 'MB'
+        tx = self._create_sepay_tx(code='MBK7Q2M9XW')
+        self._post_webhook(self._webhook_payload(content='MBVCB.7712345678.MBK7Q2M9XW chuyen tien'))
+        self.assertEqual(tx.state, 'done')
+
     def test_webhook_reads_the_code_field_too(self):
         tx = self._create_sepay_tx()
         self._post_webhook(self._webhook_payload(code=None, content='no code here') | {'code': 'WEBABCD2345'})
@@ -166,6 +172,7 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
     @mute_logger('odoo.addons.payment.models.payment_transaction')
     def test_webhook_short_payment_is_an_error(self):
         tx = self._create_sepay_tx()
+        self._post_webhook(self._webhook_payload(transferAmount=2000))
         self._post_webhook(self._webhook_payload(transferAmount=2000))
         self.assertEqual(tx.state, 'error')
 
@@ -249,24 +256,32 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
             (Datetime.now() - timedelta(**delta), tx.id))
         self.env.invalidate_all()
 
-    def test_cron_syncs_old_pending_cancels_the_unpaid_and_survives_failures(self):
-        paid, young, broken, stale = (
+    def test_cron_reads_the_transfers_once_for_all_the_pending_payments(self):
+        paid, other, young, stale = (
             self._create_sepay_tx(code=code, reference=ref)
-            for code, ref in (('WEBPAID2222', 'paid'), ('WEBYOUNG222', 'young'),
-                              ('WEBBROKEN22', 'broken'), ('WEBSTALE222', 'stale')))
-        for tx in (paid, broken):
+            for code, ref in (('WEBPAYD2222', 'paid'), ('WEBTHER2222', 'other'),
+                              ('WEBYUNG2222', 'young'), ('WEBSTALE222', 'stale')))
+        for tx in (paid, other):
             self._age(tx, minutes=10)
         self._age(stale, hours=25)
 
-        def send(self_, method, endpoint, **kwargs):
-            if kwargs['reference'] == 'broken':
-                raise ValidationError("down")
-            return self._api_page(self._api_transfer(code='WEBPAID2222'))
+        with patch(SEND, autospec=True, return_value=self._api_page(self._api_transfer(code='WEBPAYD2222'))) as send:
+            self.env['payment.transaction']._cron_sepay_sync_pending()
+        self.assertEqual(send.call_count, 1)  # not one call per pending payment
+        self.assertEqual(paid.state, 'done')
+        self.assertEqual(other.state, 'pending')
+        self.assertEqual(young.state, 'pending')
+        self.assertEqual(stale.state, 'cancel')
 
-        with patch(SEND, autospec=True, side_effect=send), \
+    def test_cron_survives_the_provider_being_down(self):
+        waiting, stale = (
+            self._create_sepay_tx(code=code, reference=ref)
+            for code, ref in (('WEBWAT22222', 'waiting'), ('WEBSTALE222', 'stale')))
+        self._age(waiting, minutes=10)
+        self._age(stale, hours=25)
+
+        with patch(SEND, autospec=True, side_effect=ValidationError("down")), \
                 mute_logger('odoo.addons.payment_vn_sepay.models.payment_transaction'):
             self.env['payment.transaction']._cron_sepay_sync_pending()
-        self.assertEqual(paid.state, 'done')
-        self.assertEqual(broken.state, 'pending')
-        self.assertEqual(young.state, 'pending')
+        self.assertEqual(waiting.state, 'pending')
         self.assertEqual(stale.state, 'cancel')

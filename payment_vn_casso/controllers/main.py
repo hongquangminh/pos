@@ -82,10 +82,11 @@ class CassoController(http.Controller):
         transfer = payload.get('data')
         if payload.get('error') == 0 and isinstance(transfer, dict) and transfer.get('id') \
                 and provider_sudo._casso_match(transfer.get('accountNumber'), transfer.get('virtualAccountNumber')):
-            code = utils.find_code(provider_sudo.casso_code_prefix, transfer.get('description'))
             amount = int(round(float(transfer.get('amount') or 0)))
-            tx_sudo = amount > 0 and code and request.env['payment.transaction'].sudo()._search_by_reference(
-                'casso', {'code': code, 'provider_id': provider_sudo.id})
-            if tx_sudo:
-                tx_sudo._process('casso', {'code': code, 'amount': amount})
+            for code in utils.find_codes(provider_sudo.casso_code_prefix, transfer.get('description')):
+                tx_sudo = amount > 0 and request.env['payment.transaction'].sudo()._search_by_reference(
+                    'casso', {'code': code, 'provider_id': provider_sudo.id})
+                if tx_sudo:
+                    tx_sudo._process('casso', {'code': code, 'amount': amount})
+                    break
         return request.make_json_response({'success': True})

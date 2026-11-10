@@ -103,6 +103,7 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
     def test_wrong_amount_is_an_error_not_a_payment(self):
         tx = self._create_vnpay_tx()
         tx._process('vnpay', self._return_data(vnp_Amount='1000000'))
+        tx._process('vnpay', self._return_data(vnp_Amount='1000000'))
         self.assertEqual(tx.state, 'error')
 
     def test_payment_after_cancel_still_counts(self):
