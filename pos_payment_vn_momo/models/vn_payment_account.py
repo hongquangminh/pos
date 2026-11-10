@@ -97,4 +97,3 @@ class VnPaymentAccount(models.Model):
             'txn_id': str(data['transId']) if code == RESULT_PAID and data.get('transId') else None,
             'cancelled': code in RESULT_CANCELLED,
         }
-
