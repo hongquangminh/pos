@@ -47,6 +47,16 @@ class ShopeepayTest(ShopeepayCommon, PaymentHttpCommon):
         headers = self.shopeepay._build_request_headers('GET', '/v1/checkout/1', None)
         self.assertEqual(headers['X-Airpay-Req-H'], utils.sign('', SECRET_KEY))
 
+    def test_the_signature_covers_the_body_that_is_really_sent(self):
+        # `_send_api_request` hands `data=` to the header hook as the payload: sign it, send it unchanged.
+        body = '{"reference_id":"S1","amount":2000000}'
+        with patch('odoo.addons.payment.models.payment_provider.requests.request') as request:
+            request.return_value.json.return_value = {'checkout_id': 'C1'}
+            self.shopeepay._send_api_request('POST', '/v1/checkout', data=body)
+        kwargs = request.call_args.kwargs
+        self.assertEqual(kwargs['data'], body)
+        self.assertEqual(kwargs['headers']['X-Airpay-Req-H'], utils.sign(body, SECRET_KEY))
+
     # --- payment request ------------------------------------------------------
 
     def test_rendering_values_create_a_checkout_session(self):
