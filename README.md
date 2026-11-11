@@ -65,7 +65,7 @@ Real tests on staging (Odoo 19 Enterprise, small amounts of 2.000đ; the provide
 | `pos_payment_vn_momo`, `payment_vn_momo` | Automated tests only (signatures checked against `openssl` vectors) | Everything against the MoMo sandbox / a real payment |
 | `pos_payment_vn_zalopay` | ZaloPay sandbox, 2026-11-11: real QR payment from the sandbox app (2,000 VND); unit tests with independent HMAC vectors | Refund (the sandbox app got HTTP 403 on `/v2/refund`), callback alone without the POS poll, QR cancelled then paid, promotion amount |
 | `payment_vn_zalopay` | ZaloPay sandbox, 2026-11-11: real portal payment closed by the callback (2,000 VND); unit tests with independent HMAC vectors | Refund (same 403), `website_sale` checkout, the return page alone, promotion amount |
-| `pos_payment_vn_shopeepay`, `payment_vn_shopeepay` | Local unit tests only (ShopeePay gives credentials only after an NDA and a commercial agreement) | Everything against a real ShopeePay account |
+| `pos_payment_vn_shopeepay`, `payment_vn_shopeepay` | Local unit tests only (ShopeePay gives credentials only after an NDA and a commercial agreement) | Everything against a real ShopeePay account. Both manifests are `installable: False` until a real transaction has run |
 
 - Refunds are automatic through VNPay, MoMo and ZaloPay (POS and website; none of them is confirmed against a real gateway yet, and the ZaloPay sandbox app got HTTP 403 on `/v2/refund`); PayOS, SePay and Casso are bank transfers with no refund API here, so their refunds stay manual (transfer back, then record it in the POS or in Odoo with a reason).
 - Electronic invoices use the standard `l10n_vn_edi_viettel_pos`; nothing is added here.

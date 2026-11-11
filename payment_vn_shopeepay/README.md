@@ -44,6 +44,10 @@ From your Odoo server: the amount in hundredths of a dong, the Odoo transaction 
 - The status answer has no documented amount field, so the amount is not compared on confirmation: it is the one of the signed Create Checkout request.
 - Status names (`Active`, `Successful`, `Settled`, `Expired`, `Cancelled`) are compared case-insensitively.
 
+## Not installable yet
+
+The manifest has `'installable': False`: there is no ShopeePay sandbox that can be configured, so the module has never run against ShopeePay. Odoo ignores it (no Apps entry, no install) until one real transaction has run and `installable` is set back to `True`.
+
 ## Disclaimer
 
 This product is developed by a third party and is not an official product of ShopeePay or Shopee.
