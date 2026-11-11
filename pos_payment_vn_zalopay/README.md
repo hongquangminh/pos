@@ -40,7 +40,8 @@ From your Odoo server: the amount in dong, a generated reference, an order text 
 
 ## Known issues (unconfirmed ZaloPay behaviour)
 
-- **Not tested against ZaloPay yet.** The module follows ZaloPay's published "APIs Integration Document"; signatures are unit-tested with independent HMAC vectors, the flows with mocked answers. ZaloPay publishes no demo credentials, so the first sandbox payment is still to be done.
+- **Tested on the ZaloPay sandbox (2026-11-11):** Create Order and Query Order, and a real 2,000 VND POS payment: the ZaloPay sandbox app scanned the QR (the `order_url`), the intent became `paid` and the POS order was paid. Not tested yet: whether the callback alone (without the POS poll) closes the intent in the POS, paying a QR cancelled in the POS, a payment with a ZaloPay promotion.
+- **Refunds are not confirmed.** A POS refund line reached `/v2/refund`, but the sandbox app answered HTTP 403 (an HTML "Permission Denied" page; Create and Query on the same host worked), so the refund stayed `pending` and ZaloPay never recorded it (`/v2/query_refund` answered -101). The refund permission may have to be enabled by ZaloPay for your app (maybe a server IP to register too). Ask ZaloPay before relying on automatic refunds.
 - If your account has no NAPAS VietQR product, Create Order returns no `qr_code`; the QR then holds the `order_url`, which opens in the ZaloPay app only.
 - The callback `amount` is assumed to be the order amount even when the customer used a ZaloPay promotion; if ZaloPay sends the net amount, such a payment is recorded as a `mismatch` for the cashier to check.
 - Query Order never closes an intent as cancelled (a failed card can be retried on the same order); the base cron expires it after 30 minutes.
