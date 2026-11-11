@@ -40,6 +40,8 @@
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND.</li>
         </ol>
         <img class="img img-fluid mb-3" src="receiving_account_form.jpg" alt="PayOS receiving account form"/>
+        <p>The cashier shows the QR in the Point of Sale; the payment is confirmed automatically when PayOS reports it by webhook. (The QR in the screenshot is a sample.)</p>
+        <img class="img img-fluid mb-3" src="pos_qr_dialog.jpg" alt="PayOS QR dialog in the Point of Sale"/>
         <h3>External service and data</h3>
         <p>Requires a PayOS merchant account. The module sends to PayOS, from your Odoo server, the amount in VND, a generated order code, a short description and your POS URL. No customer personal data is sent. PayOS does not offer a sandbox, so test with a small real amount on a separate receiving account.</p>
         <h3>Limitations</h3>
