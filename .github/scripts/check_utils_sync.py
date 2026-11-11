@@ -8,7 +8,7 @@ import ast
 import sys
 from pathlib import Path
 
-PROVIDERS = ('casso', 'momo', 'payos', 'sepay', 'shopeepay', 'vnpay', 'zalopay')
+PROVIDERS = ('casso', 'momo', 'payos', 'sepay', 'vnpay', 'zalopay')
 VIETQR = ('crc16_ccitt', '_tlv', 'build_vietqr', 'new_code')
 # (label, files, only these names or None for every name the files share)
 GROUPS = [(f'{p} POS/website', [f'pos_payment_vn_{p}/utils.py', f'payment_vn_{p}/utils.py'], None) for p in PROVIDERS]
