@@ -35,6 +35,11 @@ class PaymentProvider(models.Model):
                 urls.urljoin(provider.get_base_url(), '/payment/zalopay/callback')
                 if provider.code == 'zalopay' else False)
 
+    def _compute_feature_support_fields(self):
+        """Override of `payment` to enable refunds (full and partial) through the ZaloPay refund API."""
+        super()._compute_feature_support_fields()
+        self.filtered(lambda p: p.code == 'zalopay').update({'support_refund': 'partial'})
+
     def _get_supported_currencies(self):
         """Override of `payment` to return VND only."""
         supported_currencies = super()._get_supported_currencies()

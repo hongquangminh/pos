@@ -32,7 +32,7 @@ From the customer's browser, to VNPay: the amount in dong, a generated reference
 ## Before you go live
 
 - The production payment and API addresses are the defaults of the module (`pay.vnpay.vn`); VNPay gives yours in the go-live email. Put them in the *Payment URL* / *API URL* fields of the provider if they differ.
-- Refunds are manual (refund from the VNPay merchant portal, then register it in Odoo).
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) sends VNPay's `refund` command (full `02` or partial `03`, `vnp_TransactionNo` `0`, signed with the Hash Secret). Response code `00` confirms the refund; the money reaches the customer when VNPay and the bank process it (status 05/06). Refunding needs the VNPay refund service enabled on your terminal; if VNPay refuses, the refund transaction shows its message and nothing is refunded.
 
 ## Known issues (unconfirmed VNPay behaviour)
 

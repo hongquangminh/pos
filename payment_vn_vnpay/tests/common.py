@@ -37,6 +37,18 @@ class VnpayCommon(PaymentCommon):
         data['vnp_SecureHash'] = utils.sign(data, HASH_SECRET)
         return data
 
+    def _refund_response(self, status='05', response_code='00', **values):
+        """Body of a `refund` answer, signed like VNPay signs it."""
+        data = {
+            'vnp_ResponseId': 'RESP2', 'vnp_Command': 'refund', 'vnp_ResponseCode': response_code,
+            'vnp_Message': 'Refund Success', 'vnp_TmnCode': TMN_CODE, 'vnp_TxnRef': self.txn_ref,
+            'vnp_Amount': '500000', 'vnp_BankCode': 'NCB', 'vnp_PayDate': '20261110120130',
+            'vnp_TransactionNo': '14123456', 'vnp_TransactionType': '03', 'vnp_TransactionStatus': status,
+            'vnp_OrderInfo': 'Hoan tien S1', **values,
+        }
+        data['vnp_SecureHash'] = utils.sign_refund_response(data, TMN_CODE, HASH_SECRET)
+        return data
+
     def _query_response(self, status='00', response_code='00', **values):
         """Body of a `querydr` answer, signed like VNPay signs it."""
         data = {
