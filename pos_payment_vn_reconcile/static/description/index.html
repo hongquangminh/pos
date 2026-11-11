@@ -1,0 +1,67 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced text-center">
+        <h2 class="oe_slogan">POS VN QR Pay: Bank Reconciliation</h2>
+        <h3 class="oe_slogan">Accountants no longer reconcile QR transfers by hand: each paid POS QR payment is matched with its bank statement line and reconciled automatically.</h3>
+        <img class="img img-fluid" src="banner.png" alt="POS VN QR Pay: Bank Reconciliation"/>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Requirements</h2>
+        <ul>
+            <li>The module <b>POS Vietnam QR Pay</b> (<code>pos_payment_vn_base</code>, separate app) and at least one adapter that confirms payments by webhook (PayOS, SePay or Casso), installed first.</li>
+            <li>Odoo 19.0 <b>Community or Enterprise</b>, self-hosted or Odoo.sh. Odoo Online (SaaS) does not allow third-party apps, so this module cannot be used there.</li>
+            <li>The Python library <code>qrcode</code> on the server (needed by the base module): <code>pip install qrcode</code>. On Odoo.sh, add <code>qrcode</code> to the <code>requirements.txt</code> of your repository.</li>
+            <li>A bank feed or a statement file import on the bank journal of the POS payment method, so that every transfer becomes a bank statement line.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>The problem</h2>
+        <p>When a POS session is closed, Odoo books <b>one</b> entry for all the QR payments of the session, while your bank statement lists <b>every transfer</b> separately. The standard reconciliation models cannot match one against the other, so the accountant ends up matching each transfer to the session by hand.</p>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>What you get</h2>
+        <ul>
+            <li>Each transfer carries a unique memo code. The module finds the statement line with that code and the exact amount, and reconciles it with the session's payment entry.</li>
+            <li>The match is partial: the session entry turns <i>Paid</i> when the last transfer of the session arrives.</li>
+            <li>It runs on its own every 30 minutes, and on demand with the <i>Reconcile with bank statement</i> action of <i>Point of Sale &gt; Reporting &gt; VN QR Payments</i>.</li>
+            <li>The matched line is shown on each QR payment (<i>Bank Statement Line</i>, <i>Reconciled</i>), so you can see at a glance what is still open.</li>
+            <li>Works on Community (standard journal item reconciliation) and on Enterprise (its own bank reconciliation code); both leave the same entries.</li>
+        </ul>
+        <h3>Nothing is guessed</h3>
+        <p>A line is a match only when it is on the journal of the payment method, has exactly the paid amount, is not reconciled yet, is dated at most one day before the payment, and contains the memo code (case, spaces and punctuation are ignored, because banks change them). Two lines that both fit, a different amount or a missing code are left for the accountant.</p>
+        <h3>Limitations</h3>
+        <ul>
+            <li>It reconciles only after the POS session is closed, because that is when the session's payment entry exists; it keeps retrying until then.</li>
+            <li>It does not create statement lines: they come from your bank feed or a file import.</li>
+            <li>A bank that removes or rewrites the memo code leaves the line for manual reconciliation.</li>
+            <li>Website payments (<code>payment_vn_*</code>) and refunds are not covered.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Before you go live: test, then deploy</h2>
+        <p>This module reconciles real accounting entries. Please read before you deploy to production.</p>
+        <ul>
+            <li><b>Support:</b> if you run into a bug while using this module, contact us at <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a> and we will help you fix it.</li>
+            <li><b>Test first.</b> Run it on a test database with a few small QR payments and a statement import before you enable it in production.</li>
+            <li><b>No refund for untested deployments:</b> we decline refund requests when the module was deployed to production without being tested first.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2>Support</h2>
+        <p>Bugs, configuration questions and feature requests: <a href="mailto:minhhong.erp@gmail.com">minhhong.erp@gmail.com</a>.</p>
+    </div>
+</section>
