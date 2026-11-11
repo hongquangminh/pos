@@ -29,7 +29,7 @@ From your server to MoMo: the amount in dong, a generated order id, the Odoo ref
 
 ## Before you go live
 
-- Refunds are manual (refund from the MoMo merchant portal, then register it in Odoo).
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls MoMo's refund API (`/v2/gateway/api/refund`, full or partial, minimum 1,000 VND). MoMo answers at once: `resultCode` 0 confirms the refund, 7000 / 7002 keep it pending (check it in the MoMo portal: the module does not poll the refund query API), anything else puts the refund transaction in **error** with MoMo's message and nothing is refunded.
 - The payment page of MoMo expires by itself (MoMo's default lifetime; the module does not set `orderExpireTime`).
 
 ## Known issues (unconfirmed MoMo behaviour)

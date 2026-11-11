@@ -16,4 +16,10 @@ class PosPayment(models.Model):
             for intent in intents:
                 payment = by_uuid[intent.pos_line_uuid]
                 intent.write({'pos_payment_id': payment.id, 'pos_order_id': payment.pos_order_id.id})
+            refunds = self.env['vn.payment.refund'].sudo().search([
+                ('pos_line_uuid', 'in', list(by_uuid)), ('pos_payment_id', '=', False),
+            ])
+            for refund in refunds:
+                payment = by_uuid[refund.pos_line_uuid]
+                refund.write({'pos_payment_id': payment.id, 'pos_order_id': payment.pos_order_id.id})
         return payments

@@ -1,31 +1,23 @@
 import logging
 
 from odoo import http
+from odoo.addons.pos_payment_vn_base.controllers.main import VnCustomerPageMixin
 from odoo.http import request
 
 from .. import utils
 
 _logger = logging.getLogger(__name__)
 
-PAGE = """<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:3rem 1rem"><h2>{title}</h2><p>{text}</p></body></html>"""
 
-
-class MomoPosController(http.Controller):
-
-    def _page(self, title, text, status=200):
-        return request.make_response(
-            PAGE.format(title=title, text=text), status=status, headers=[('Content-Type', 'text/html; charset=utf-8')])
+class MomoPosController(VnCustomerPageMixin, http.Controller):
 
     def _find_intent(self, account_id, data):
         """The intent of a signed MoMo message, or None. The signature is checked with the secret of the
         account in the URL: nothing else can authenticate the call."""
         account = request.env['vn.payment.account'].sudo().browse(account_id).exists()
-        if not account or account.provider != 'momo' or not data.get('orderId'):
+        if not account or account.provider != 'momo':
             return None, False
-        intent = request.env['vn.payment.intent'].sudo().search([
-            ('account_id', '=', account.id), ('provider_ref', '=', data['orderId'])], limit=1)
+        intent = request.env['vn.payment.intent']._find_by_ref(account, data.get('orderId'))
         if not intent:
             return None, False
         verified = (utils.verify_result(data, account.momo_access_key, account.momo_secret_key)
@@ -76,7 +68,5 @@ class MomoPosController(http.Controller):
         if intent and verified:
             self._apply(intent, data)
             if data.get('resultCode') == '0':
-                return self._page("Thanh toán thành công / Payment received",
-                                  "Cảm ơn quý khách. Bạn có thể đóng trang này. / Thank you, you can close this page.")
-        return self._page("Thanh toán chưa hoàn tất / Payment not completed",
-                          "Vui lòng liên hệ thu ngân. / Please ask the cashier.")
+                return self._return_page(paid=True)
+        return self._return_page(paid=False)

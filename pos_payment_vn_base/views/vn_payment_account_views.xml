@@ -48,6 +48,47 @@
         </field>
     </record>
 
+    <record id="vn_payment_refund_view_list" model="ir.ui.view">
+        <field name="name">vn.payment.refund.list</field>
+        <field name="model">vn.payment.refund</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'"
+                  decoration-success="state in ('done', 'manual')">
+                <field name="create_date"/>
+                <field name="account_id"/>
+                <field name="config_id"/>
+                <field name="pos_order_ref"/>
+                <field name="intent_id"/>
+                <field name="amount"/>
+                <field name="provider_ref"/>
+                <field name="state"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vn_payment_refund_view_search" model="ir.ui.view">
+        <field name="name">vn.payment.refund.search</field>
+        <field name="model">vn.payment.refund</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="pos_order_ref"/>
+                <field name="provider_ref"/>
+                <filter name="not_closed" string="To check" domain="[('state', 'in', ('pending', 'failed'))]"/>
+                <group>
+                    <filter name="by_account" string="Receiving Account" context="{'group_by': 'account_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="vn_payment_refund_action" model="ir.actions.act_window">
+        <field name="name">QR Refunds</field>
+        <field name="res_model">vn.payment.refund</field>
+        <field name="view_mode">list</field>
+    </record>
+
     <record id="vn_payment_account_action" model="ir.actions.act_window">
         <field name="name">Receiving Accounts</field>
         <field name="res_model">vn.payment.account</field>
@@ -66,4 +107,7 @@
     <menuitem id="menu_vn_payment_intent" name="VN QR Payments"
               parent="point_of_sale.menu_point_rep" action="vn_payment_intent_action"
               groups="point_of_sale.group_pos_manager" sequence="60"/>
+    <menuitem id="menu_vn_payment_refund" name="VN QR Refunds"
+              parent="point_of_sale.menu_point_rep" action="vn_payment_refund_action"
+              groups="point_of_sale.group_pos_manager" sequence="61"/>
 </odoo>

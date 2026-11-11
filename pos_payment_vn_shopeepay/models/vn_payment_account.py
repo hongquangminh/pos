@@ -1,8 +1,6 @@
 import json
-import time
 import uuid
 
-import requests
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
@@ -45,20 +43,13 @@ class VnPaymentAccount(models.Model):
         """POST a signed JSON body. The answer is returned as is: the caller reads `errcode`."""
         self.ensure_one()
         body = json.dumps({'request_id': uuid.uuid4().hex, **payload}, separators=(',', ':'))
-        try:
-            response = requests.post(
-                self._shopeepay_url() + path, data=body.encode(), timeout=TIMEOUT,
-                headers={
-                    'Content-Type': 'application/json',
-                    'X-Airpay-ClientId': self.shopeepay_client_id or '',
-                    'X-Airpay-Req-H': utils.sign(body, self.shopeepay_secret_key or ''),
-                })
-            data = response.json()
-            if not isinstance(data, dict):
-                raise ValueError(response.text[:100])
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("ShopeePay is not reachable: %s", error)) from error
-        return data
+        return self._vn_http_json(
+            'ShopeePay', 'POST', self._shopeepay_url() + path, timeout=TIMEOUT, data=body.encode(),
+            headers={
+                'Content-Type': 'application/json',
+                'X-Airpay-ClientId': self.shopeepay_client_id or '',
+                'X-Airpay-Req-H': utils.sign(body, self.shopeepay_secret_key or ''),
+            })
 
     def _shopeepay_ids(self):
         return {'merchant_ext_id': self.shopeepay_merchant_ext_id, 'store_ext_id': self.shopeepay_store_ext_id}
@@ -68,8 +59,7 @@ class VnPaymentAccount(models.Model):
     def _create_payment(self, intent):
         if self.provider != 'shopeepay':
             return super()._create_payment(intent)
-        # Millisecond clock: unique per merchant even when a test and a production database share it.
-        reference = f"P{int(time.time() * 1000)}"
+        reference = self._vn_new_reference()
         data = self._shopeepay_request('/v3/merchant-host/qr/create', {
             'amount': utils.to_units(intent.amount),
             'currency': 'VND',
@@ -110,8 +100,3 @@ class VnPaymentAccount(models.Model):
             return {'paid': True, 'amount': utils.from_units(transaction.get('amount')),
                     'txn_id': transaction.get('transaction_sn'), 'cancelled': False}
         return {**pending, 'cancelled': status in STATUS_CLOSED}
-
-    def _verify_webhook(self, payload, headers, raw_body):
-        if self.provider != 'shopeepay':
-            return super()._verify_webhook(payload, headers, raw_body)
-        return False  # ShopeePay calls the route of this adapter, which authenticates by asking ShopeePay.

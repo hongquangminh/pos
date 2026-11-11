@@ -10,6 +10,7 @@ CREATE = {
 # Computed with `openssl dgst -sha256 -hmac` over the strings of MoMo's sample code, not with this code.
 CREATE_HASH = '01cff67881e79714a2067d2889cd078d1292e9e94b7a6a31b3eeb7125bc661a4'
 QUERY_HASH = '760eb1c5a7842a14380c23d40e391f3e6f2333c9660e77ffe82ab0242cd43633'
+REFUND_HASH = '2efcf1285736938096271f4039289bbfb8d481a12622e7e6b4e919953c379625'
 RESULT_HASH = '09b15ec5799624cb67811326911dfdf10d431615c236d0dd30cc0ecce9917bf1'
 RESULT = {
     'partnerCode': 'MOMO', 'orderId': 'o1', 'requestId': 'r1', 'amount': 50000, 'orderInfo': 'pay with MoMo',
@@ -29,6 +30,13 @@ class TestMomoSignatures(unittest.TestCase):
     def test_query_signature_field_order(self):
         body = {'partnerCode': 'MOMO', 'requestId': 'r1', 'orderId': 'o1', 'lang': 'vi'}
         self.assertEqual(utils.sign_query(body, ACCESS_KEY, SECRET), QUERY_HASH)
+
+    def test_refund_signature_field_order(self):
+        body = {
+            'partnerCode': 'MOMO', 'requestId': 'r2', 'orderId': 'R1', 'amount': 50000, 'transId': 4088878653,
+            'lang': 'vi', 'description': 'Hoan tien',
+        }
+        self.assertEqual(utils.sign_refund(body, ACCESS_KEY, SECRET), REFUND_HASH)
 
     def test_result_signature_field_order(self):
         self.assertEqual(utils.sign_result(RESULT, ACCESS_KEY, SECRET), RESULT_HASH)

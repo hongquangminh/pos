@@ -29,11 +29,12 @@ From your Odoo server to ZaloPay: the amount in dong, a generated reference, the
 
 ## Before you go live
 
-- Refunds are manual (refund from the ZaloPay Merchant Portal, then register it in Odoo). The ZaloPay refund API is not used.
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls ZaloPay's `/v2/refund` (full or partial; `m_refund_id` = `yymmdd_<app_id>_<unique>`). ZaloPay only confirms that it received the request, so the refund transaction is **pending** until the cron (every 5 minutes) sees `/v2/query_refund` answer *success*; a refused request is an **error** with ZaloPay's message. A refund ZaloPay never finishes stays pending: check it in the Merchant Portal. ZaloPay refuses a partial refund on some payment sources (`NOT_SUPPORT_PARTIAL_REFUND`).
 - ZaloPay's integration process ends with a check by ZaloPay QC in the sandbox and a few real transactions in production before it enables your production account.
 
 ## Known issues (unconfirmed ZaloPay behaviour)
 
+- The refund calls follow ZaloPay's published specification (`/v2/refund`, `/v2/query_refund`, HMAC-SHA256 with Key 1) and have not been run against a real account.
 - **Not tested against ZaloPay yet.** The module follows ZaloPay's published "APIs Integration Document" and the gateway guide; signatures are unit-tested with independent HMAC vectors, the flows with mocked answers. ZaloPay publishes no demo credentials, so the first sandbox payment is still to be done.
 - Whether the Create Order `bank_code` may be empty on every account, and which methods the gateway then shows, depends on the contract.
 - The callback `amount` is assumed to be the order amount even when the customer used a ZaloPay promotion (`discount_amount`); if ZaloPay sends the net amount instead, such payments end in **error** for a person to check.

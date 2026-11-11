@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - uses: pre-commit/action@v3.0.1
-      # Enterprise code must never reach GitHub (DMCA risk, see README).
+      # Enterprise code must never reach GitHub (DMCA risk, see "Community only" in docs/ci-cd.md).
       - name: No Odoo Enterprise code
         run: "! grep -rIl --exclude-dir=.git --exclude-dir=.github -E 'OEEL-1|odoo/enterprise' ."
 

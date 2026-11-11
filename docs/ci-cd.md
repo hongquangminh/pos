@@ -20,7 +20,7 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
 - **Test**: `-i <mọi addon> --test-enable --test-tags /addon1,/addon2`. Odoo thoát mã 0 kể cả khi test fail, nên CI fail theo dòng log `ERROR|CRITICAL`.
 - **Staging tự deploy** (`workflow_run` của CI, chỉ khi CI xanh trên push vào `19.0`; PR không bao giờ deploy). Trigger này chỉ có hiệu lực khi file workflow đã nằm trên `19.0`.
 - **Production thủ công** (`workflow_dispatch`): tích hợp thanh toán không nên tự deploy khi merge. Production dùng GitHub Environment có required reviewer.
-- **Secrets**: không bao giờ nằm trong repo. Key PayOS nhập trong Odoo (`vn.payment.account`, nhóm system) trên từng môi trường. Repo chỉ giữ secret SSH trong GitHub Environment.
+- **Secrets**: không bao giờ nằm trong repo. Key của provider nhập trong Odoo (`vn.payment.account` cho POS, `payment.provider` cho website; nhóm system) trên từng môi trường. Repo chỉ giữ secret SSH trong GitHub Environment.
 - **Không dùng Docker registry/build image**: VPS đã chạy Odoo, deploy chỉ là đổi commit của thư mục addons rồi `-u` + restart.
 
 ## Cấu hình một lần

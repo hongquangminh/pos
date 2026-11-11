@@ -62,9 +62,3 @@ msgstr "VNPay"
 #: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
 msgid "VNPay answered with an invalid signature."
 msgstr "VNPay trả lời với chữ ký không hợp lệ."
-
-#. module: pos_payment_vn_vnpay
-#. odoo-python
-#: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
-msgid "VNPay is not reachable: %s"
-msgstr "Không kết nối được VNPay: %s"

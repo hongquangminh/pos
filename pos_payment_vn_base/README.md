@@ -1,6 +1,6 @@
 # POS Vietnam QR Pay (`pos_payment_vn_base`)
 
-Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos` (PayOS), `pos_payment_vn_sepay` (SePay) or `pos_payment_vn_casso` (Casso).
+Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, `pos_payment_vn_zalopay` or `pos_payment_vn_shopeepay`.
 
 - Version: 19.0.1.0.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
@@ -24,10 +24,10 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 - Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.
 - Money that arrives after cancel or expiry, or with a different amount, becomes `mismatch` and the cashier is alerted with the order reference. Replays of the same transaction change nothing.
 - If a webhook is lost, the POS polls every 3 s, the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
-- Refunds are manual (transfer back, then record it in the POS with a reason). Electronic invoicing is not included; use your localization's modules.
+- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. Electronic invoicing is not included; use your localization's modules.
 
 ## Before you go live
 
 This module moves real money. Test the full flow (QR, webhook, confirmation, cancel, retry) with a **small amount**, on a separate receiving account or POS if possible, before production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
 
-Not affiliated with any payment provider (PayOS, SePay, Casso).
+Not affiliated with any payment provider.
