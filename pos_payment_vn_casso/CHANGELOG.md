@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.2
+
+### Fixed
+- The polling cron reads the Casso transaction list once per account for all its pending QRs, not once per QR (Casso allows 2 requests a minute), and does not call again after Casso refused. Needs `pos_payment_vn_base` 19.0.1.1.2.
+
 ## 19.0.1.1.1
 
 ### Fixed

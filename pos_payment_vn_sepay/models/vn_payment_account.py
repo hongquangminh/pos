@@ -14,8 +14,8 @@ from .. import utils
 SEPAY_API = {'live': 'https://userapi.sepay.vn/v2', 'test': 'https://userapi-sandbox.sepay.vn/v2'}
 TIMEOUT = 10
 VN_TZ = ZoneInfo('Asia/Ho_Chi_Minh')
-# shortcut: the polling fallback fetches everything since the intent was created (one call per pending
-# intent, filtered locally by code). Upgrade to one call per account if a store has many pending QRs at once.
+# The polling fallback fetches everything since the intent was created and filters locally by code; the cron
+# makes that walk once per account (`_vn_walk_once`).
 QUERY_MARGIN = timedelta(minutes=5)
 QUERY_PAGES = 5  # x 100 transactions
 
@@ -118,6 +118,16 @@ class VnPaymentAccount(models.Model):
         if not self.sudo().sepay_api_token:
             return nothing
         since = fields.Datetime.to_datetime(intent.create_date) - QUERY_MARGIN
+        for tx in self._vn_walk_once(since, self._sepay_walk):
+            codes = utils.find_codes(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
+            if intent.provider_ref in codes and tx['amount_in'] > 0 \
+                    and self._sepay_match(tx.get('va'), tx.get('account_number')):
+                # No `txn_id`: v2 ids are UUIDs, the webhook's are numbers. The webhook names the payment later.
+                return {'paid': True, 'amount': int(tx['amount_in']), 'txn_id': None, 'cancelled': False}
+        return nothing
+
+    def _sepay_walk(self, since):
+        """The incoming transfers since `since`, oldest first. Returns whether the list was read to its end."""
         # Times in the SePay API are Vietnam local time. Matching is by code, the date only narrows the list.
         params = {
             'transaction_date_from': since.replace(tzinfo=UTC).astimezone(VN_TZ).strftime('%Y-%m-%d %H:%M:%S'),
@@ -125,15 +135,10 @@ class VnPaymentAccount(models.Model):
         }
         for page in range(1, QUERY_PAGES + 1):
             body = self._sepay_get('/transactions', {**params, 'page': page})
-            for tx in body['data']:
-                codes = utils.find_codes(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
-                if intent.provider_ref in codes and tx['amount_in'] > 0 \
-                        and self._sepay_match(tx.get('va'), tx.get('account_number')):
-                    # No `txn_id`: v2 ids are UUIDs, the webhook's are numbers. The webhook names the payment later.
-                    return {'paid': True, 'amount': int(tx['amount_in']), 'txn_id': None, 'cancelled': False}
+            yield from body['data']
             if not body['meta']['pagination']['has_more']:
-                break
-        return nothing
+                return True
+        return False
 
     def _verify_webhook(self, payload, headers, raw_body):
         if self.provider != 'sepay':

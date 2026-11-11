@@ -9,9 +9,8 @@ SANDBOX_URL = 'https://test-payment.momo.vn'
 PRODUCTION_URL = 'https://payment.momo.vn'
 TIMEOUT = 30  # MoMo asks for at least 30 s on every call.
 
-# resultCode of a payment that did not happen and cannot be retried on this link.
-RESULT_PAID = 0
-RESULT_CANCELLED = (1003, 1005, 1006)  # cancelled, expired, refused by the customer
+RESULT_PAID = 0  # resultCode of a payment that went through
+RESULT_CANCELLED = (1003, 1005, 1006)  # did not happen and cannot be retried on this link: cancelled, expired, refused
 
 
 class VnPaymentAccount(models.Model):

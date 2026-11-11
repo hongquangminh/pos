@@ -233,6 +233,26 @@ class TestSepayFlow(HttpCase):
         get.assert_not_called()
         self.assertEqual(self._state(), 'pending')
 
+    def _more_pending(self, *codes):
+        return self.env['vn.payment.intent'].create([{
+            'account_id': self.account.id, 'config_id': self.config.id, 'amount': 2000, 'provider_ref': code,
+        } for code in codes])
+
+    def test_cron_reads_the_transfer_list_once_for_all_pending_intents(self):
+        others = self._more_pending('POSOTHER0002', 'POSOTHER0003')
+        with self._api([self._tx()]) as get:
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(get.call_count, 1)  # not one walk per pending QR
+        self.assertEqual(self._state(), 'paid')
+        self.assertEqual(others.mapped('state'), ['pending', 'pending'])
+
+    def test_cron_does_not_ask_again_after_the_provider_refused(self):
+        self._more_pending('POSOTHER0002', 'POSOTHER0003')
+        with self._api([], status=500) as get:
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(get.call_count, 1)
+        self.assertEqual(self._state(), 'pending')
+
     def test_test_mode_uses_the_sandbox_host(self):
         self.account.sepay_environment = 'test'
         with self._api([]) as get:

@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import qrcode
 import qrcode.image.svg
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -88,7 +88,7 @@ class VnPaymentIntent(models.Model):
             ('config_id', '=', config.id), ('pos_line_uuid', '=', line_uuid), ('state', 'in', ('pending', 'paid')),
         ]):
             if old.amount == amount:
-                return old._pos_payload()
+                return old._pos_payload(with_qr=True)
             if old.state == 'paid':
                 raise UserError(_("This line was already paid by QR for a different amount."))
             old._cancel()
@@ -103,7 +103,7 @@ class VnPaymentIntent(models.Model):
             'amount': amount,
         })
         account._create_payment(intent)
-        return intent._pos_payload()
+        return intent._pos_payload(with_qr=True)
 
     @api.model
     def pos_get_state(self, intent_id):
@@ -146,12 +146,13 @@ class VnPaymentIntent(models.Model):
             return self.browse()
         return self.sudo().search([('account_id', '=', account.id), ('provider_ref', '=', provider_ref)], limit=1)
 
-    def _pos_payload(self):
+    def _pos_payload(self, with_qr=False):
+        """What the POS reads. The QR is drawn once, by `pos_create`: the state polls (every 3 s) do not use it."""
         self.ensure_one()
-        return {
-            'id': self.id, 'state': self.state, 'amount': self.amount,
-            'order_ref': self.pos_order_ref, 'qr_image': self._qr_data_uri(),
-        }
+        payload = {'id': self.id, 'state': self.state, 'amount': self.amount, 'order_ref': self.pos_order_ref}
+        if with_qr:
+            payload['qr_image'] = self._qr_data_uri()
+        return payload
 
     def _qr_data_uri(self):
         """Inline SVG, so the POS needs neither `/report/barcode` nor reportlab's Cairo backend."""
@@ -259,16 +260,26 @@ class VnPaymentIntent(models.Model):
             self._close('cancelled')
 
     @api.model
+    def _commit_poll(self):
+        """Commit between two intents of the polling cron, reporting progress to the cron. Skipped under
+        test, where a cursor cannot be committed (core does the same)."""
+        if not modules.module.current_test:
+            self.env['ir.cron']._commit_progress(1)
+
+    @api.model
     def _cron_poll_pending(self):
         """Safety net for lost webhooks (provider retries are bounded)."""
         now = fields.Datetime.now()
+        self = self.with_context(vn_poll_cache={})  # one transfer walk per account, see _vn_walk_once
         pending = self.sudo().search([('state', '=', 'pending')])
         # Closed intents are re-checked a few times: the customer may still have paid a QR we gave up on.
         closed = self.sudo().search([
             ('state', 'in', ('cancelled', 'expired')), ('create_date', '>', now - RECHECK_CLOSED_WINDOW),
             '|', ('last_checked', '=', False), ('last_checked', '<', now - RECHECK_CLOSED_EVERY),
         ])
-        for intent in pending | closed:
+        for intent in (pending | closed).sorted('create_date'):  # oldest first, see account._vn_walk_once
+            # A commit per intent: the row locks taken by one query must not block webhooks and cashier buttons
+            # until the slowest provider call of the whole run has answered.
             try:
                 with self.env.cr.savepoint():
                     try:
@@ -280,3 +291,4 @@ class VnPaymentIntent(models.Model):
                         intent._close('expired')
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others
                 _logger.exception("VN payment poll failed for intent %s", intent.id)
+            self._commit_poll()
