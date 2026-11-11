@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.4
+
+### Fixed
+- `utils.verify_webhook` answers `False` for a payload that is not a JSON object, like the POS copy (the controller already refused it, so no behaviour change on the webhook).
+
 ## 19.0.1.0.3
 
 ### Security
