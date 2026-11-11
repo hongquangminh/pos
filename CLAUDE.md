@@ -1,6 +1,6 @@
 # pos: Odoo 19 Vietnam payment addons
 
-Addons for POS and website payments with Vietnamese providers (PayOS, SePay, Casso, VNPay, MoMo, ZaloPay, ShopeePay), sold separately on Odoo Apps by M4X Solutions. Default branch `19.0`; every module is Odoo 19 only. Module list and flows: `README.md`. CI/CD and PR-Agent: `docs/ci-cd.md`, `docs/pr-agent.md`.
+Addons for POS and website payments with Vietnamese providers (PayOS, SePay, Casso, VNPay, MoMo, ZaloPay), sold separately on Odoo Apps by M4X Solutions. Default branch `19.0`; every module is Odoo 19 only. Module list and flows: `README.md`. CI/CD and PR-Agent: `docs/ci-cd.md`, `docs/pr-agent.md`.
 
 ## Rules that are easy to break
 

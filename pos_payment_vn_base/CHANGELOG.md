@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Changed
+- Documentation only: ShopeePay is no longer listed among the adapters (its modules moved to the `19.0-shopeepay` branch).
+
 ## 19.0.1.1.2
 
 ### Fixed
