@@ -70,6 +70,45 @@ class TestBaseRefund(TransactionCase):
         return self.env['vn.payment.refund'].with_user(self.cashier).pos_refund(
             self.method.id, (config or self.config).id, uuid, 'order-uuid', 'Order R', amount, [order.id])
 
+    def _other_store_refund(self, state='failed'):
+        account = self.env['vn.payment.account'].create({
+            'name': 'Store B', 'provider': 'payos', 'company_id': self.other_company.id,
+            'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': 'key',
+        })
+        intent = self.env['vn.payment.intent'].create({
+            'account_id': account.id, 'config_id': self.other_config.id, 'pos_line_uuid': 'pay-b', 'amount': 2000,
+            'state': 'paid', 'paid_amount': 2000, 'provider_ref': 'ref-b', 'provider_txn_id': 'txn-b',
+        })
+        return self.env['vn.payment.refund'].create({
+            'intent_id': intent.id, 'config_id': self.other_config.id, 'pos_line_uuid': 'ref-b',
+            'amount': 2000, 'state': state, 'provider_ref': 'refund-b',
+        })
+
+    def test_a_cashier_cannot_refund_through_another_store(self):
+        order, intent = self._paid_order()
+        with self.assertRaises(AccessError):
+            self._refund(order, config=self.other_config)
+        self.assertFalse(self.env['vn.payment.refund'].search([]))
+        self.assertFalse(self.calls)  # the provider was not called
+
+    def test_a_cashier_cannot_mark_a_refund_of_another_store_done_by_hand(self):
+        refund = self._other_store_refund('failed')
+        with self.assertRaises(AccessError):
+            self.env['vn.payment.refund'].with_user(self.cashier).pos_refund_manual(refund.id)
+        self.assertEqual(refund.state, 'failed')  # `manual` would count as money sent and block a real refund
+
+    def test_a_non_pos_user_cannot_refund_or_mark_a_refund_by_hand(self):
+        order, intent = self._paid_order()
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        refund.state = 'failed'
+        user = new_test_user(self.env, 'vn_not_pos_refund', groups='base.group_user')
+        Refund = self.env['vn.payment.refund'].with_user(user)
+        with self.assertRaises(AccessError):
+            Refund.pos_refund(self.method.id, self.config.id, 'x', 'order-uuid', 'Order R', 1, [order.id])
+        with self.assertRaises(AccessError):
+            Refund.pos_refund_manual(refund.id)
+        self.assertEqual(refund.state, 'failed')
+
     def test_the_refund_goes_through_the_provider_and_is_recorded(self):
         order, intent = self._paid_order()
         result = self._refund(order, 1500)
