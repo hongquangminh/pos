@@ -6,7 +6,7 @@ ShopeePay as a standard Odoo payment provider: website checkout (`website_sale`)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
-## Status: untested against ShopeePay
+## Status: Beta, untested against ShopeePay
 
 ShopeePay Vietnam gives credentials only after an NDA and a commercial agreement, and has no public sandbox. This module follows the public pages of https://product.shopeepay.com (Get Started, ShopeePay Payment Gateway). Test it on your sandbox account first.
 

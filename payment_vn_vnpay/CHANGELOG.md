@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.2
+
+### Fixed
+- An IPN whose amount differs from the order is still answered with `RspCode 04`, but the transaction is now put in `error` with the reason, as the return URL already did. Before, the IPN left no trace and the order stayed `draft`.
+
 ## 19.0.1.1.1
 
 ### Security

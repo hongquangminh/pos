@@ -1,9 +1,9 @@
 {
-    'name': 'Payment Provider: ShopeePay',
+    'name': 'Payment Provider: ShopeePay (Beta)',
     'version': '19.0.1.0.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 356,
-    'summary': 'Pay website, customer portal and invoice links with ShopeePay Checkout (Vietnam)',
+    'summary': 'Beta: Pay website, customer portal and invoice links with ShopeePay Checkout (Vietnam)',
     'description': " ",  # Non-empty string to avoid loading the README file.
     'author': 'M4X Solutions',
     'website': 'https://m4x.id.vn',
