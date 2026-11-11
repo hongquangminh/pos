@@ -2,6 +2,7 @@ import hmac
 import logging
 
 from odoo import http
+from odoo.addons.pos_payment_vn_base.controllers.main import VnCustomerPageMixin
 from odoo.http import request
 
 from .. import utils
@@ -13,16 +14,8 @@ IPN_NOT_FOUND = {'RspCode': '01', 'Message': 'Order not found'}
 IPN_ALREADY_CONFIRMED = {'RspCode': '02', 'Message': 'Order already confirmed'}
 IPN_INVALID_CHECKSUM = {'RspCode': '97', 'Message': 'Invalid signature'}
 
-PAGE = """<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:3rem 1rem"><h2>{title}</h2><p>{text}</p></body></html>"""
 
-
-class VnpayPosController(http.Controller):
-
-    def _page(self, title, text, status=200):
-        return request.make_response(
-            PAGE.format(title=title, text=text), status=status, headers=[('Content-Type', 'text/html; charset=utf-8')])
+class VnpayPosController(VnCustomerPageMixin, http.Controller):
 
     def _find_intent(self, data):
         """The intent of a signed VNPay message, or None. The signature is checked with the secret of the
@@ -72,12 +65,9 @@ class VnpayPosController(http.Controller):
         intent, verified = self._find_intent(data)
         if intent and verified:
             self._apply(intent, data)
-            paid = data.get('vnp_ResponseCode') == '00'
-            if paid:
-                return self._page("Thanh toán thành công / Payment received",
-                                  "Cảm ơn quý khách. Bạn có thể đóng trang này. / Thank you, you can close this page.")
-        return self._page("Thanh toán chưa hoàn tất / Payment not completed",
-                          "Vui lòng liên hệ thu ngân. / Please ask the cashier.")
+            if data.get('vnp_ResponseCode') == '00':
+                return self._return_page(paid=True)
+        return self._return_page(paid=False)
 
     @http.route('/vn_pay/vnpay/pay/<int:intent_id>/<string:token>', type='http', auth='public', methods=['GET'],
                 save_session=False)

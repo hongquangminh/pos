@@ -33,12 +33,6 @@ msgid "MoMo"
 msgstr "MoMo"
 
 #. module: pos_payment_vn_momo
-#. odoo-python
-#: code:addons/pos_payment_vn_momo/models/vn_payment_account.py:0
-msgid "MoMo is not reachable: %s"
-msgstr "Không kết nối được MoMo: %s"
-
-#. module: pos_payment_vn_momo
 #: model_terms:ir.ui.view,arch_db:pos_payment_vn_momo.vn_payment_account_view_form_momo
 msgid ""
 "MoMo needs no webhook registration: the \"Webhook URL\" above is sent to "

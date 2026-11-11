@@ -1,6 +1,5 @@
 import time
 
-import requests
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
@@ -24,15 +23,11 @@ class VnPaymentAccount(models.Model):
 
     def _payos_request(self, method, path, payload=None):
         self.ensure_one()
-        try:
-            response = requests.request(
-                method, PAYOS_URL + path, json=payload, timeout=TIMEOUT,
-                headers={'x-client-id': self.payos_client_id, 'x-api-key': self.payos_api_key})
-            body = response.json()
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("PayOS is not reachable: %s", error)) from error
+        body = self._vn_http_json(
+            'PayOS', method, PAYOS_URL + path, timeout=TIMEOUT, json=payload,
+            headers={'x-client-id': self.payos_client_id, 'x-api-key': self.payos_api_key})
         if body.get('code') != '00':
-            raise UserError(_("PayOS refused the request: %s", body.get('desc') or response.status_code))
+            raise UserError(_("PayOS refused the request: %s", body.get('desc') or body.get('code')))
         return body.get('data') or {}
 
     # ---- adapter hooks --------------------------------------------------------
@@ -42,7 +37,7 @@ class VnPaymentAccount(models.Model):
             return super()._create_payment(intent)
         # Millisecond clock: unique per channel even when a test and a production database share it.
         order_code = int(time.time() * 1000)
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base_url = self._vn_base_url()
         # 9 characters when the bank account is not linked through PayOS. The tail of the millisecond clock
         # repeats only every ~17 minutes, longer than a link lives, so live payments never share a memo.
         description = f"POS{order_code % 10**6:06d}"

@@ -7,7 +7,7 @@ from odoo.tests import HttpCase, tagged
 
 TMN_CODE = 'TESTTMN1'
 SECRET = 'SECRETKEY123'
-POST = 'odoo.addons.pos_payment_vn_vnpay.models.vn_payment_account.requests.post'
+POST = 'requests.post'
 CONTROLLER = 'odoo.addons.pos_payment_vn_vnpay.controllers.main'
 
 
