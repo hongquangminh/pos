@@ -1,11 +1,8 @@
 from odoo import api, fields, models
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_shopeepay import const, utils
 from odoo.addons.payment_vn_shopeepay.controllers.main import ShopeepayController
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
-
-_logger = get_payment_logger(__name__)
 
 
 class PaymentProvider(models.Model):

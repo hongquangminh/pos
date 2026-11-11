@@ -1,10 +1,7 @@
 from odoo import _, fields, models
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_payos import const
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
-
-_logger = get_payment_logger(__name__)
 
 
 class PaymentProvider(models.Model):

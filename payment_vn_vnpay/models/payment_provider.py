@@ -1,8 +1,5 @@
 from odoo import api, fields, models
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_vnpay import const
-
-_logger = get_payment_logger(__name__)
 
 
 class PaymentProvider(models.Model):
