@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -69,16 +70,38 @@ class PaymentTransaction(models.Model):
         pending = self.search([
             ('provider_code', '=', 'sepay'), ('state', '=', 'pending'), ('provider_reference', '!=', False),
         ])
-        for tx in pending:
+        for tx in pending.filtered(lambda tx: tx.create_date < now - lifetime):
             try:
                 with self.env.cr.savepoint():
-                    if tx.create_date < now - lifetime:
-                        tx._set_canceled(_(
-                            "The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
-                    elif tx.create_date < now - timedelta(minutes=2):
-                        tx.with_company(tx.company_id)._sepay_sync()
+                    tx._set_canceled(_("The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
             except Exception:
-                _logger.exception("Unable to sync SePay transaction %s", tx.reference)
+                _logger.exception("Unable to cancel SePay transaction %s", tx.reference)
+        waiting = pending.filtered(lambda tx: now - lifetime <= tx.create_date < now - timedelta(minutes=2))
+        for provider, txs in waiting.grouped('provider_id').items():
+            if not provider.sudo().sepay_api_token:
+                continue
+            # One walk through the transfer list for all of them: a call per payment would pass the cron's time limit.
+            since = fields.Datetime.to_datetime(min(txs.mapped('create_date'))) - timedelta(
+                minutes=const.QUERY_MARGIN_MINUTES)
+            amounts = defaultdict(list)
+            try:
+                for codes, amount in provider._sepay_transfers(since, const.CRON_QUERY_PAGES, 'cron'):
+                    for code in codes:
+                        amounts[code].append(amount)
+            except Exception:
+                _logger.exception("Unable to read the SePay transfers of provider %s", provider.id)
+                continue
+            for tx in txs:
+                if tx.provider_reference not in amounts:
+                    continue
+                # Two transfers can carry one code (a customer who pays twice): the one that matches the amount wins.
+                paid = amounts[tx.provider_reference]
+                data = {'code': tx.provider_reference, 'amount': tx.amount if tx.amount in paid else paid[0]}
+                try:
+                    with self.env.cr.savepoint():
+                        tx.with_company(tx.company_id)._process('sepay', data)
+                except Exception:
+                    _logger.exception("Unable to sync SePay transaction %s", tx.reference)
 
     # === PAYMENT DATA PROCESSING === #
 
@@ -105,8 +128,15 @@ class PaymentTransaction(models.Model):
             return super()._extract_amount_data(payment_data)
         return {'amount': payment_data.get('amount'), 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
 
+    def _sepay_amount_is_short(self, payment_data):
+        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        amount = (self._extract_amount_data(payment_data) or {}).get('amount')
+        return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
+
     def _apply_updates(self, payment_data):
         """Override of `payment`: SePay only ever reports money that arrived."""
         if self.provider_code != 'sepay':
             return super()._apply_updates(payment_data)
+        if self._sepay_amount_is_short(payment_data):
+            return  # a wrong amount is already in `error`; only a person can settle it
         self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment

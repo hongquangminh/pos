@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.1
+
+### Fixed
+- The payment code is read from the right place in the memo: a bank tag that looks like the code prefix (prefix `MB`, memo `MBVCB.7712345678.MBK7Q2M9XW`) no longer hides the real code. `utils.find_code` is now `find_codes` and returns every candidate; the webhook keeps the one that belongs to a payment of the account.
+
 ## 19.0.1.1.0
 
 ### Changed

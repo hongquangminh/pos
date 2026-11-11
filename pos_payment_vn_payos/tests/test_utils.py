@@ -1,8 +1,8 @@
 import hashlib
 import hmac
-import unittest
 
 from odoo.addons.pos_payment_vn_payos import utils
+from odoo.tests import BaseCase
 
 KEY = 'checksum-key'
 
@@ -11,7 +11,7 @@ def _hmac(text):
     return hmac.new(KEY.encode(), text.encode(), hashlib.sha256).hexdigest()
 
 
-class TestPayosSignatures(unittest.TestCase):
+class TestPayosSignatures(BaseCase):
 
     def test_payment_request_string_is_alphabetical(self):
         signature = utils.sign_payment_request(
@@ -38,6 +38,7 @@ class TestPayosSignatures(unittest.TestCase):
         payload = {'data': data, 'signature': utils.sign_webhook_data(data, KEY)}
         self.assertTrue(utils.verify_webhook(payload, KEY))
         self.assertFalse(utils.verify_webhook({**payload, 'data': {**data, 'amount': 1}}, KEY))
+        self.assertFalse(utils.verify_webhook([], KEY))
         self.assertFalse(utils.verify_webhook(payload, 'another-key'))
 
     def test_verify_rejects_malformed_payloads(self):

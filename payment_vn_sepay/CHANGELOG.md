@@ -1,5 +1,15 @@
 # Changelog
 
+## 19.0.1.1.1
+
+### Security
+- Two webhooks (or two transfers) with a wrong amount can no longer confirm an order: the amount is checked again when the transaction is already in `error`.
+
+### Fixed
+- The payment code is read from the right place in the memo: `utils.find_code` is now `find_codes` and returns every candidate (a bank tag such as `MBVCB` can look like the prefix `MB` plus a code); the webhook keeps the one that belongs to a transaction.
+- The cron reads the transfer list once per provider for all pending payments instead of one API call per payment, which passed the cron time limit on a busy day and rolled everything back. When a code appears in two transfers, the one that matches the amount is used.
+- The "we have not received your transfer yet" message stays on the QR page after the customer presses the button; the 3-second poll no longer hides it.
+
 ## 19.0.1.1.0
 
 ### Changed

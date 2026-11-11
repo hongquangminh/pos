@@ -1,5 +1,15 @@
 # Changelog
 
+## 19.0.1.1.1
+
+### Security
+- Receiving accounts and QR payments are now limited to the companies of the user (two record rules): a POS manager of one company no longer reads the QR takings and account names of another company.
+
+### Fixed
+- A second transfer that arrives after the first one was found by the status query (so no transaction id was stored) is now recorded as an extra transfer for a person to look at, instead of being dropped.
+- A webhook body that is valid JSON but not an object (`[]`) is answered with 400 instead of a 500 with a traceback.
+- New helper `_known_provider_ref` for adapters that read the payment code from a bank memo.
+
 ## 19.0.1.1.0
 
 ### Added

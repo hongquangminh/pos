@@ -119,6 +119,7 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
     def test_webhook_short_payment_is_an_error(self):
         tx = self._create_payos_tx()
         self._post_webhook(self._webhook_payload(amount=2000))
+        self._post_webhook(self._webhook_payload(amount=2000))
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction')

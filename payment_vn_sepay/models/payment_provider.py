@@ -142,6 +142,30 @@ class PaymentProvider(models.Model):
         return bool(key) and hmac.compare_digest(
             (headers.get('Authorization') or '').encode(), f"Apikey {key}".encode())
 
+    def _sepay_transfers(self, since, pages, reference):
+        """Walk the incoming transfers of the configured account since `since`, page by page.
+
+        :return: a generator of (payment codes in the transfer, amount)
+        :raise ValidationError: if SePay cannot be reached or refuses.
+        """
+        self.ensure_one()
+        # Times in the SePay API are Vietnam local time. Matching is by code, the date only narrows the list.
+        params = {
+            'transaction_date_from': utils.to_vn_time(since), 'transfer_type': 'in',
+            'transaction_date_sort': 'asc', 'per_page': 100,
+        }
+        for page in range(1, pages + 1):
+            body = self.sudo()._send_api_request(
+                'GET', '/transactions', params={**params, 'page': page}, reference=reference)
+            for transfer in body['data']:
+                if float(transfer['amount_in']) > 0 \
+                        and self._sepay_match(transfer.get('va'), transfer.get('account_number')):
+                    codes = utils.find_codes(
+                        self.sepay_code_prefix, transfer.get('code'), transfer.get('transaction_content'))
+                    yield codes, int(float(transfer['amount_in']))
+            if not body['meta']['pagination']['has_more']:
+                break
+
     def _sepay_find_transfer(self, tx):
         """Ask SePay for the incoming transfer that carries the code of `tx` (polling fallback).
 
@@ -152,22 +176,9 @@ class PaymentProvider(models.Model):
         if not self.sudo().sepay_api_token:
             return None
         since = fields.Datetime.to_datetime(tx.create_date) - timedelta(minutes=const.QUERY_MARGIN_MINUTES)
-        # Times in the SePay API are Vietnam local time. Matching is by code, the date only narrows the list.
-        params = {
-            'transaction_date_from': utils.to_vn_time(since), 'transfer_type': 'in',
-            'transaction_date_sort': 'asc', 'per_page': 100,
-        }
-        for page in range(1, const.QUERY_PAGES + 1):
-            body = self.sudo()._send_api_request(
-                'GET', '/transactions', params={**params, 'page': page}, reference=tx.reference)
-            for transfer in body['data']:
-                code = utils.find_code(
-                    self.sepay_code_prefix, transfer.get('code'), transfer.get('transaction_content'))
-                if code == tx.provider_reference and float(transfer['amount_in']) > 0 \
-                        and self._sepay_match(transfer.get('va'), transfer.get('account_number')):
-                    return {'code': code, 'amount': int(float(transfer['amount_in']))}
-            if not body['meta']['pagination']['has_more']:
-                break
+        for codes, amount in self._sepay_transfers(since, const.QUERY_PAGES, tx.reference):
+            if tx.provider_reference in codes:
+                return {'code': tx.provider_reference, 'amount': amount}
         return None
 
     # === ACTIONS === #

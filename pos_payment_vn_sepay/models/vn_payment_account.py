@@ -126,8 +126,8 @@ class VnPaymentAccount(models.Model):
         for page in range(1, QUERY_PAGES + 1):
             body = self._sepay_get('/transactions', {**params, 'page': page})
             for tx in body['data']:
-                code = utils.find_code(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
-                if code == intent.provider_ref and tx['amount_in'] > 0 \
+                codes = utils.find_codes(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
+                if intent.provider_ref in codes and tx['amount_in'] > 0 \
                         and self._sepay_match(tx.get('va'), tx.get('account_number')):
                     # No `txn_id`: v2 ids are UUIDs, the webhook's are numbers. The webhook names the payment later.
                     return {'paid': True, 'amount': int(tx['amount_in']), 'txn_id': None, 'cancelled': False}
@@ -149,7 +149,8 @@ class VnPaymentAccount(models.Model):
         if payload.get('transferType') != 'in' or not payload.get('id') \
                 or not self._sepay_match(payload.get('subAccount'), payload.get('accountNumber')):
             return None
-        code = utils.find_code(self.sepay_code_prefix, payload.get('code'), payload.get('content'))
+        code = self._known_provider_ref(
+            utils.find_codes(self.sepay_code_prefix, payload.get('code'), payload.get('content')))
         if not code:
             return None
         return {

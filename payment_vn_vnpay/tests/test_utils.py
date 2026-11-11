@@ -1,7 +1,7 @@
-import unittest
 from datetime import datetime
 
 from odoo.addons.payment_vn_vnpay import utils
+from odoo.tests import BaseCase
 
 SECRET = 'SECRETKEY123'
 PAY_PARAMS = {
@@ -23,7 +23,7 @@ RESPONSE_HASH = ('1bcd339d4c3c065b5dd1a4d12f3ce41f5f1ec772a789594d87acabfa2e472e
                  'e9e16ca806d0d502c27542bc2050cd5d328f77bfce778481fc95dc07d0cb7f62')
 
 
-class TestVnpaySignatures(unittest.TestCase):
+class TestVnpaySignatures(BaseCase):
 
     def test_query_string_is_sorted_and_url_encoded(self):
         self.assertEqual(

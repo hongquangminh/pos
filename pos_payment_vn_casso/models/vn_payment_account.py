@@ -111,7 +111,7 @@ class VnPaymentAccount(models.Model):
             data = self._casso_get('/transactions', {**params, 'page': page})['data']
             for tx in data['records']:
                 if (tx.get('amount') or 0) > 0 \
-                        and utils.find_code(self.casso_code_prefix, tx.get('description')) == intent.provider_ref \
+                        and intent.provider_ref in utils.find_codes(self.casso_code_prefix, tx.get('description')) \
                         and self._casso_match(tx.get('bankSubAccId'), tx.get('virtualAccount')):
                     # No `txn_id`: the docs do not say the API `id` equals the webhook `id`. The webhook names it later.
                     return {'paid': True, 'amount': int(tx['amount']), 'txn_id': None, 'cancelled': False}
@@ -134,7 +134,7 @@ class VnPaymentAccount(models.Model):
                 or not self._casso_match(tx.get('accountNumber'), tx.get('virtualAccountNumber')):
             return None
         amount = int(round(float(tx.get('amount') or 0)))
-        code = utils.find_code(self.casso_code_prefix, tx.get('description'))
+        code = self._known_provider_ref(utils.find_codes(self.casso_code_prefix, tx.get('description')))
         if amount <= 0 or not code:
             return None
         return {'provider_ref': code, 'txn_id': str(tx['id']), 'amount': amount}

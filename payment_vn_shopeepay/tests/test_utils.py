@@ -1,9 +1,9 @@
-import unittest
 
 from odoo.addons.payment_vn_shopeepay import utils
+from odoo.tests import BaseCase
 
 
-class TestShopeepayUtils(unittest.TestCase):
+class TestShopeepayUtils(BaseCase):
 
     def test_signature_is_base64_hmac_sha256_of_the_body(self):
         # printf '%s' '{"request_id":"r1","amount":200000}' | openssl dgst -sha256 -hmac secret-key -binary | base64

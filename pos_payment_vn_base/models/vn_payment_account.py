@@ -64,3 +64,10 @@ class VnPaymentAccount(models.Model):
     def _parse_webhook(self, payload):
         """Return {'provider_ref': str, 'txn_id': str, 'amount': int} for a successful payment, else None."""
         return None
+
+    def _known_provider_ref(self, codes):
+        """Of the codes read from a transfer memo, the one of a payment of this account (else the first)."""
+        self.ensure_one()
+        known = self.env['vn.payment.intent'].sudo().search(
+            [('account_id', '=', self.id), ('provider_ref', 'in', codes)], limit=1)
+        return known.provider_ref or (codes[0] if codes else None)

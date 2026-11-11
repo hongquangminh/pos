@@ -79,10 +79,12 @@ class SepayController(http.Controller):
             return request.make_json_response({'success': False}, status=400)
         if payload.get('transferType') == 'in' and payload.get('id') \
                 and provider_sudo._sepay_match(payload.get('subAccount'), payload.get('accountNumber')):
-            code = utils.find_code(provider_sudo.sepay_code_prefix, payload.get('code'), payload.get('content'))
-            tx_sudo = code and request.env['payment.transaction'].sudo()._search_by_reference(
-                'sepay', {'code': code, 'provider_id': provider_sudo.id})
-            if tx_sudo:
-                amount = int(round(float(payload.get('transferAmount') or 0)))
-                tx_sudo._process('sepay', {'code': code, 'amount': amount})
+            codes = utils.find_codes(provider_sudo.sepay_code_prefix, payload.get('code'), payload.get('content'))
+            for code in codes:
+                tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference(
+                    'sepay', {'code': code, 'provider_id': provider_sudo.id})
+                if tx_sudo:
+                    amount = int(round(float(payload.get('transferAmount') or 0)))
+                    tx_sudo._process('sepay', {'code': code, 'amount': amount})
+                    break
         return request.make_json_response({'success': True})

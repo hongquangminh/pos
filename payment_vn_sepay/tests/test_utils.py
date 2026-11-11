@@ -1,6 +1,6 @@
-import unittest
 
 from odoo.addons.payment_vn_sepay import utils
+from odoo.tests import BaseCase
 
 
 def _tlv(payload):
@@ -12,7 +12,7 @@ def _tlv(payload):
     return result
 
 
-class TestSepayUtils(unittest.TestCase):
+class TestSepayUtils(BaseCase):
 
     def test_crc16_ccitt_false_check_value(self):
         self.assertEqual(utils.crc16_ccitt('123456789'), '29B1')
@@ -32,15 +32,21 @@ class TestSepayUtils(unittest.TestCase):
         self.assertRegex(code, r'^POS[A-HJ-NP-Z2-9]{8}$')
         self.assertNotEqual(code, utils.new_code('POS'))
 
-    def test_find_code_survives_what_banks_do_to_the_memo(self):
+    def test_find_codes_survives_what_banks_do_to_the_memo(self):
         for text in ('POSABCD2345', 'posabcd2345 chuyen tien', 'FT24 POS-ABCD 2345', 'x POSABCD2345FT2400'):
-            self.assertEqual(utils.find_code('POS', text), 'POSABCD2345', text)
+            self.assertEqual(utils.find_codes('POS', text), ['POSABCD2345'], text)
 
-    def test_find_code_takes_the_first_text_that_has_one(self):
-        self.assertEqual(utils.find_code('POS', None, 'nothing', 'POSAAAA2222', 'POSBBBB3333'), 'POSAAAA2222')
+    def test_find_codes_lists_the_texts_in_order(self):
+        self.assertEqual(
+            utils.find_codes('POS', None, 'nothing', 'POSAAAA2222', 'POSBBBB3333'), ['POSAAAA2222', 'POSBBBB3333'])
 
-    def test_find_code_ignores_other_prefixes_and_short_codes(self):
-        self.assertIsNone(utils.find_code('POS', 'DH12345678', 'POSABC', None, ''))
+    def test_find_codes_finds_our_code_after_a_bank_tag_that_looks_like_the_prefix(self):
+        # Prefix `MB`, memo of an MB Bank transfer: `MBVCB` + the bank's number comes before our code.
+        self.assertEqual(utils.find_codes('MB', 'MBVCB.7712345678.MBK7Q2M9XW.chuyen tien'), ['MBK7Q2M9XW'])
+        self.assertEqual(utils.find_codes('MB', 'MBVCB.NNNNNNNN.MBK7Q2M9XW'), ['MBVCBNNNNN', 'MBK7Q2M9XW'])
+
+    def test_find_codes_ignores_other_prefixes_and_short_codes(self):
+        self.assertEqual(utils.find_codes('POS', 'DH12345678', 'POSABC', None, ''), [])
 
     def test_to_vn_time_is_utc_plus_seven(self):
         from datetime import datetime

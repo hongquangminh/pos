@@ -148,6 +148,7 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
     def test_callback_with_another_amount_is_an_error_not_a_payment(self):
         tx = self._create_zalopay_tx()
         self._callback(self._callback_body(amount=1000))
+        self._callback(self._callback_body(amount=1000))
         self.assertEqual(tx.state, 'error')
 
     @mute_logger(PAYMENT_TX)

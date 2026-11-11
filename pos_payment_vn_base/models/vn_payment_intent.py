@@ -209,6 +209,9 @@ class VnPaymentIntent(models.Model):
                 self.write({'state': 'mismatch', 'provider_txn_id': txn_id, 'paid_amount': amount,
                             'raw_payload': json.dumps(payload) if payload else False})
                 self._notify_pos()
+            elif txn_id:
+                # The query found one transfer (no id there); this is another one, with another amount.
+                self._record_extra_transfer(txn_id, amount, payload)
             return
         self.write({
             'state': 'paid' if amount == self.amount else 'mismatch',

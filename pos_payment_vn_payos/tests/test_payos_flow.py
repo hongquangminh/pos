@@ -75,6 +75,18 @@ class TestPayosWebhook(HttpCase):
         self.assertEqual((self.intent.state, self.intent.provider_txn_id), ('paid', 'TXN1'))
         self.assertFalse(self.env['vn.payment.intent'].search([('provider_ref', 'like', '#')]))
 
+    def test_second_transfer_after_the_query_found_the_first_is_recorded(self):
+        self.intent._mark_paid(None, 1500)  # found by the query API: no transaction id there
+        self.intent._mark_paid('TXN9', 500)  # webhook of a second transfer, another amount
+        self.intent._mark_paid('TXN9', 500)  # and its replay
+        extra = self.env['vn.payment.intent'].search([('provider_txn_id', '=', 'TXN9')])
+        self.assertEqual((len(extra), extra.paid_amount), (1, 500))
+
+    def test_webhook_body_that_is_not_an_object_is_refused(self):
+        response = self.url_open(
+            f'/vn_pay/payos/{self.account.id}/webhook', data='[]', headers={'Content-Type': 'application/json'})
+        self.assertEqual(response.status_code, 400)
+
     def test_cancel_cannot_overwrite_paid(self):
         self._post()
         self.assertFalse(self.intent._close('cancelled'))

@@ -50,14 +50,14 @@ def normalize(text) -> str:
     return re.sub(r'[^0-9A-Z]', '', str(text or '').upper())
 
 
-def find_code(prefix: str, *texts) -> str | None:
-    """The payment code inside the first text that has one (SePay `code`, then the raw `content`)."""
-    pattern = re.compile(re.escape(prefix) + f'[0-9A-Z]{{{CODE_LENGTH}}}')
-    for text in texts:
-        found = pattern.search(normalize(text))
-        if found:
-            return found.group()
-    return None
+def find_codes(prefix: str, *texts) -> list[str]:
+    """Every payment code in the texts, in order (SePay `code`, then the raw `content`).
+
+    Overlapping matches count: a bank tag such as `MBVCB` can look like a prefix `MB` plus a code, so the
+    caller keeps the code that belongs to one of its payments.
+    """
+    pattern = re.compile(f'(?=({re.escape(prefix)}[{CODE_ALPHABET}]{{{CODE_LENGTH}}}))')
+    return list(dict.fromkeys(code for text in texts for code in pattern.findall(normalize(text))))
 
 
 def to_vn_time(naive_utc) -> str:
