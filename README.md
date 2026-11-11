@@ -6,8 +6,8 @@ Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
 | --- | --- |
 | `pos_payment_vn_base` | `vn.payment.account` (one per store/channel), `vn.payment.intent`, webhook controller, POS `PaymentInterface` (`vn_qr`) |
 | `pos_payment_vn_payos` | PayOS adapter: create/cancel/query payment, webhook signature. Depends on the base only |
-| `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback. Depends on the base and the free `l10n_vn_bank_list` |
 | `payment_vn_payos` | Standard Odoo payment provider for website checkout, portal and invoice links (redirect to PayOS checkout, signed webhook, return check, cron). Depends only on `payment`; independent from the POS modules |
+| `pos_payment_vn_sepay` | SePay adapter: VietQR built locally, webhook matched by transfer memo code, optional transactions-API fallback. Depends on the base and the free `l10n_vn_bank_list` |
 | `payment_vn_sepay` | Standard Odoo payment provider for website checkout, portal and invoice links with SePay (static VietQR page built locally, webhook with API key matched by memo code, optional transactions-API fallback, cron). Depends on `payment` and the free `l10n_vn_bank_list`; independent from the POS modules |
 | `pos_payment_vn_casso` | Casso adapter: VietQR built locally, Webhook V2 (HMAC-SHA512 signature) matched by transfer memo code, optional transactions-API fallback. Depends on the base and the free `l10n_vn_bank_list` |
 | `payment_vn_casso` | Standard Odoo payment provider for website checkout, portal and invoice links with Casso (static VietQR page built locally, Webhook V2 HMAC-SHA512 signature matched by memo code, optional transactions-API fallback, cron). Depends on `payment` and the free `l10n_vn_bank_list`; independent from the POS modules |
@@ -32,7 +32,7 @@ This is the POS flow (`pos_payment_vn_*`); the website modules (`payment_vn_*`) 
 
 Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`); *Check payment status* asks the provider immediately; a reload (F5) re-attaches to the same intent through the payment line uuid (no second QR, no second charge); money arriving after cancel/expiry becomes `mismatch` and the cashier gets an alert with the order reference. Amounts are integer VND.
 
-Safety rules (design review #2):
+Safety rules:
 
 - A QR line cannot be forced done in the POS (`isForceDoneAllowed` is false), and `pos.order.action_pos_order_paid` refuses an order whose positive `vn_qr` line has no `paid` intent for that exact line uuid and amount. Negative (refund) lines go through the provider when the adapter has a refund API (VNPay, MoMo, ZaloPay: `vn.payment.refund`, written and committed before the provider is called), else the cashier confirms a manual transfer.
 - Intent states change under a row lock and only from `pending`: `pending -> paid | mismatch | cancelled | expired`. A concurrent cancel cannot overwrite a paid intent. Money that arrives after the intent was closed becomes `mismatch`; a second provider transaction on the same link becomes a separate `mismatch` row (`<ref>#<txn>`); replays of a transaction change nothing.

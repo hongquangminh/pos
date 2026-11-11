@@ -1,0 +1,27 @@
+# pos: Odoo 19 Vietnam payment addons
+
+Addons for POS and website payments with Vietnamese providers (PayOS, SePay, Casso, VNPay, MoMo, ZaloPay, ShopeePay), sold separately on Odoo Apps by M4X Solutions. Default branch `19.0`; every module is Odoo 19 only. Module list and flows: `README.md`. CI/CD and PR-Agent: `docs/ci-cd.md`, `docs/pr-agent.md`.
+
+## Rules that are easy to break
+
+- **Community only.** No module may depend on Odoo Enterprise and no Enterprise code or licence text may enter the repo (CI greps for it). Tests that need Enterprise run locally, never in CI.
+- **Every module change = version bump + changelog.** Raise `version` in `__manifest__.py`, the `Version:` line in the module `README.md`, and add an entry at the top of the module `CHANGELOG.md`. A module that was never released (still 19.0.1.0.0) is changed without a bump.
+- **POS and website apps are independent products.** `pos_payment_vn_<p>` and `payment_vn_<p>` must not depend on each other, so each keeps its own `utils.py`. The shared parts (signatures, VietQR) must stay identical: `.github/scripts/check_utils_sync.py` fails CI on drift. Put code shared by POS adapters in `pos_payment_vn_base`, not in a copy.
+- **Prices.** `pos_payment_vn_base` and `l10n_vn_bank_list` are free and `pos_payment_vn_reconcile` has no `price`; each provider adapter is 29 EUR (`price`/`currency` in the manifest). A provider never run against a real account is labelled Beta.
+- **Store text is English** (name, summary, `static/description/index.html`, README). Vietnamese goes in `i18n/vi.po`; each entry needs its `#. module:` line or `-u` crashes (`test_translations.py` guards it).
+- **Secrets** live in Odoo records (`vn.payment.account` for POS, `payment.provider` for website), never in the repo, logs or the POS client payload. Webhook and IPN signatures are compared with `hmac.compare_digest`; every `pos_*` RPC checks the caller's access to the `pos.config` before any `sudo()`.
+- **Commits in crons** go through a helper that skips `cr.commit()` under `modules.module.current_test` (a test cursor cannot commit); see `vn.payment.intent._commit_poll`.
+
+## Tests
+
+Odoo exits 0 even when tests fail, so CI fails on any `ERROR`/`CRITICAL` log line. Locally, use an Odoo 19 Community checkout and a Postgres:
+
+```
+odoo-bin --addons-path=<odoo>/addons,<this repo> -d <db> -i <modules> --test-enable --test-tags /<module1>,/<module2> --stop-after-init
+```
+
+Tests of `pos_payment_vn_base` live in `pos_payment_vn_payos/tests/test_base_pos_rpc.py` (the base has no test folder). Run `ruff check .` before pushing (config in `ruff.toml`).
+
+## Working on a PR
+
+Branch from `19.0`, open the PR as Ready (not draft), and write what was and was not run (CI is the first full test run for most changes). Do not touch `.github/workflows/pr-agent.yml`, `deploy.yml` or `deploy/` unless the task is about CI/CD.

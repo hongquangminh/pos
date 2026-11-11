@@ -11,7 +11,8 @@ class PosOrder(models.Model):
 
     def _check_vn_qr_payments(self):
         """The client says the line is paid; trust only a paid intent for that exact line.
-        Refund lines (negative) are transferred back by hand in phase 1 and have no intent."""
+        Refund lines (negative) have no intent: the money goes back through the provider (`vn.payment.refund`)
+        or by a manual transfer."""
         for order in self:
             for payment in order.payment_ids:
                 if (payment.payment_method_id.use_payment_terminal != 'vn_qr'

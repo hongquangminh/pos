@@ -5,7 +5,7 @@
 ```
 feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
                          │
-   CI (mỗi PR/push)      ├─ lint: pre-commit (ruff, check-xml/yaml, detect-private-key) + chặn code Enterprise
+   CI (mỗi PR/push)      ├─ lint: pre-commit (ruff, check-xml/yaml, detect-private-key) + chặn code Enterprise + bản sao utils.py không lệch nhau
                          └─ test: Postgres 16 + image odoo:19.0 Community, cài toàn bộ addon, chạy test
                          │
    CD staging (tự động)  └─ CI xanh sau push vào 19.0 ▶ workflow Deploy chạy với environment staging

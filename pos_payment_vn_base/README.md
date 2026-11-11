@@ -26,6 +26,10 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 - If a webhook is lost, the POS polls every 3 s, the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
 - Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. Electronic invoicing is not included; use your localization's modules.
 
+## Tests
+
+This module has no `tests` folder of its own: its tests (RPCs, cron, webhook controller) are in `pos_payment_vn_payos/tests/test_base_pos_rpc.py`, so run them with `--test-tags /pos_payment_vn_payos`.
+
 ## Before you go live
 
 This module moves real money. Test the full flow (QR, webhook, confirmation, cancel, retry) with a **small amount**, on a separate receiving account or POS if possible, before production. Refund requests are declined when the module was deployed to production without testing, or tested with a large amount.
