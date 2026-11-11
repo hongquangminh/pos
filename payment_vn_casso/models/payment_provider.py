@@ -2,12 +2,9 @@ import re
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_casso import const, utils
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
-
-_logger = get_payment_logger(__name__)
 
 
 class PaymentProvider(models.Model):
