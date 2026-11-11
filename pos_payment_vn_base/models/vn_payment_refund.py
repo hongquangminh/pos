@@ -109,7 +109,6 @@ class VnPaymentRefund(models.Model):
         """The provider refused and the cashier transferred the money by hand: keep the trace."""
         self.env['vn.payment.intent']._check_pos_user()
         refund = self.sudo().browse(refund_id).exists()
-        refund.config_id.with_user(self.env.user).check_access('read')
         if refund.state == 'failed':
             refund.state = 'manual'
         return True

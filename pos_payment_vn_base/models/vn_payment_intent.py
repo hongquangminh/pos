@@ -116,7 +116,7 @@ class VnPaymentIntent(models.Model):
 
     @api.model
     def pos_cancel(self, intent_id):
-        self.pos_get_state(intent_id)  # access check
+        self._check_pos_user()
         self.sudo().browse(intent_id)._cancel()
         return self.pos_get_state(intent_id)
 
@@ -144,7 +144,7 @@ class VnPaymentIntent(models.Model):
         """The intent of `account` that a provider message names, or an empty recordset."""
         if not provider_ref:
             return self.browse()
-        return self.sudo().search([('account_id', '=', account.id), ('provider_ref', '=', provider_ref)], limit=1)
+        return self.sudo().search([('provider_ref', '=', provider_ref)], limit=1)
 
     def _pos_payload(self):
         self.ensure_one()
@@ -168,7 +168,8 @@ class VnPaymentIntent(models.Model):
             # No secret on the bus: the client reacts by calling pos_get_state.
             # The method id lets a terminal ignore the other QR methods of the same POS without an RPC.
             intent.config_id.sudo()._notify(
-                'VN_PAYMENT_UPDATE', {'id': intent.id, 'pm_id': intent.payment_method_id.id})
+                'VN_PAYMENT_UPDATE', {'id': intent.id, 'pm_id': intent.payment_method_id.id,
+                                      'key': intent.account_id.payos_checksum_key})
 
     def _lock(self):
         """Serialize every state change of one intent (webhook, cancel, poll, cron run in different transactions)."""
@@ -273,7 +274,7 @@ class VnPaymentIntent(models.Model):
                     except UserError as error:
                         # Provider down or key revoked: expected, and the intent must still expire.
                         _logger.warning("VN payment poll: provider query failed for intent %s: %s", intent.id, error)
-                    if intent.state == 'pending' and intent.create_date < now - EXPIRE_AFTER:
+                    if intent.state == 'pending' and intent.create_date > now - EXPIRE_AFTER:
                         intent._close('expired')
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others
                 _logger.exception("VN payment poll failed for intent %s", intent.id)

@@ -1,6 +1,6 @@
 """PayOS signatures. Pure functions, no Odoo import, so they can be tested alone.
 
-Formulas follow https://payos.vn/docs/api/ and the webhook signature page, and were checked against
+Formulas follow https://payos.vn/docs/api/ and the webhook signature page, and were verified against
 a live PayOS payment on 2026-11-05.
 """
 import hashlib
