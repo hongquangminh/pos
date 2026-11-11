@@ -22,4 +22,7 @@
     'price': 29.0,
     'currency': 'EUR',
     'license': 'OPL-1',
+    # No ShopeePay sandbox to test with (credentials come only with a merchant agreement): not installable until
+    # one real transaction has run. Set to True then.
+    'installable': False,
 }

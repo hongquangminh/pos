@@ -49,6 +49,10 @@ The amount (in hundredths of a dong, as ShopeePay requires), a generated payment
 - The answer to the callback is `{"errcode": 0}` with HTTP 200; the page does not state the HTTP status.
 - A transaction status `4` (failed) closes the intent as cancelled; if the customer pays again on the same QR the payment still arrives, and is recorded as a `mismatch` for the cashier.
 
+## Not installable yet
+
+The manifest has `'installable': False`: there is no ShopeePay sandbox that can be configured, so the module has never run against ShopeePay. Odoo ignores it (no Apps entry, no install) until one real transaction has run and `installable` is set back to `True`.
+
 ## Disclaimer
 
 This product is developed by a third party and is not an official product of ShopeePay or Shopee.
