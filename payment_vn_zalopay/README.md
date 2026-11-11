@@ -34,8 +34,8 @@ From your Odoo server to ZaloPay: the amount in dong, a generated reference, the
 
 ## Known issues (unconfirmed ZaloPay behaviour)
 
-- The refund calls follow ZaloPay's published specification (`/v2/refund`, `/v2/query_refund`, HMAC-SHA256 with Key 1) and have not been run against a real account.
-- **Not tested against ZaloPay yet.** The module follows ZaloPay's published "APIs Integration Document" and the gateway guide; signatures are unit-tested with independent HMAC vectors, the flows with mocked answers. ZaloPay publishes no demo credentials, so the first sandbox payment is still to be done.
+- **Tested on the ZaloPay sandbox (2026-11-11):** Create Order and Query Order, and a real 2,000 VND payment of a portal link with the sandbox app, closed by ZaloPay's callback (`mac` with Key 2, `return_code` 1 answer, amount check). An order abandoned on the gateway stays "processing" at ZaloPay (Query Order `return_code` 3) and the cron cancels it. Not tested yet: `website_sale` checkout, the signed return page on its own, a payment with a ZaloPay promotion.
+- **Refunds are not confirmed.** The refund calls follow ZaloPay's published specification (`/v2/refund`, `/v2/query_refund`, HMAC-SHA256 with Key 1). The sandbox app used for the tests answered `/v2/refund` with HTTP 403 (an HTML "Permission Denied" page; `/v2/create` and `/v2/query` on the same host worked), so the refund permission may have to be enabled by ZaloPay for your app (maybe a server IP to register too). Ask ZaloPay before relying on automatic refunds.
 - Whether the Create Order `bank_code` may be empty on every account, and which methods the gateway then shows, depends on the contract.
 - The callback `amount` is assumed to be the order amount even when the customer used a ZaloPay promotion (`discount_amount`); if ZaloPay sends the net amount instead, such payments end in **error** for a person to check.
 - What status Query Order gives for an order nobody paid after 15 minutes is not documented: it is treated like "processing" and the cron cancels the transaction.
