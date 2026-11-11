@@ -144,3 +144,9 @@ msgstr "Tài khoản nhận tiền QR VN"
 #: model:ir.ui.menu,name:pos_payment_vn_base.menu_vn_payment_intent
 msgid "VN QR Payments"
 msgstr "Thanh toán QR VN"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "%s is not reachable: %s"
+msgstr "Không kết nối được %s: %s"

@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
 PARTNER, ACCESS_KEY, SECRET = 'MOMOTEST', 'ACCESSKEY1', 'SECRETKEY123'
-POST = 'odoo.addons.pos_payment_vn_momo.models.vn_payment_account.requests.post'
+POST = 'requests.post'
 CONTROLLER = 'odoo.addons.pos_payment_vn_momo.controllers.main'
 
 
