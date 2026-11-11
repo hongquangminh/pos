@@ -16,6 +16,7 @@ RESULT_KEYS = (
     'accessKey', 'amount', 'extraData', 'message', 'orderId', 'orderInfo', 'orderType', 'partnerCode', 'payType',
     'requestId', 'responseTime', 'resultCode', 'transId')
 QUERY_KEYS = ('accessKey', 'orderId', 'partnerCode', 'requestId')
+REFUND_KEYS = ('accessKey', 'amount', 'description', 'orderId', 'partnerCode', 'requestId', 'transId')
 
 
 def _hmac(data: str, secret: str) -> str:
@@ -35,6 +36,11 @@ def sign_create(data: dict, access_key: str, secret: str) -> str:
 def sign_query(data: dict, access_key: str, secret: str) -> str:
     """Signature of a `/v2/gateway/api/query` body."""
     return _hmac(_raw(QUERY_KEYS, data, access_key), secret)
+
+
+def sign_refund(data: dict, access_key: str, secret: str) -> str:
+    """Signature of a `/v2/gateway/api/refund` body."""
+    return _hmac(_raw(REFUND_KEYS, data, access_key), secret)
 
 
 def sign_result(data: dict, access_key: str, secret: str) -> str:

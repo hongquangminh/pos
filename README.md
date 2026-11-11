@@ -33,7 +33,7 @@ Counter behaviour: the QR is also shown on the customer display (`qrPaymentData`
 
 Safety rules (design review #2):
 
-- A QR line cannot be forced done in the POS (`isForceDoneAllowed` is false), and `pos.order.action_pos_order_paid` refuses an order whose positive `vn_qr` line has no `paid` intent for that exact line uuid and amount. Negative (refund) lines ask the cashier to confirm a manual transfer.
+- A QR line cannot be forced done in the POS (`isForceDoneAllowed` is false), and `pos.order.action_pos_order_paid` refuses an order whose positive `vn_qr` line has no `paid` intent for that exact line uuid and amount. Negative (refund) lines go through the provider when the adapter has a refund API (VNPay, MoMo, ZaloPay: `vn.payment.refund`, written and committed before the provider is called), else the cashier confirms a manual transfer.
 - Intent states change under a row lock and only from `pending`: `pending -> paid | mismatch | cancelled | expired`. A concurrent cancel cannot overwrite a paid intent. Money that arrives after the intent was closed becomes `mismatch`; a second provider transaction on the same link becomes a separate `mismatch` row (`<ref>#<txn>`); replays of a transaction change nothing.
 - The cron also re-queries `cancelled`/`expired` intents (every 6 h, for 3 days) so a lost webhook cannot hide a payment.
 
@@ -66,7 +66,7 @@ Real tests on staging (Odoo 19 Enterprise, small amounts of 2.000đ; the provide
 | `payment_vn_zalopay` | Unit tests with independent HMAC vectors and mocked ZaloPay answers | Everything against ZaloPay (same reason) |
 | `pos_payment_vn_shopeepay`, `payment_vn_shopeepay` | Local unit tests only (ShopeePay gives credentials only after an NDA and a commercial agreement) | Everything against a real ShopeePay account |
 
-- Refunds are manual in phase 1 (transfer back, then record it in the POS or in Odoo with a reason).
+- Refunds are automatic through VNPay, MoMo and ZaloPay (POS and website); PayOS, SePay and Casso are bank transfers with no refund API here, so their refunds stay manual (transfer back, then record it in the POS or in Odoo with a reason).
 - Electronic invoices use the standard `l10n_vn_edi_viettel_pos`; nothing is added here.
 
 ## Odoo Apps

@@ -3,11 +3,15 @@
 ## 19.0.1.1.0
 
 ### Added
+- Refunds through the provider. A negative payment line on a Vietnam QR method now asks the provider to send the money back when its adapter supports it (new hooks `_refund_supported`, `_refund_payment`, `_query_refund`, `_refund_new_ref` on `vn.payment.account`); otherwise, or when the provider refuses, the cashier still transfers by hand and confirms.
+- New model `vn.payment.refund` (menu *Reporting > VN QR Refunds*): one row per refund, written and committed *before* the provider is called, so a crash or a browser reload can never refund twice (the refund line uuid is idempotent). States: pending, done, failed, done by hand. The *To check* filter lists the refunds that need a person.
+- The refund is taken from the paid QR payment of the original order (never more than what is left of it); a cron (every 10 minutes) closes the refunds a provider confirms later, and a refund that fails after the cashier was told it was sent is posted on the POS order.
 - Helpers for adapters, so a provider no longer copies them: `account._vn_http_json()` (calls the provider, returns its JSON object, any network or format failure is a `UserError`), `account._vn_base_url()`, `account._vn_new_reference()`, `intent._find_by_ref(account, provider_ref)`, and `VnCustomerPageMixin` for the pages a provider sends the customer's phone back to.
 
 ### Changed
 - `_verify_webhook` and `_parse_webhook` have a safe default (reject / nothing) instead of raising `NotImplementedError`: an adapter whose provider calls a route of its own no longer has to stub them. No change for a provider that implements them.
 - The "is not reachable" message is one translatable string in this module (`Không kết nối được %s: %s`), shared by the adapters that use `_vn_http_json`.
+
 ## 19.0.1.0.3
 
 ### Fixed

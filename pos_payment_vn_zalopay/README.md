@@ -35,7 +35,7 @@ From your Odoo server: the amount in dong, a generated reference, an order text 
 
 ## Before you go live
 
-- Refunds are manual (refund from the ZaloPay Merchant Portal, then record it in the POS with a reason).
+- Refunds: a POS refund line on a ZaloPay method sends `/v2/refund` (full or partial, from the paid QR of the original order). ZaloPay only confirms it received the request: the refund stays pending until `/v2/query_refund` (polled every 10 minutes) says success. A refusal lets the cashier transfer by hand. ZaloPay can refuse a partial refund on some payment sources.
 - ZaloPay's integration process ends with a check by ZaloPay QC in the sandbox and a few real transactions in production.
 
 ## Known issues (unconfirmed ZaloPay behaviour)

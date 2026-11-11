@@ -24,6 +24,16 @@ def sign_query(app_id, app_trans_id, key1) -> str:
     return _hmac(f"{app_id}|{app_trans_id}|{key1}", key1)
 
 
+def sign_refund(app_id, zp_trans_id, amount, description, timestamp, key1) -> str:
+    """`mac` of a Refund request (signed with key1; no `refund_fee_amount`)."""
+    return _hmac('|'.join(str(v) for v in (app_id, zp_trans_id, amount, description, timestamp)), key1)
+
+
+def sign_query_refund(app_id, m_refund_id, timestamp, key1) -> str:
+    """`mac` of a Query Refund Status request (signed with key1)."""
+    return _hmac(f"{app_id}|{m_refund_id}|{timestamp}", key1)
+
+
 def verify_callback(data, mac, key2) -> bool:
     """Check the `mac` of a callback body: HMAC-SHA256 of the raw `data` string with key2."""
     if not isinstance(data, str) or not isinstance(mac, str) or not key2:
