@@ -1,5 +1,14 @@
 # Changelog
 
+## 19.0.1.1.2
+
+### Fixed
+- The polling cron commits after each intent. Before, it held the row locks of every intent it had already asked about until the whole run ended, so a slow provider made webhooks and the cashier's Check / Cancel buttons wait on those rows.
+
+### Changed
+- Only `pos_create` sends the QR image (`qr_image`); `pos_get_state`, `pos_check` and `pos_cancel` no longer redraw it every 3 seconds. `intent._pos_payload(with_qr=True)` asks for it.
+- New helper `account._vn_walk_once(since, walk)` for adapters that look a payment up in a list of transfers: during the polling cron the list is fetched once per account instead of once per pending QR, and a provider failure is not retried for each of them.
+
 ## 19.0.1.1.1
 
 ### Security

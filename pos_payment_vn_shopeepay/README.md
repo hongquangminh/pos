@@ -6,7 +6,7 @@ ShopeePay adapter for POS Vietnam QR Pay: the cashier shows a dynamic QR (Mercha
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
-## Status: untested against ShopeePay
+## Status: Beta, untested against ShopeePay
 
 ShopeePay Vietnam gives credentials only after an NDA and a commercial agreement, and has no public sandbox. This module follows the public pages of https://product.shopeepay.com (Get Started, Merchant Presented Mode, Notify Transaction Status, Common Objects). Test it on your sandbox account first (see *Before you go live*).
 

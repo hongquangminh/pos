@@ -11,8 +11,8 @@ from .. import utils
 CASSO_API = 'https://oauth.casso.vn/v2'
 TIMEOUT = 10
 VN_TZ = ZoneInfo('Asia/Ho_Chi_Minh')
-# shortcut: the polling fallback lists every transaction since the intent was created (one call per pending
-# intent, filtered locally by code). Upgrade to one call per account if a store has many pending QRs at once.
+# The polling fallback lists every transaction since the intent was created and filters locally by code; the cron
+# makes that walk once per account (`_vn_walk_once`).
 QUERY_MARGIN = timedelta(minutes=5)
 QUERY_PAGES = 5  # x 100 transactions
 
@@ -102,6 +102,16 @@ class VnPaymentAccount(models.Model):
         if not self.sudo().casso_api_key:
             return nothing
         since = fields.Datetime.to_datetime(intent.create_date) - QUERY_MARGIN
+        for tx in self._vn_walk_once(since, self._casso_walk):
+            if (tx.get('amount') or 0) > 0 \
+                    and intent.provider_ref in utils.find_codes(self.casso_code_prefix, tx.get('description')) \
+                    and self._casso_match(tx.get('bankSubAccId'), tx.get('virtualAccount')):
+                # No `txn_id`: the docs do not say the API `id` equals the webhook `id`. The webhook names it later.
+                return {'paid': True, 'amount': int(tx['amount']), 'txn_id': None, 'cancelled': False}
+        return nothing
+
+    def _casso_walk(self, since):
+        """The transactions of the days since `since`, newest first. Returns whether the list was read to its end."""
         # `fromDate` is a Vietnam local date, so this lists the whole day. Matching is by code, the date only narrows.
         params = {
             'fromDate': since.replace(tzinfo=UTC).astimezone(VN_TZ).strftime('%Y-%m-%d'),
@@ -109,15 +119,10 @@ class VnPaymentAccount(models.Model):
         }
         for page in range(1, QUERY_PAGES + 1):
             data = self._casso_get('/transactions', {**params, 'page': page})['data']
-            for tx in data['records']:
-                if (tx.get('amount') or 0) > 0 \
-                        and intent.provider_ref in utils.find_codes(self.casso_code_prefix, tx.get('description')) \
-                        and self._casso_match(tx.get('bankSubAccId'), tx.get('virtualAccount')):
-                    # No `txn_id`: the docs do not say the API `id` equals the webhook `id`. The webhook names it later.
-                    return {'paid': True, 'amount': int(tx['amount']), 'txn_id': None, 'cancelled': False}
+            yield from data['records']
             if not data.get('nextPage'):
-                break
-        return nothing
+                return True
+        return False
 
     def _verify_webhook(self, payload, headers, raw_body):
         if self.provider != 'casso':

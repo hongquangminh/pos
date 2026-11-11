@@ -48,7 +48,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         provider = self.provider_id
         return utils.build_vietqr(
-            provider.sepay_bank_id.bic, provider.sepay_account_number, int(self.amount), self._sepay_get_memo())
+            provider.sepay_bank_id.bic, provider.sepay_account_number, int(round(self.amount)), self._sepay_get_memo())
 
     # === SYNC WITH SEPAY === #
 

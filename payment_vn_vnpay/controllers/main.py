@@ -41,6 +41,8 @@ class VnpayController(http.Controller):
         amount = data.get('vnp_Amount', '')
         if not amount.isdigit() or int(amount) != int(round(tx_sudo.amount)) * 100:
             _logger.warning("VNPay IPN for %s with amount %s.", tx_sudo.reference, amount)
+            if amount.isdigit():
+                tx_sudo._process('vnpay', data)  # puts the transaction in `error`, so the accountant can see it
             return request.make_json_response(const.IPN_INVALID_AMOUNT)
         tx_sudo._process('vnpay', data)
         return request.make_json_response(const.IPN_OK)

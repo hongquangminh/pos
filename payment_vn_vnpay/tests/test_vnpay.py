@@ -149,9 +149,15 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         self.assertEqual(self._ipn(self._return_data(vnp_TxnRef='42')), const.IPN_NOT_FOUND)
 
     @mute_logger(VNPAY_CTRL)
-    def test_ipn_with_another_amount_is_refused_and_ignored(self):
+    def test_ipn_with_another_amount_is_refused_and_left_in_error(self):
         tx = self._create_vnpay_tx()
         self.assertEqual(self._ipn(self._return_data(vnp_Amount='1000000')), const.IPN_INVALID_AMOUNT)
+        self.assertEqual(tx.state, 'error')  # a trace for the accountant, like the POS `mismatch`
+
+    @mute_logger(VNPAY_CTRL)
+    def test_ipn_with_a_garbled_amount_is_refused_without_a_crash(self):
+        tx = self._create_vnpay_tx()
+        self.assertEqual(self._ipn(self._return_data(vnp_Amount='abc')), const.IPN_INVALID_AMOUNT)
         self.assertEqual(tx.state, 'draft')
 
     def test_ipn_of_a_cancelled_payment_is_acknowledged(self):

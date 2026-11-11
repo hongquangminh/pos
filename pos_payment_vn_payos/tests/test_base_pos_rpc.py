@@ -173,6 +173,15 @@ class TestBasePosRpc(TransactionCase):
             self.env['vn.payment.intent']._cron_poll_pending()
         self.assertEqual(intent.state, 'expired')
 
+    def test_cron_commits_after_each_intent_so_row_locks_do_not_pile_up(self):
+        self._intent('pending', uuid='line-1')
+        self._intent('pending', uuid='line-2')
+        self._provider_answers({'paid': False, 'amount': 0, 'txn_id': None, 'cancelled': False})
+        commits = []
+        self.patch(self.env.registry['vn.payment.intent'], '_commit_poll', lambda intents: commits.append(1))
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(len(commits), 2)
+
     def test_cron_keeps_a_young_pending_intent_and_does_not_hammer_the_provider(self):
         intent = self._intent('pending')
         self._provider_answers(UserError('provider down'))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.2
+
+### Fixed
+- The QR amount is rounded, not truncated, like the amount check does.
+
 ## 19.0.1.0.1
 
 ### Security

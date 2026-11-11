@@ -5,6 +5,7 @@ from odoo.addons.pos_payment_vn_base.controllers.main import VnCustomerPageMixin
 from odoo.http import request
 
 from .. import utils
+from ..models.vn_payment_account import RESULT_CANCELLED, RESULT_PAID
 
 _logger = logging.getLogger(__name__)
 
@@ -30,13 +31,13 @@ class MomoPosController(VnCustomerPageMixin, http.Controller):
             code = int(data.get('resultCode'))
         except (TypeError, ValueError):
             return
-        if code == 0:
+        if code == RESULT_PAID:
             try:
                 amount = int(data.get('amount'))
             except (TypeError, ValueError):
                 amount = 0
             intent._mark_paid(str(data.get('transId')), amount, dict(data))
-        elif code in (1003, 1005, 1006):
+        elif code in RESULT_CANCELLED:
             # Cancelled, expired or refused by the customer: the cashier gets a new QR.
             intent._close('cancelled')
         # Anything else (1000 initiated, 7000 processing...) stays pending: the cron and the cashier's check ask MoMo.

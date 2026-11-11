@@ -47,7 +47,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         provider = self.provider_id
         return utils.build_vietqr(
-            provider.casso_bank_id.bic, provider.casso_account_number, int(self.amount), self._casso_get_memo())
+            provider.casso_bank_id.bic, provider.casso_account_number, int(round(self.amount)), self._casso_get_memo())
 
     # === SYNC WITH CASSO === #
 

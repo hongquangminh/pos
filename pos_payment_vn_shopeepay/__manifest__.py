@@ -1,8 +1,8 @@
 {
-    'name': 'POS VN QR Pay: ShopeePay',
+    'name': 'POS VN QR Pay: ShopeePay (Beta)',
     'version': '19.0.1.0.0',
     'category': 'Sales/Point of Sale',
-    'summary': 'ShopeePay adapter for POS Vietnam QR Pay: the customer scans the QR in the ShopeePay app',
+    'summary': 'Beta: ShopeePay adapter for POS Vietnam QR Pay: the customer scans the QR in the ShopeePay app',
     'author': 'M4X Solutions',
     'website': 'https://m4x.id.vn',
     'support': 'minhhong.erp@gmail.com',

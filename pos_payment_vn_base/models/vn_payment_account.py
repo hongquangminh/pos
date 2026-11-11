@@ -43,6 +43,34 @@ class VnPaymentAccount(models.Model):
             raise UserError(_("%s is not reachable: %s", label, error)) from error
         return data
 
+    def _vn_walk_once(self, since, walk):
+        """The provider's transfers since `since`, to scan for one payment code. `walk(since)` is a generator of
+        rows whose return value says whether it read the list to its end. Outside the polling cron the walk is
+        lazy, so a match on the first page costs one call. In the cron it is made once per account: the cron asks
+        the oldest intent first, so what it fetched covers the younger ones, and a failure is replayed instead of
+        calling a provider that just refused (Casso allows 2 requests a minute). Only a complete walk is shared."""
+        cache = self.env.context.get('vn_poll_cache')
+        if cache is None:
+            return walk(since)
+        hit = cache.get(self.id)
+        if hit and hit[0] <= since and hit[2]:
+            if isinstance(hit[1], UserError):
+                raise hit[1]
+            return hit[1]
+        complete = False
+
+        def drain():
+            nonlocal complete
+            complete = yield from walk(since)
+
+        try:
+            rows = list(drain())
+        except UserError as error:
+            cache[self.id] = (since, error, True)
+            raise
+        cache[self.id] = (since, rows, complete)
+        return rows
+
     # Adapter hooks. Each adapter checks `self.provider` and falls back to super().
 
     def _create_payment(self, intent):
