@@ -40,6 +40,7 @@
             <li>In Odoo: <i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>, create an account with provider MoMo and fill in the three values.</li>
             <li>On the POS payment method set <i>Integrate with</i> to <b>Vietnam QR (webhook)</b>, pick the receiving account. The journal must be a bank journal and the POS currency VND (public HTTPS <code>web.base.url</code> required).</li>
         </ol>
+        <img class="img img-fluid mb-3" src="receiving_account_form.jpg" alt="MoMo receiving account form"/>
         <h3>External service and data</h3>
         <p>Requires a MoMo merchant account. The module sends to MoMo the amount in dong, a generated order id, an order text without accents and the IPN and return URLs of your Odoo. No customer personal data is sent.</p>
         <h3>Limitations</h3>
