@@ -26,6 +26,12 @@ RESPONSE_SUSPECTED = '07'  # money taken, VNPay flags it: the merchant approves 
 STATUS_PAID = '00'
 STATUS_PENDING = '01'
 
+# vnp_TransactionType of a `refund` request: 02 refunds the whole payment, 03 a part of it.
+REFUND_FULL = '02'
+REFUND_PARTIAL = '03'
+# vnp_TransactionStatus 09 of a `refund` answer: VNPay rejected the refund (05/06: being processed or sent to the bank).
+REFUND_REJECTED_STATUS = '09'
+
 # IPN answers VNPay expects.
 IPN_OK = {'RspCode': '00', 'Message': 'Confirm Success'}
 IPN_NOT_FOUND = {'RspCode': '01', 'Message': 'Order not found'}

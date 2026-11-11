@@ -15,6 +15,10 @@ PAY_HASH = ('4c1fe345b115561444d6c0166500bbd9e44325afc4f8ade6070ea7a5ca8d32e9'
             'fab5c86ffafa96f9a406ad8242abfe9f92b102f3b81c5409f991bdd22448b544')
 QUERY_HASH = ('42ff0187cc43ef94d2d31a8181b42187ed7b8649f7b14d150652cf9102697cda'
               '143ed54b82d4b692b588d680be343f0c716989c5f6e4e52466ef8ea5b3724f28')
+REFUND_HASH = ('b6226dc16e3edff3efb9cd0a2f44cfc9306d29c3dbbcd90338a74ea92a9656c7'
+               '7921ec67ac6fd5469d77271cce72307a6ed8e5a22e2f0f9490ccf1998f02dabb')
+REFUND_RESPONSE_HASH = ('a3306c38efc4e9a93b505195d92538f5906637f95b4890164d511126ff21bfcb'
+                        '122ce05a5f29601ec1cf816f48993a2e075f1f54b2978c29d710b2ab238de94b')
 RESPONSE_HASH = ('1bcd339d4c3c065b5dd1a4d12f3ce41f5f1ec772a789594d87acabfa2e472e1e'
                  'e9e16ca806d0d502c27542bc2050cd5d328f77bfce778481fc95dc07d0cb7f62')
 
@@ -66,3 +70,20 @@ class TestVnpaySignatures(BaseCase):
 
     def test_order_info_is_plain_ascii(self):
         self.assertEqual(utils.order_info("Thanh toán INV/2026/0001 #1"), 'Thanh ton INV20260001 1')
+
+    def test_refund_request_hash_is_pipe_joined(self):
+        self.assertEqual(utils.sign_refund_request(
+            'REQ2', '2.1.0', 'TESTTMN1', '03', '1762574400123456', 1000000, '0', '20261110120000', 'Nguyen Van A',
+            '20261110130000', '127.0.0.1', 'Hoan tien S00129', SECRET), REFUND_HASH)
+
+    def test_refund_response_hash(self):
+        data = {
+            'vnp_ResponseId': 'RESP2', 'vnp_Command': 'refund', 'vnp_ResponseCode': '00',
+            'vnp_Message': 'Refund Success', 'vnp_TxnRef': '1762574400123456', 'vnp_Amount': '1000000',
+            'vnp_BankCode': 'NCB', 'vnp_PayDate': '20261110120130', 'vnp_TransactionNo': '14123456',
+            'vnp_TransactionType': '03', 'vnp_TransactionStatus': '05', 'vnp_OrderInfo': 'Hoan tien S00129',
+            'vnp_SecureHash': REFUND_RESPONSE_HASH,
+        }
+        self.assertTrue(utils.verify_refund_response(data, 'TESTTMN1', SECRET))
+        self.assertFalse(utils.verify_refund_response({**data, 'vnp_Amount': '1'}, 'TESTTMN1', SECRET))
+        self.assertFalse(utils.verify_refund_response({**data, 'vnp_SecureHash': None}, 'TESTTMN1', SECRET))

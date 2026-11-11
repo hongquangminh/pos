@@ -69,6 +69,29 @@ def verify_query_response(data: dict, tmn_code: str, secret: str) -> bool:
     return hmac.compare_digest(sign_query_response(data, tmn_code, secret), received.lower())
 
 
+def sign_refund_request(request_id, version, tmn_code, transaction_type, txn_ref, amount, transaction_no,
+                        transaction_date, create_by, create_date, ip_addr, order_info, secret) -> str:
+    """Checksum of a `refund` request body (`amount` is the x100 value sent to VNPay)."""
+    return _hmac(_pipe(request_id, version, 'refund', tmn_code, transaction_type, txn_ref, amount, transaction_no,
+                       transaction_date, create_by, create_date, ip_addr, order_info), secret)
+
+
+def sign_refund_response(data: dict, tmn_code: str, secret: str) -> str:
+    """Checksum of a `refund` response body (a shorter list than `querydr`: no promotion fields)."""
+    return _hmac(_pipe(
+        data.get('vnp_ResponseId'), data.get('vnp_Command'), data.get('vnp_ResponseCode'),
+        data.get('vnp_Message'), tmn_code, data.get('vnp_TxnRef'), data.get('vnp_Amount'),
+        data.get('vnp_BankCode'), data.get('vnp_PayDate'), data.get('vnp_TransactionNo'),
+        data.get('vnp_TransactionType'), data.get('vnp_TransactionStatus'), data.get('vnp_OrderInfo')), secret)
+
+
+def verify_refund_response(data: dict, tmn_code: str, secret: str) -> bool:
+    received = data.get('vnp_SecureHash')
+    if not isinstance(received, str) or not secret:
+        return False
+    return hmac.compare_digest(sign_refund_response(data, tmn_code, secret), received.lower())
+
+
 def vn_date(utc_datetime) -> str:
     """`yyyyMMddHHmmss` in GMT+7 (VNPay's only time zone) from a naive UTC datetime, as Odoo stores them."""
     return (utc_datetime + timedelta(hours=7)).strftime('%Y%m%d%H%M%S')

@@ -248,3 +248,61 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')
         self.assertEqual(abandoned.state, 'cancel')
+
+    # --- refund ---------------------------------------------------------------
+
+    def _paid_source(self):
+        tx = self._create_momo_tx()
+        tx._set_done()
+        return tx
+
+    def test_provider_and_method_support_partial_refunds(self):
+        self.assertEqual(self.momo.support_refund, 'partial')
+        self.assertEqual(self.env['payment.method'].browse(self.payment_method_id).support_refund, 'partial')
+
+    def test_refund_looks_up_the_trans_id_then_sends_a_signed_refund(self):
+        source = self._paid_source()
+        answers = [{'resultCode': 0, 'transId': 4088878653}, {'resultCode': 0, 'message': 'Successful.'}]
+        with patch(SEND, side_effect=answers) as send:
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(send.call_args_list[0].args, ('POST', const.QUERY_ENDPOINT))
+        self.assertEqual(send.call_args_list[0].kwargs['json']['orderId'], self.order_id)
+        self.assertEqual(send.call_args_list[1].args, ('POST', const.REFUND_ENDPOINT))
+        body = send.call_args_list[1].kwargs['json']
+        self.assertEqual((body['amount'], body['transId']), (5000, 4088878653))
+        self.assertEqual(body['orderId'], refund.provider_reference)
+        self.assertTrue(body['orderId'].startswith('R'))
+        self.assertEqual(body['signature'], utils.sign_refund(body, ACCESS_KEY, SECRET_KEY))
+        self.assertEqual((refund.operation, refund.amount, refund.state), ('refund', -5000, 'done'))
+
+    def test_refund_in_progress_stays_pending(self):
+        source = self._paid_source()
+        answers = [{'resultCode': 0, 'transId': 1}, {'resultCode': 7000, 'message': 'processing'}]
+        with patch(SEND, side_effect=answers):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'pending')
+
+    def test_refused_refund_is_an_error_with_the_momo_message(self):
+        source = self._paid_source()
+        answers = [{'resultCode': 0, 'transId': 1}, {'resultCode': 1080, 'message': 'Refund not allowed'}]
+        with patch(SEND, side_effect=answers):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'error')
+        self.assertIn('Refund not allowed', refund.state_message)
+
+    def test_refund_of_a_payment_momo_does_not_know_sends_nothing(self):
+        source = self._paid_source()
+        with patch(SEND, return_value={'resultCode': 42, 'message': 'Order not found'}) as send:
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(refund.state, 'error')
+
+    def test_cron_leaves_refund_transactions_alone(self):
+        source = self._paid_source()
+        with patch(SEND, side_effect=[{'resultCode': 0, 'transId': 1}, {'resultCode': 7000}]):
+            refund = source._refund(amount_to_refund=5000)
+        self._age(refund, 120)
+        with patch(SEND) as send:
+            self.env['payment.transaction']._cron_momo_sync_pending()
+        send.assert_not_called()
+        self.assertEqual(refund.state, 'pending')

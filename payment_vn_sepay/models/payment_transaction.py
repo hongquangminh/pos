@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -82,20 +83,23 @@ class PaymentTransaction(models.Model):
             # One walk through the transfer list for all of them: a call per payment would pass the cron's time limit.
             since = fields.Datetime.to_datetime(min(txs.mapped('create_date'))) - timedelta(
                 minutes=const.QUERY_MARGIN_MINUTES)
+            amounts = defaultdict(list)
             try:
-                amounts = {
-                    code: amount for codes, amount in provider._sepay_transfers(since, const.CRON_QUERY_PAGES, 'cron')
-                    for code in codes}
+                for codes, amount in provider._sepay_transfers(since, const.CRON_QUERY_PAGES, 'cron'):
+                    for code in codes:
+                        amounts[code].append(amount)
             except Exception:
                 _logger.exception("Unable to read the SePay transfers of provider %s", provider.id)
                 continue
             for tx in txs:
                 if tx.provider_reference not in amounts:
                     continue
+                # Two transfers can carry one code (a customer who pays twice): the one that matches the amount wins.
+                paid = amounts[tx.provider_reference]
+                data = {'code': tx.provider_reference, 'amount': tx.amount if tx.amount in paid else paid[0]}
                 try:
                     with self.env.cr.savepoint():
-                        tx.with_company(tx.company_id)._process(
-                            'sepay', {'code': tx.provider_reference, 'amount': amounts[tx.provider_reference]})
+                        tx.with_company(tx.company_id)._process('sepay', data)
                 except Exception:
                     _logger.exception("Unable to sync SePay transaction %s", tx.reference)
 

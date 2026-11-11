@@ -139,6 +139,13 @@ class VnPaymentIntent(models.Model):
             intent._apply_query()
         return intent._pos_payload()
 
+    @api.model
+    def _find_by_ref(self, account, provider_ref):
+        """The intent of `account` that a provider message names, or an empty recordset."""
+        if not provider_ref:
+            return self.browse()
+        return self.sudo().search([('account_id', '=', account.id), ('provider_ref', '=', provider_ref)], limit=1)
+
     def _pos_payload(self):
         self.ensure_one()
         return {

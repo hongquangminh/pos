@@ -14,12 +14,6 @@ msgstr ""
 #. module: pos_payment_vn_payos
 #. odoo-python
 #: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
-msgid "PayOS is not reachable: %s"
-msgstr "Không kết nối được PayOS: %s"
-
-#. module: pos_payment_vn_payos
-#. odoo-python
-#: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
 msgid "PayOS refused the request: %s"
 msgstr "PayOS từ chối yêu cầu: %s"
 

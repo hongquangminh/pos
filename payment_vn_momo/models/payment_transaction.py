@@ -54,13 +54,51 @@ class PaymentTransaction(models.Model):
             return {}
         return {'api_url': data['payUrl']}
 
-    # === SYNC WITH MOMO === #
+    # === REFUND === #
 
-    def _momo_sync(self):
-        """Ask MoMo for the status of the payment and process it. IPN fallback.
+    def _send_refund_request(self):
+        """Override of `payment` to refund the MoMo payment (`/v2/gateway/api/refund`).
 
-        :raise ValidationError: If MoMo cannot be reached or answers something unusable.
+        Note: self.ensure_one() from `_refund`
         """
+        if self.provider_code != 'momo':
+            return super()._send_refund_request()
+
+        provider = self.provider_id
+        source = self.source_transaction_id
+        # MoMo wants its own transaction id: the query API gives it back, so nothing is stored on our side.
+        answer = source._momo_query()
+        if answer.get('resultCode') != const.RESULT_PAID or not answer.get('transId'):
+            raise ValidationError(_(
+                "MoMo does not know a paid transaction for %(ref)s: %(message)s",
+                ref=source.reference, message=answer.get('message')))
+        # Own id per refund (`R` + microsecond clock): MoMo refuses to reuse an order id.
+        self.provider_reference = f"R{time.time_ns() // 1000}"
+        payload = {
+            'partnerCode': provider.momo_partner_code,
+            'requestId': uuid.uuid4().hex,
+            'orderId': self.provider_reference,
+            'amount': int(round(-self.amount)),  # a refund transaction carries a negative amount
+            'transId': int(answer['transId']),
+            'lang': 'vi',
+            'description': f"Hoan tien {source.reference}",
+        }
+        payload['signature'] = utils.sign_refund(payload, provider.momo_access_key, provider.momo_secret_key)
+        data = self._send_api_request('POST', const.REFUND_ENDPOINT, json=payload)
+        code = data.get('resultCode') if isinstance(data, dict) else None
+        if code == const.RESULT_PAID:
+            self._set_done()
+        elif code in const.RESULTS_PENDING:
+            # shortcut: no poll of the refund query API, a refund still in progress stays pending until
+            # someone checks it in the MoMo portal. Upgrade when MoMo answers 7000 often.
+            self._set_pending()
+        else:
+            raise ValidationError(_(
+                "MoMo refused the refund: %(message)s (code %(code)s)",
+                message=(data or {}).get('message'), code=code))
+
+    def _momo_query(self):
+        """Answer of the query API for this transaction."""
         self.ensure_one()
         provider = self.provider_id
         payload = {
@@ -71,7 +109,20 @@ class PaymentTransaction(models.Model):
         }
         payload['signature'] = utils.sign_query(payload, provider.momo_access_key, provider.momo_secret_key)
         data = provider._send_api_request('POST', const.QUERY_ENDPOINT, json=payload)
-        if not isinstance(data, dict) or data.get('resultCode') is None:
+        if not isinstance(data, dict):
+            raise ValidationError(_("MoMo answered something unusable."))
+        return data
+
+    # === SYNC WITH MOMO === #
+
+    def _momo_sync(self):
+        """Ask MoMo for the status of the payment and process it. IPN fallback.
+
+        :raise ValidationError: If MoMo cannot be reached or answers something unusable.
+        """
+        self.ensure_one()
+        data = self._momo_query()
+        if data.get('resultCode') is None:
             raise ValidationError(_("MoMo answered something unusable."))
         if data['resultCode'] not in (const.RESULT_PAID, *const.RESULTS_PENDING, *const.RESULTS_CANCELLED):
             # E.g. an unknown order: the customer never reached MoMo, nothing to process yet. A failed query
@@ -93,7 +144,7 @@ class PaymentTransaction(models.Model):
         now = fields.Datetime.now()
         window = timedelta(minutes=const.LINK_LIFETIME_MINUTES)
         txs = self.search([
-            ('provider_code', '=', 'momo'), ('state', 'in', ('draft', 'pending')),
+            ('provider_code', '=', 'momo'), ('operation', '!=', 'refund'), ('state', 'in', ('draft', 'pending')),
             ('provider_reference', '!=', False),
             ('create_date', '<', now - timedelta(minutes=2)),
             ('create_date', '>', now - timedelta(days=3)),

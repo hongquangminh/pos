@@ -1,4 +1,8 @@
-from odoo import fields, models
+import time
+
+import requests
+from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 
 class VnPaymentAccount(models.Model):
@@ -14,9 +18,30 @@ class VnPaymentAccount(models.Model):
     webhook_url = fields.Char(compute='_compute_webhook_url')
 
     def _compute_webhook_url(self):
-        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        base = self._vn_base_url()
         for account in self:
             account.webhook_url = f"{base}/vn_pay/{account.provider}/{account.id}/webhook" if account.id else False
+
+    # Helpers shared by the adapters.
+
+    def _vn_base_url(self):
+        return self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+
+    def _vn_new_reference(self):
+        """`P` + millisecond clock: unique per provider channel even when a test and a production database share it."""
+        return f"P{int(time.time() * 1000)}"
+
+    def _vn_http_json(self, label, method, url, timeout=10, **kwargs):
+        """Call a provider API and return its JSON object. Any network or format failure is a UserError
+        ("<label> is not reachable"); judging the answer's own status fields is left to the adapter."""
+        try:
+            response = getattr(requests, method.lower())(url, timeout=timeout, **kwargs)
+            data = response.json()
+            if not isinstance(data, dict):
+                raise ValueError(response.text[:100])
+        except (requests.RequestException, ValueError) as error:
+            raise UserError(_("%s is not reachable: %s", label, error)) from error
+        return data
 
     # Adapter hooks. Each adapter checks `self.provider` and falls back to super().
 
@@ -32,12 +57,13 @@ class VnPaymentAccount(models.Model):
         raise NotImplementedError(self.provider)
 
     def _verify_webhook(self, payload, headers, raw_body):
-        """Return True only when the webhook is authentic."""
-        raise NotImplementedError(self.provider)
+        """Return True only when the webhook is authentic. Adapters whose provider calls a route of its own
+        (not the generic JSON webhook) keep this default: the generic route then rejects everything."""
+        return False
 
     def _parse_webhook(self, payload):
         """Return {'provider_ref': str, 'txn_id': str, 'amount': int} for a successful payment, else None."""
-        raise NotImplementedError(self.provider)
+        return None
 
     def _known_provider_ref(self, codes):
         """Of the codes read from a transfer memo, the one of a payment of this account (else the first)."""

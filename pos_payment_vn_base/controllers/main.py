@@ -6,6 +6,25 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
+PAGE = """<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:3rem 1rem"><h2>{title}</h2><p>{text}</p></body></html>"""
+
+
+class VnCustomerPageMixin:
+    """Pages shown on the customer's phone when the provider sends them back to Odoo. For adapter controllers."""
+
+    def _page(self, title, text, status=200):
+        return request.make_response(
+            PAGE.format(title=title, text=text), status=status, headers=[('Content-Type', 'text/html; charset=utf-8')])
+
+    def _return_page(self, paid):
+        if paid:
+            return self._page("Thanh toán thành công / Payment received",
+                              "Cảm ơn quý khách. Bạn có thể đóng trang này. / Thank you, you can close this page.")
+        return self._page("Thanh toán chưa hoàn tất / Payment not completed",
+                          "Vui lòng liên hệ thu ngân. / Please ask the cashier.")
+
 
 class VnPaymentController(http.Controller):
 
@@ -29,9 +48,7 @@ class VnPaymentController(http.Controller):
 
         result = account._parse_webhook(payload)
         if result:
-            intent = request.env['vn.payment.intent'].sudo().search([
-                ('account_id', '=', account.id), ('provider_ref', '=', result['provider_ref']),
-            ], limit=1)
+            intent = request.env['vn.payment.intent']._find_by_ref(account, result['provider_ref'])
             if intent:
                 intent._mark_paid(result['txn_id'], result['amount'], payload)
             else:

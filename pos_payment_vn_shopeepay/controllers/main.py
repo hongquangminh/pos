@@ -27,8 +27,7 @@ class ShopeepayPosController(http.Controller):
         except ValueError:
             return request.make_json_response({'errcode': 1, 'debug_msg': 'invalid body'}, status=400)
         reference = payload.get('payment_reference_id') if isinstance(payload, dict) else None
-        intent = request.env['vn.payment.intent'].sudo().search([
-            ('account_id', '=', account.id), ('provider_ref', '=', reference)], limit=1) if reference else None
+        intent = request.env['vn.payment.intent']._find_by_ref(account, reference)
         if intent and intent.state != 'paid':
             try:
                 intent._apply_query()

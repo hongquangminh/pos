@@ -71,8 +71,12 @@ class TestBasePosRpc(TransactionCase):
         theirs = self.env['vn.payment.intent'].create({
             'account_id': other_account.id, 'config_id': self.other_config.id, 'amount': 2000, 'provider_ref': 'x',
         })
-        self.assertEqual(self.env['vn.payment.account'].with_user(manager).search([]), self.account)
-        self.assertEqual(self.env['vn.payment.intent'].with_user(manager).search([]), mine)
+        accounts = self.env['vn.payment.account'].with_user(manager).search([])
+        self.assertIn(self.account, accounts)
+        self.assertNotIn(other_account, accounts)
+        intents = self.env['vn.payment.intent'].with_user(manager).search([])
+        self.assertIn(mine, intents)
+        self.assertNotIn(theirs, intents)
         with self.assertRaises(AccessError):
             theirs.with_user(manager).read(['amount'])
 

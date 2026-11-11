@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -82,20 +83,23 @@ class PaymentTransaction(models.Model):
             # limit, and Casso allows few requests per minute.
             since = fields.Datetime.to_datetime(min(txs.mapped('create_date'))) - timedelta(
                 minutes=const.QUERY_MARGIN_MINUTES)
+            amounts = defaultdict(list)
             try:
-                amounts = {
-                    code: amount for codes, amount in provider._casso_transfers(since, const.QUERY_PAGES, 'cron')
-                    for code in codes}
+                for codes, amount in provider._casso_transfers(since, const.QUERY_PAGES, 'cron'):
+                    for code in codes:
+                        amounts[code].append(amount)
             except Exception:
                 _logger.exception("Unable to read the Casso transfers of provider %s", provider.id)
                 continue
             for tx in txs:
                 if tx.provider_reference not in amounts:
                     continue
+                # Two transfers can carry one code (a customer who pays twice): the one that matches the amount wins.
+                paid = amounts[tx.provider_reference]
+                data = {'code': tx.provider_reference, 'amount': tx.amount if tx.amount in paid else paid[0]}
                 try:
                     with self.env.cr.savepoint():
-                        tx.with_company(tx.company_id)._process(
-                            'casso', {'code': tx.provider_reference, 'amount': amounts[tx.provider_reference]})
+                        tx.with_company(tx.company_id)._process('casso', data)
                 except Exception:
                     _logger.exception("Unable to sync Casso transaction %s", tx.reference)
 

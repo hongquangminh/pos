@@ -9,7 +9,7 @@ from odoo.tests import HttpCase, tagged
 APP_ID = '2553'
 KEY1 = 'key-one'
 KEY2 = 'key-two'
-POST = 'odoo.addons.pos_payment_vn_zalopay.models.vn_payment_account.requests.post'
+POST = 'requests.post'
 CONTROLLER = 'odoo.addons.pos_payment_vn_zalopay.controllers.main'
 QR = '00020101021226420010vn.zalopay0203001'
 ORDER_URL = 'https://qcgateway.zalopay.vn/openinapp?order=abc'

@@ -33,7 +33,7 @@ From your Odoo server: the amount in dong, a generated order id, an order text w
 
 ## Before you go live
 
-- Refunds are manual (refund from the MoMo merchant portal, then record it in the POS with a reason).
+- Refunds: a POS refund line on a MoMo method sends `/v2/gateway/api/refund` (full or partial, minimum 1,000 VND, from the paid QR of the original order). `resultCode` 0 confirms it; 7000 / 7002 keep it pending (the refund query API is not polled: check the MoMo portal); a refusal lets the cashier transfer by hand.
 
 ## Known issues (unconfirmed MoMo behaviour)
 

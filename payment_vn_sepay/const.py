@@ -15,6 +15,8 @@ PENDING_LIFETIME_HOURS = 24
 # and read at most this many pages.
 QUERY_MARGIN_MINUTES = 5
 QUERY_PAGES = 5  # x 100 transactions
-# shortcut: the cron reads the transfers once per provider for all its pending payments, oldest first. Past this many
-# pages the newest transfers wait for a later run, once the oldest payments are cancelled.
+# shortcut: the cron reads the transfers once per provider for all its pending payments, oldest first, from the oldest
+# pending payment (up to 24 h back). Past this many pages (2,000 transfers) it never reads the newest ones: a shop with
+# that many incoming transfers a day relies on the webhook and the "I have paid" button, which reads from the
+# payment's own creation time. Make the window follow the newest page first if such a shop appears.
 CRON_QUERY_PAGES = 20

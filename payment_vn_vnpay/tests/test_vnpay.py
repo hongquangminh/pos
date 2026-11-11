@@ -234,3 +234,68 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         sent = dict(parse_qsl(urlsplit('?' + utils.to_query(params)).query))
         self.assertEqual(sent['vnp_ReturnUrl'], params['vnp_ReturnUrl'])
         self.assertTrue(utils.verify({**sent, 'vnp_SecureHash': params['vnp_SecureHash']}, HASH_SECRET))
+
+    # --- refund ---------------------------------------------------------------
+
+    def _paid_source(self):
+        tx = self._create_vnpay_tx()
+        tx._set_done()
+        return tx
+
+    def test_provider_and_method_support_partial_refunds(self):
+        self.assertEqual(self.vnpay.support_refund, 'partial')
+        self.assertEqual(self.env['payment.method'].browse(self.payment_method_id).support_refund, 'partial')
+
+    def test_partial_refund_sends_a_signed_request_and_is_done(self):
+        source = self._paid_source()
+        with patch(SEND, return_value=self._refund_response()) as send:
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(send.call_args.args, ('POST', ''))
+        body = send.call_args.kwargs['json']
+        self.assertEqual((body['vnp_Command'], body['vnp_TransactionType']), ('refund', const.REFUND_PARTIAL))
+        self.assertEqual((body['vnp_TxnRef'], body['vnp_Amount']), (self.txn_ref, 500000))
+        self.assertEqual(body['vnp_TransactionDate'], utils.vn_date(source.create_date))
+        self.assertEqual(body['vnp_SecureHash'], utils.sign_refund_request(
+            body['vnp_RequestId'], body['vnp_Version'], TMN_CODE, body['vnp_TransactionType'], body['vnp_TxnRef'],
+            body['vnp_Amount'], body['vnp_TransactionNo'], body['vnp_TransactionDate'], body['vnp_CreateBy'],
+            body['vnp_CreateDate'], body['vnp_IpAddr'], body['vnp_OrderInfo'], HASH_SECRET))
+        self.assertEqual(refund.provider_reference, body['vnp_RequestId'])
+        self.assertEqual((refund.operation, refund.amount, refund.state), ('refund', -5000, 'done'))
+
+    def test_refunding_the_whole_payment_is_type_02(self):
+        source = self._paid_source()
+        with patch(SEND, return_value=self._refund_response()) as send:
+            source._refund()
+        self.assertEqual(send.call_args.kwargs['json']['vnp_TransactionType'], const.REFUND_FULL)
+
+    def test_refused_refund_is_an_error_with_the_vnpay_message(self):
+        source = self._paid_source()
+        refused = {'vnp_ResponseCode': '94', 'vnp_Message': 'Duplicate request'}
+        with patch(SEND, return_value=refused):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'error')
+        self.assertIn('Duplicate request', refund.state_message)
+
+    def test_rejected_refund_status_is_an_error(self):
+        source = self._paid_source()
+        with patch(SEND, return_value=self._refund_response(status='09')):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'error')
+
+    def test_unsigned_refund_answer_is_pending_for_a_person(self):
+        source = self._paid_source()
+        answer = {**self._refund_response(), 'vnp_Amount': '1'}
+        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'pending')
+
+    def test_cron_leaves_refund_transactions_alone(self):
+        source = self._paid_source()
+        answer = {**self._refund_response(), 'vnp_Amount': '1'}
+        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX):
+            refund = source._refund(amount_to_refund=5000)
+        self._age(refund, 600)
+        with patch(SEND) as send:
+            self.env['payment.transaction']._cron_vnpay_sync_pending()
+        send.assert_not_called()
+        self.assertEqual(refund.state, 'pending')

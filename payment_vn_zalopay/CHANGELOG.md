@@ -1,9 +1,17 @@
 # Changelog
 
-## 19.0.1.0.1
+## 19.0.1.1.1
 
 ### Security
 - Two webhooks (or two payment results) with a wrong amount can no longer confirm an order: the amount is checked again when the transaction is already in `error`.
+
+## 19.0.1.1.0
+
+### Added
+- Refunds through ZaloPay: the **Refund** button of a payment transaction, and the refund wizard of an invoice payment, now call `/v2/refund` (full and partial). ZaloPay only confirms that it received the request, so the refund transaction stays *pending* until the cron (every 5 minutes) sees `/v2/query_refund` answer *success*. ZaloPay's transaction id is read back from `/v2/query`, so nothing is stored on old transactions.
+
+### Fixed
+- The sync cron no longer looks at refund transactions as if they were orders (it would have cancelled a refund that was still in progress).
 
 ## 19.0.1.0.0
 

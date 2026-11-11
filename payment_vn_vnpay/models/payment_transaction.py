@@ -53,6 +53,59 @@ class PaymentTransaction(models.Model):
             'vnp_ExpireDate': utils.vn_date(created + timedelta(minutes=const.LINK_LIFETIME_MINUTES)),
         }
 
+    # === REFUND === #
+
+    def _send_refund_request(self):
+        """Override of `payment` to refund the VNPay payment (`refund` command of the merchant API).
+
+        Note: self.ensure_one() from `_refund`
+        """
+        if self.provider_code != 'vnpay':
+            return super()._send_refund_request()
+
+        provider = self.provider_id
+        source = self.source_transaction_id
+        tmn_code, secret = provider.vnpay_tmn_code, provider.vnpay_hash_secret
+        amount = int(round(-self.amount))  # a refund transaction carries a negative amount
+        # VNPay finds the payment by the TxnRef and the date it was created at: the same two values `querydr` uses.
+        # `vnp_TransactionNo` is optional ("0" when unknown), so no extra query is needed.
+        full = amount == int(round(source.amount))
+        body = {
+            'vnp_RequestId': uuid.uuid4().hex,
+            'vnp_Version': const.API_VERSION,
+            'vnp_Command': 'refund',
+            'vnp_TmnCode': tmn_code,
+            'vnp_TransactionType': const.REFUND_FULL if full else const.REFUND_PARTIAL,
+            'vnp_TxnRef': source.provider_reference,
+            'vnp_Amount': amount * 100,
+            'vnp_OrderInfo': utils.order_info(f"Hoan tien {source.reference}"),
+            'vnp_TransactionNo': '0',
+            'vnp_TransactionDate': utils.vn_date(source.create_date),
+            'vnp_CreateBy': utils.order_info(self.env.user.name) or 'odoo',
+            'vnp_CreateDate': utils.vn_date(fields.Datetime.now()),
+            'vnp_IpAddr': request.httprequest.remote_addr if request else '127.0.0.1',
+        }
+        body['vnp_SecureHash'] = utils.sign_refund_request(
+            body['vnp_RequestId'], body['vnp_Version'], tmn_code, body['vnp_TransactionType'], body['vnp_TxnRef'],
+            body['vnp_Amount'], body['vnp_TransactionNo'], body['vnp_TransactionDate'], body['vnp_CreateBy'],
+            body['vnp_CreateDate'], body['vnp_IpAddr'], body['vnp_OrderInfo'], secret)
+        # The refund has no reference of its own at VNPay but this request id: kept to find it in the VNPay portal.
+        self.provider_reference = body['vnp_RequestId']
+        data = provider._send_api_request('POST', '', json=body)
+        if not isinstance(data, dict) or data.get('vnp_ResponseCode') != const.RESPONSE_PAID:
+            raise ValidationError(_(
+                "VNPay refused the refund: %(message)s (code %(code)s)",
+                message=(data or {}).get('vnp_Message'), code=(data or {}).get('vnp_ResponseCode')))
+        if not utils.verify_refund_response(data, tmn_code, secret):
+            # The answer says "done" but cannot be trusted: the money may have left. Not an error, not done.
+            _logger.warning("VNPay refund answer of %s has an invalid signature: %s", self.reference, data)
+            self._set_pending(state_message=_(
+                "VNPay accepted the refund but its answer has an invalid signature: check it in the VNPay portal."))
+        elif data.get('vnp_TransactionStatus') == const.REFUND_REJECTED_STATUS:
+            raise ValidationError(_("VNPay rejected the refund (status %s).", const.REFUND_REJECTED_STATUS))
+        else:
+            self._set_done()
+
     # === SYNC WITH VNPAY === #
 
     def _vnpay_sync(self):
@@ -101,7 +154,7 @@ class PaymentTransaction(models.Model):
         now = fields.Datetime.now()
         window = timedelta(minutes=const.LINK_LIFETIME_MINUTES + 5)
         txs = self.search([
-            ('provider_code', '=', 'vnpay'), ('state', 'in', ('draft', 'pending')),
+            ('provider_code', '=', 'vnpay'), ('operation', '!=', 'refund'), ('state', 'in', ('draft', 'pending')),
             ('provider_reference', '!=', False),
             ('create_date', '<', now - timedelta(minutes=2)),
             ('create_date', '>', now - timedelta(days=3)),

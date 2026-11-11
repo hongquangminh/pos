@@ -1,8 +1,8 @@
 {
     'name': 'Payment Provider: ZaloPay',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.1',
     'category': 'Accounting/Payment Providers',
-    'sequence': 354,
+    'sequence': 355,
     'summary': 'Pay website, customer portal and invoice links with ZaloPay: ZaloPay app, VietQR, ATM and card (Vietnam)',
     'description': " ",  # Non-empty string to avoid loading the README file.
     'author': 'M4X Solutions',

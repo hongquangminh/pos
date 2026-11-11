@@ -272,6 +272,21 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         self.assertEqual(young.state, 'pending')
         self.assertEqual(stale.state, 'cancel')
 
+    def test_cron_prefers_the_transfer_that_matches_the_amount(self):
+        first, last = (
+            self._create_casso_tx(code=code, reference=ref)
+            for code, ref in (('WEBFARST222', 'first'), ('WEBLAST2222', 'last')))
+        for tx in (first, last):
+            self._age(tx, minutes=10)
+        page = self._api_page(*(
+            self._api_transfer(code=code, amount=amount)
+            for code, amount in (('WEBFARST222', 20000), ('WEBFARST222', 2000),
+                                 ('WEBLAST2222', 2000), ('WEBLAST2222', 20000))))
+
+        with patch(SEND, autospec=True, return_value=page):
+            self.env['payment.transaction']._cron_casso_sync_pending()
+        self.assertEqual((first.state, last.state), ('done', 'done'))
+
     def test_cron_survives_the_provider_being_down(self):
         waiting, stale = (
             self._create_casso_tx(code=code, reference=ref)

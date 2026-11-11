@@ -229,3 +229,88 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')
         self.assertEqual(abandoned.state, 'cancel')
+
+    # --- refund ---------------------------------------------------------------
+
+    def _paid_source(self):
+        tx = self._create_zalopay_tx()
+        tx._set_done()
+        return tx
+
+    def _refund_answer(self, return_code=1, **values):
+        return {'return_code': return_code, 'return_message': 'x', 'sub_return_code': 1,
+                'sub_return_message': 'x', 'refund_id': 261110000099, **values}
+
+    def test_provider_and_method_support_partial_refunds(self):
+        self.assertEqual(self.zalopay.support_refund, 'partial')
+        self.assertEqual(self.env['payment.method'].browse(self.payment_method_id).support_refund, 'partial')
+
+    def test_refund_looks_up_the_trans_id_then_sends_a_signed_refund_and_waits(self):
+        source = self._paid_source()
+        with patch(SEND, side_effect=[self._query_answer(), self._refund_answer()]) as send:
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(send.call_args_list[0].args, ('POST', '/v2/query'))
+        self.assertEqual(send.call_args_list[1].args, ('POST', '/v2/refund'))
+        data = send.call_args_list[1].kwargs['data']
+        self.assertEqual((data['amount'], data['zp_trans_id']), (5000, 261110000012345))
+        self.assertRegex(data['m_refund_id'], rf'^\d{{6}}_{APP_ID}_\d+$')
+        self.assertEqual(data['m_refund_id'], refund.provider_reference)
+        self.assertEqual(data['mac'], utils.sign_refund(
+            APP_ID, data['zp_trans_id'], 5000, data['description'], data['timestamp'], KEY1))
+        # ZaloPay only says it received the request.
+        self.assertEqual((refund.operation, refund.amount, refund.state), ('refund', -5000, 'pending'))
+
+    def test_refused_refund_is_an_error_with_the_zalopay_message(self):
+        source = self._paid_source()
+        refused = self._refund_answer(2, sub_return_message='Refund expired')
+        with patch(SEND, side_effect=[self._query_answer(), refused]):
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(refund.state, 'error')
+        self.assertIn('Refund expired', refund.state_message)
+
+    def test_refund_of_an_order_zalopay_does_not_know_sends_nothing(self):
+        source = self._paid_source()
+        with patch(SEND, return_value=self._query_answer(2)) as send:
+            refund = source._refund(amount_to_refund=5000)
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(refund.state, 'error')
+
+    def test_sync_refund_sends_a_signed_query_and_closes_the_refund(self):
+        source = self._paid_source()
+        with patch(SEND, side_effect=[self._query_answer(), self._refund_answer()]):
+            refund = source._refund(amount_to_refund=5000)
+        for answer, state in (
+            (self._refund_answer(3), 'pending'),
+            (self._refund_answer(2, sub_return_code=-1), 'pending'),
+            (self._refund_answer(2, sub_return_code=-101), 'pending'),
+            (self._refund_answer(2, sub_return_code=-14, sub_return_message='bad amount'), 'error'),
+            (self._refund_answer(1), 'done'),
+        ):
+            refund.state = 'pending'
+            with patch(SEND, return_value=answer) as send:
+                refund._zalopay_sync_refund()
+            self.assertEqual(send.call_args.args, ('POST', '/v2/query_refund'))
+            data = send.call_args.kwargs['data']
+            self.assertEqual(data['mac'], utils.sign_query_refund(
+                APP_ID, refund.provider_reference, data['timestamp'], KEY1))
+            self.assertEqual(refund.state, state, answer)
+
+    def test_sync_refund_refuses_an_unusable_answer(self):
+        source = self._paid_source()
+        with patch(SEND, side_effect=[self._query_answer(), self._refund_answer()]):
+            refund = source._refund(amount_to_refund=5000)
+        with patch(SEND, return_value={'return_code': 7}), self.assertRaises(ValidationError):
+            refund._zalopay_sync_refund()
+
+    def test_cron_closes_pending_refunds_and_never_cancels_them(self):
+        source = self._paid_source()
+        with patch(SEND, side_effect=[self._query_answer(), self._refund_answer()]):
+            refund = source._refund(amount_to_refund=5000)
+        self._age(refund, 600)
+        with patch(SEND, return_value=self._refund_answer(3)) as send:
+            self.env['payment.transaction']._cron_zalopay_sync_pending()
+        self.assertEqual(send.call_args.args, ('POST', '/v2/query_refund'))
+        self.assertEqual(refund.state, 'pending')
+        with patch(SEND, return_value=self._refund_answer(1)):
+            self.env['payment.transaction']._cron_zalopay_sync_pending()
+        self.assertEqual(refund.state, 'done')
