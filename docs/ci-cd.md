@@ -33,10 +33,11 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
    - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`, `ODOO_PYTHON` (python của venv Odoo, ví dụ `/home/ubuntu/odoo-workspace/19.0/venv/bin/python`; deploy chạy `pip install -r requirements.txt` bằng nó trước `UPDATE_CMD`)
 5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của staging (service `odoo19e`, DB `dev-odoo-19-20261019`, user `ubuntu`):
    ```
-   /home/ubuntu/odoo-workspace/19.0/venv/bin/python /home/ubuntu/odoo-workspace/19.0/src/odoo-bin -c /home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf -d dev-odoo-19-20261019 -u pos_payment_vn_base,pos_payment_vn_payos --stop-after-init --no-http && sudo systemctl restart odoo19e
+   ODOO_PYTHON=/home/ubuntu/odoo-workspace/19.0/venv/bin/python ODOO_BIN=/home/ubuntu/odoo-workspace/19.0/src/odoo-bin ODOO_CONF=/home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf ODOO_DB=dev-odoo-19-20261019 bash deploy/odoo-update.sh && sudo systemctl restart odoo19e
    ```
+   `deploy/odoo-update.sh` (chạy trong thư mục clone, `deploy.sh` đã `cd` vào đó) lấy mọi thư mục có `__manifest__.py` làm danh sách module, hỏi DB module nào đã cài (`odoo-bin shell`), rồi chạy một lần Odoo với `-i` cho module chưa cài và `-u` cho module đã cài, `--stop-after-init --no-http` (không đụng cổng 8170 của service đang chạy). Thêm module mới không cần sửa `UPDATE_CMD`. Hai danh sách tách rời vì `-i` trên module đã cài sẽ nạp lại dữ liệu ở chế độ init.
    `--no-http` để tiến trình cập nhật không đụng cổng 8170 của service đang chạy. User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
-   Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
+   Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Đổi `UPDATE_CMD` sang script chỉ sau khi PR chứa `deploy/odoo-update.sh` đã merge (deploy checkout SHA rồi mới chạy lệnh, thiếu file thì lỗi và rollback code). Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
 
 Module không cần thư viện Python ngoài requirements của Odoo (QR sinh bằng `qrcode`). Nếu sau này thêm `requirements.txt` ở gốc repo, đặt `ODOO_PYTHON` để deploy chạy `pip install -r`; thiếu `ODOO_PYTHON` hoặc thiếu file thì deploy bỏ qua bước pip.
 
@@ -51,7 +52,7 @@ GIT_SSH_COMMAND="ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes" \
 git -C ~/odoo-workspace/19.0/extra-addons/pos config core.sshCommand "ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes"
 ```
 
-Sau đó thêm thư mục vào `addons_path`, restart Odoo, rồi cài hai module một lần (Apps, hoặc `odoo-bin -d <db> -i pos_payment_vn_base,pos_payment_vn_payos --stop-after-init`). `-u` trong `UPDATE_CMD` chỉ cập nhật module đã cài, không cài mới.
+Sau đó thêm thư mục vào `addons_path` và restart Odoo. Lần deploy đầu sẽ tự cài mọi module của repo (script phân biệt module chưa cài và đã cài), không cần cài tay.
 
 ## Chưa làm (có chủ đích)
 
@@ -59,4 +60,5 @@ Sau đó thêm thư mục vào `addons_path`, restart Odoo, rồi cài hai modul
 - pylint-odoo / eslint cho OWL: thêm khi codebase lớn hơn; ruff đủ cho giai đoạn này.
 - Tour/JS test của POS (cần Chrome headless): chưa có tour nào.
 - Backup DB trước `-u` trên production: nên làm trong `UPDATE_CMD` (`pg_dump`), tùy hạ tầng VPS.
+- Script cài mọi module mới của repo, cả trên production; nếu muốn bỏ module nào thì thêm danh sách loại trừ vào script.
 - Deploy dùng `-u` nên migration lỗi giữa chừng có thể để DB nửa vời; rollback của script chỉ hoàn code, không hoàn DB. Vì vậy cần backup ở trên.
