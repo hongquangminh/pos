@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.4
+
+### Added
+- `pos_payment_vn_base.vietqr` (static VietQR payload, payment code, memo matching) and `vn.payment.account._vn_static_qr()`, shared by the SePay and Casso adapters instead of two copies. No change in behaviour, stored QR payloads and payment codes.
+
 ## 19.0.1.1.3
 
 ### Changed

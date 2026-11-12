@@ -4,6 +4,8 @@ import requests
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
+from .. import vietqr
+
 
 class VnPaymentAccount(models.Model):
     """One receiving account (one store / one provider channel). Adapters add their own
@@ -92,6 +94,19 @@ class VnPaymentAccount(models.Model):
     def _parse_webhook(self, payload):
         """Return {'provider_ref': str, 'txn_id': str, 'amount': int} for a successful payment, else None."""
         return None
+
+    def _vn_static_qr(self, intent, bank_bic, account_number, prefix, memo_prefix=''):
+        """Give `intent` a static VietQR for adapters that only watch the bank account (SePay, Casso): a payment
+        code unique among this account's intents (`provider_ref`) carried in the transfer memo, the amount fixed
+        in the QR."""
+        Intent = self.env['vn.payment.intent'].sudo()
+        code = vietqr.new_code(prefix)
+        while Intent.search_count([('account_id', '=', self.id), ('provider_ref', '=', code)], limit=1):
+            code = vietqr.new_code(prefix)
+        intent.write({
+            'provider_ref': code,
+            'qr_code': vietqr.build_vietqr(bank_bic, account_number, intent.amount, f"{memo_prefix}{code}"),
+        })
 
     def _known_provider_ref(self, codes):
         """Of the codes read from a transfer memo, the one of a payment of this account (else the first)."""

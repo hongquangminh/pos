@@ -1,4 +1,4 @@
-"""SePay helpers. Pure functions, no Odoo import, so they can be tested alone.
+"""Static VietQR helpers shared by the SePay and Casso POS adapters. Pure functions, no Odoo import.
 
 - VietQR (NAPAS 247, EMVCo) payload: https://vietqr.io/ and EMV QRCPS merchant-presented mode.
 - Payment code: the memo the customer's bank app pre-fills; banks upper-case it and may add spaces or dashes.
@@ -47,7 +47,7 @@ def normalize(text) -> str:
 
 
 def find_codes(prefix: str, *texts) -> list[str]:
-    """Every payment code in the texts, in order (SePay `code`, then the raw `content`).
+    """Every payment code in the texts, in order (for example the provider's `code` field, then the raw memo).
 
     Overlapping matches count: a bank tag such as `MBVCB` can look like a prefix `MB` plus a code, so the
     caller keeps the code that belongs to one of its payments.

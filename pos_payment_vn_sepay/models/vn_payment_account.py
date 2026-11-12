@@ -6,9 +6,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 from odoo import _, api, fields, models
+from odoo.addons.pos_payment_vn_base import vietqr
 from odoo.exceptions import UserError, ValidationError
-
-from .. import utils
 
 # API v2 is the same on both sides, only the host and the token differ (a Test Mode token only works on the sandbox).
 SEPAY_API = {'live': 'https://userapi.sepay.vn/v2', 'test': 'https://userapi-sandbox.sepay.vn/v2'}
@@ -90,16 +89,9 @@ class VnPaymentAccount(models.Model):
             return super()._create_payment(intent)
         if not self.sepay_bank_id or not self.sepay_account_number:
             raise UserError(_("The SePay receiving account needs a bank and an account number."))
-        code = utils.new_code(self.sepay_code_prefix)
-        while self.env['vn.payment.intent'].sudo().search_count(
-                [('account_id', '=', self.id), ('provider_ref', '=', code)], limit=1):
-            code = utils.new_code(self.sepay_code_prefix)
-        intent.write({
-            'provider_ref': code,
-            'qr_code': utils.build_vietqr(
-                self.sepay_bank_id.bic, self.sepay_account_number, intent.amount,
-                f"SEVQR {code}" if self.sepay_sevqr else code),
-        })
+        self._vn_static_qr(
+            intent, self.sepay_bank_id.bic, self.sepay_account_number, self.sepay_code_prefix,
+            memo_prefix='SEVQR ' if self.sepay_sevqr else '')
 
     def _cancel_payment(self, intent):
         """A static QR cannot be cancelled at SePay. Look for the money first: if it is there the intent turns
@@ -119,7 +111,7 @@ class VnPaymentAccount(models.Model):
             return nothing
         since = fields.Datetime.to_datetime(intent.create_date) - QUERY_MARGIN
         for tx in self._vn_walk_once(since, self._sepay_walk):
-            codes = utils.find_codes(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
+            codes = vietqr.find_codes(self.sepay_code_prefix, tx.get('code'), tx.get('transaction_content'))
             if intent.provider_ref in codes and tx['amount_in'] > 0 \
                     and self._sepay_match(tx.get('va'), tx.get('account_number')):
                 # No `txn_id`: v2 ids are UUIDs, the webhook's are numbers. The webhook names the payment later.
@@ -155,7 +147,7 @@ class VnPaymentAccount(models.Model):
                 or not self._sepay_match(payload.get('subAccount'), payload.get('accountNumber')):
             return None
         code = self._known_provider_ref(
-            utils.find_codes(self.sepay_code_prefix, payload.get('code'), payload.get('content')))
+            vietqr.find_codes(self.sepay_code_prefix, payload.get('code'), payload.get('content')))
         if not code:
             return None
         return {

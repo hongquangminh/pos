@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Changed
+- The VietQR and payment-code helpers now come from `pos_payment_vn_base` 19.0.1.1.4 (update both apps together); SePay's own `utils.py` is removed. No change in behaviour, no data migration.
+
 ## 19.0.1.1.2
 
 ### Fixed
