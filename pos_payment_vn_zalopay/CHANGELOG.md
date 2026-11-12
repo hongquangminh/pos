@@ -1,10 +1,5 @@
 # Changelog
 
-## 19.0.1.1.1
-
-### Changed
-- Store page: screenshot of the ZaloPay payment method form. No code change.
-
 ## 19.0.1.1.0
 
 ### Added

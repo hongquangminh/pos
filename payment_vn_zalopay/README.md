@@ -2,7 +2,7 @@
 
 ZaloPay as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the ZaloPay payment gateway and pays there with the ZaloPay app, a NAPAS VietQR in any banking app, an ATM / bank account or a card (the methods depend on your ZaloPay contract).
 
-- Version: 19.0.1.1.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 

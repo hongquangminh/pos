@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: ZaloPay',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.1',
     'category': 'Accounting/Payment Providers',
     'sequence': 355,
     'summary': 'Pay website, customer portal and invoice links with ZaloPay: ZaloPay app, VietQR, ATM and card (Vietnam)',
