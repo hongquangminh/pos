@@ -2,7 +2,7 @@
 
 MoMo as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the MoMo payment page and pays from the MoMo e-wallet (QR scanned with the MoMo app on a computer, or the app opened by the page on a phone).
 
-- Version: 19.0.1.1.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
@@ -36,7 +36,7 @@ From your server to MoMo: the amount in dong, a generated order id, the Odoo ref
 
 - Not yet tested against the MoMo sandbox or a production account: the signatures and the message fields follow MoMo's official sample code, the HTTP 204 acknowledgement of the IPN and the `resultCode` meanings follow the MoMo documentation as far as it could be read (the documentation site could not be fetched when this module was written). Test one payment in the sandbox before production.
 - The answer of the query API is trusted without a signature check (like the PayOS status call).
-- Tested only with `requestType` `captureWallet` (MoMo wallet). Card and ATM payments through MoMo (`payWithMethod`) are not offered.
+- Tested only with `requestType` `captureWallet` (MoMo wallet), the default of the **Payment Type** field of the provider. `payWithATM` (domestic ATM card) and `payWithCC` (credit card) can be chosen there; MoMo must enable them for your partner code, and they are not tested yet.
 
 ## Disclaimer
 

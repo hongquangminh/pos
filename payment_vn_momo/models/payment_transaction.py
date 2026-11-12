@@ -39,7 +39,7 @@ class PaymentTransaction(models.Model):
             'orderInfo': f"Thanh toan {self.reference}",
             'redirectUrl': urls.urljoin(base_url, MomoController._return_url),
             'ipnUrl': urls.urljoin(base_url, MomoController._ipn_url),
-            'requestType': 'captureWallet',
+            'requestType': provider.momo_request_type,
             'extraData': '',
             'lang': 'vi' if lang in ('vi', '') else 'en',
         }

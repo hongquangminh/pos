@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.0
+
+### Added
+- **Payment Type** field on the MoMo provider: `captureWallet` (MoMo wallet, default, unchanged), `payWithATM` (domestic ATM card) or `payWithCC` (credit card). It is sent as the `requestType` of the create request; the IPN, the return page and the query cron work the same for every type. Card types are untested and need to be enabled by MoMo for the partner code.
+
 ## 19.0.1.1.3
 
 ### Fixed

@@ -62,6 +62,15 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         self.assertTrue(body['ipnUrl'].endswith(MomoController._ipn_url))
         self.assertEqual(body['signature'], utils.sign_create(body, ACCESS_KEY, SECRET_KEY))
 
+    def test_payment_type_of_the_provider_is_the_request_type(self):
+        self.momo.momo_request_type = 'payWithATM'
+        tx = self._create_transaction('redirect')
+        with patch(SEND, return_value=self._created()) as send:
+            tx._get_specific_rendering_values({})
+        body = send.call_args.kwargs['json']
+        self.assertEqual(body['requestType'], 'payWithATM')
+        self.assertEqual(body['signature'], utils.sign_create(body, ACCESS_KEY, SECRET_KEY))
+
     def test_redirect_form_is_a_get_form_that_keeps_the_query_of_the_momo_page(self):
         # A browser replaces the query string of a GET form's action with the form fields.
         tx = self._create_transaction('redirect')
