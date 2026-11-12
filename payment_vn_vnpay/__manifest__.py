@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: VNPay',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.3',
     'category': 'Accounting/Payment Providers',
     'sequence': 353,
     'summary': 'Pay website, customer portal and invoice links with VNPay: VNPAY-QR, domestic bank, international card (Vietnam)',

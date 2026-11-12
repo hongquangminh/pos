@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: PayOS',
-    'version': '19.0.1.0.4',
+    'version': '19.0.1.0.5',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': 'Pay website, customer portal and invoice links by VietQR bank transfer with PayOS (Vietnam)',
