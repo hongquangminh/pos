@@ -2,6 +2,8 @@
 
 Accountants no longer reconcile QR transfers by hand. A paid QR payment (PayOS, SePay, Casso) is matched with the bank statement line of the same transfer, and that line is reconciled with the payment the POS session booked on the outstanding account when it was closed.
 
+- Version: 19.0.1.0.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+
 ## How it works
 
 1. The customer's transfer carries a unique memo code (SePay/Casso: `POS` + random code; PayOS: `POS` + the last 6 digits of the order code). The bank feed or statement import turns the transfer into an `account.bank.statement.line` whose label contains that code.
