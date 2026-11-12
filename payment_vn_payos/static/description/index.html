@@ -42,8 +42,8 @@
             <li>Press <b>Register Webhook</b> (needs a public HTTPS <code>web.base.url</code>).</li>
             <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
         </ol>
-        <p>At checkout the customer chooses PayOS in the payment form and is sent to the PayOS payment page; the order is confirmed when PayOS reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
-        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="PayOS in the checkout payment form"/>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses PayOS and is sent to the PayOS payment page; the order is confirmed when PayOS reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="PayOS at the payment step of the eCommerce checkout"/>
         <p>A PayOS channel has a single webhook URL: use a channel of its own, not the one used by a POS integration.</p>
         <h3>External service and data</h3>
         <p>Requires a PayOS merchant account. The module sends to PayOS, from your Odoo server, the amount in VND, a generated order code, a short description (the end of the order reference) and your website's return URL. No customer personal data is sent. PayOS does not offer a sandbox, so test with a small real amount.</p>
