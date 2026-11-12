@@ -99,6 +99,7 @@ class VnPaymentAccount(models.Model):
         """Give `intent` a static VietQR for adapters that only watch the bank account (SePay, Casso): a payment
         code unique among this account's intents (`provider_ref`) carried in the transfer memo, the amount fixed
         in the QR."""
+        self.ensure_one()
         Intent = self.env['vn.payment.intent'].sudo()
         code = vietqr.new_code(prefix)
         while Intent.search_count([('account_id', '=', self.id), ('provider_ref', '=', code)], limit=1):
