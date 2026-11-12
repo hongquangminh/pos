@@ -97,6 +97,22 @@ class TestBaseRefund(TransactionCase):
             self.env['vn.payment.refund'].with_user(self.cashier).pos_refund_manual(refund.id)
         self.assertEqual(refund.state, 'failed')  # `manual` would count as money sent and block a real refund
 
+    def test_a_cashier_off_the_user_list_cannot_refund_or_mark_a_refund_by_hand(self):
+        order, intent = self._paid_order()
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        refund.state = 'failed'
+        cashier_b = new_test_user(self.env, 'vn_refund_cashier_b', groups='point_of_sale.group_pos_user')
+        self.account.user_ids = cashier_b
+        self.calls.clear()
+        with self.assertRaises(AccessError):
+            self._refund(order, uuid='ref-line-2')
+        with self.assertRaises(AccessError):
+            self.env['vn.payment.refund'].with_user(self.cashier).pos_refund_manual(refund.id)
+        self.assertEqual(refund.state, 'failed')
+        self.assertFalse(self.calls)
+        manager = new_test_user(self.env, 'vn_refund_manager_b', groups='point_of_sale.group_pos_manager')
+        self.assertFalse(self.env['vn.payment.refund'].with_user(manager).search([('id', '=', refund.id)]))
+
     def test_a_non_pos_user_cannot_refund_or_mark_a_refund_by_hand(self):
         order, intent = self._paid_order()
         refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])

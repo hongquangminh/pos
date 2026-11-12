@@ -139,6 +139,45 @@ class TestBasePosRpc(TransactionCase):
             self.env['vn.payment.intent'].with_user(self.cashier).pos_cancel_line(self.other_config.id, 'line-b')
         self.assertEqual(intent.state, 'pending')
 
+    # --- another store of the same company ---------------------------------------
+    # Odoo's rules only separate companies; the user list of an account is what separates two stores of one company.
+
+    def _restrict_to(self, *users):
+        self.account.user_ids = [(6, 0, [u.id for u in users])]
+
+    def test_a_cashier_off_the_user_list_cannot_use_the_account(self):
+        intent = self._intent('pending')
+        self._restrict_to(new_test_user(self.env, 'vn_cashier_b', groups='point_of_sale.group_pos_user'))
+        Intent = self.env['vn.payment.intent'].with_user(self.cashier)
+        for rpc, args in ((Intent.pos_get_state, (intent.id,)), (Intent.pos_cancel, (intent.id,)),
+                          (Intent.pos_check, (intent.id,)), (Intent.pos_cancel_line, (self.config.id, 'line-1')),
+                          (Intent.pos_create, (self.method.id, self.config.id, 'line-2', 'order-2', 'Order 2', 2000))):
+            with self.subTest(rpc=rpc.__name__), self.assertRaises(AccessError):
+                rpc(*args)
+        self.assertEqual(intent.state, 'pending')
+        self.assertEqual(self.env['vn.payment.intent'].search_count([('pos_line_uuid', '=', 'line-2')]), 0)
+
+    def test_a_cashier_on_the_user_list_and_an_administrator_can_use_the_account(self):
+        intent = self._intent('pending', uuid='line-1')
+        admin = new_test_user(self.env, 'vn_admin', groups='base.group_system,point_of_sale.group_pos_user')
+        self._restrict_to(self.cashier)
+        for user in (self.cashier, admin):
+            self.assertEqual(self.env['vn.payment.intent'].with_user(user).pos_get_state(intent.id)['id'], intent.id)
+
+    def test_the_user_list_limits_what_a_pos_manager_sees_but_not_an_administrator(self):
+        manager = new_test_user(self.env, 'vn_manager_b', groups='point_of_sale.group_pos_manager')
+        admin = new_test_user(self.env, 'vn_admin_b', groups='base.group_system,point_of_sale.group_pos_manager')
+        intent = self._intent()
+        for user in (manager, admin):  # no list: every POS user of the company
+            self.assertTrue(self.env['vn.payment.intent'].with_user(user).search([('id', '=', intent.id)]))
+        self._restrict_to(self.cashier)
+        for model, record in (('vn.payment.account', self.account), ('vn.payment.intent', intent)):
+            with self.subTest(model=model):
+                self.assertFalse(self.env[model].with_user(manager).search([('id', '=', record.id)]))
+                self.assertTrue(self.env[model].with_user(admin).search([('id', '=', record.id)]))
+        self._restrict_to(manager)
+        self.assertTrue(self.env['vn.payment.account'].with_user(manager).search([('id', '=', self.account.id)]))
+
     def test_a_non_pos_user_cannot_use_any_rpc(self):
         intent = self._intent('pending')
         portal = new_test_user(self.env, 'vn_not_pos', groups='base.group_user')

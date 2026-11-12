@@ -67,6 +67,7 @@ class VnPaymentRefund(models.Model):
         account = method.vn_payment_account_id
         if method.use_payment_terminal != 'vn_qr' or not account:
             raise UserError(_("This payment method is not configured for Vietnam QR."))
+        account._vn_check_user()
         amount = int(round(amount))
         if amount <= 0:
             raise UserError(_("The amount to refund must be positive."))
@@ -110,6 +111,7 @@ class VnPaymentRefund(models.Model):
         self.env['vn.payment.intent']._check_pos_user()
         refund = self.sudo().browse(refund_id).exists()
         refund.config_id.with_user(self.env.user).check_access('read')
+        refund.account_id._vn_check_user()
         if refund.state == 'failed':
             refund.state = 'manual'
         return True

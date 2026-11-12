@@ -76,6 +76,7 @@ class VnPaymentIntent(models.Model):
         account = method.vn_payment_account_id
         if method.use_payment_terminal != 'vn_qr' or not account:
             raise UserError(_("This payment method is not configured for Vietnam QR."))
+        account._vn_check_user()
         if config.currency_id.name != 'VND':
             raise UserError(_("Vietnam QR payments require the Point of Sale currency to be VND."))
         amount = int(round(amount))
@@ -112,6 +113,7 @@ class VnPaymentIntent(models.Model):
         if not intent:
             raise UserError(_("Payment not found."))
         intent.config_id.with_user(self.env.user).check_access('read')
+        intent.account_id._vn_check_user()
         return intent._pos_payload()
 
     @api.model
@@ -126,6 +128,7 @@ class VnPaymentIntent(models.Model):
         self._check_pos_user()
         self.env['pos.config'].browse(config_id).check_access('read')
         line = [('config_id', '=', config_id), ('pos_line_uuid', '=', line_uuid)]
+        self.sudo().search(line).account_id._vn_check_user()
         self.sudo().search(line + [('state', '=', 'pending')])._cancel()
         # False when the customer paid (before or during the cancel): the client must keep the line.
         return not self.sudo().search_count(line + [('state', '=', 'paid')])
