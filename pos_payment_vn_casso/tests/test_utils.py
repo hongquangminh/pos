@@ -46,11 +46,3 @@ class TestCassoUtils(BaseCase):
         expected = hmac.new(b'k', message.encode(), hashlib.sha512).hexdigest()
         payload = {'error': 0, 'data': {'description': 'Nguyễn Văn A'}}
         self.assertEqual(utils.casso_signature('k', '1', payload), expected)
-
-    def test_payment_code_helpers(self):
-        self.assertRegex(utils.new_code('POS'), r'^POS[A-HJ-NP-Z2-9]{8}$')
-        self.assertEqual(utils.find_codes('POS', 'FT24 pos-abcd 2345 chuyen tien'), ['POSABCD2345'])
-        self.assertEqual(utils.find_codes('POS', 'DH12345678', 'POSABC', None), [])
-        # Prefix `MB`, memo of an MB Bank transfer: `MBVCB` + the bank's number comes before our code.
-        self.assertEqual(utils.find_codes('MB', 'MBVCB.7712345678.MBK7Q2M9XW.chuyen tien'), ['MBK7Q2M9XW'])
-        self.assertEqual(utils.find_codes('MB', 'MBVCB.NNNNNNNN.MBK7Q2M9XW'), ['MBVCBNNNNN', 'MBK7Q2M9XW'])

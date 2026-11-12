@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from odoo import _, api, fields, models
+from odoo.addons.pos_payment_vn_base import vietqr
 from odoo.exceptions import UserError, ValidationError
 
 from .. import utils
@@ -76,14 +77,7 @@ class VnPaymentAccount(models.Model):
             return super()._create_payment(intent)
         if not self.casso_bank_id or not self.casso_account_number:
             raise UserError(_("The Casso receiving account needs a bank and an account number."))
-        code = utils.new_code(self.casso_code_prefix)
-        while self.env['vn.payment.intent'].sudo().search_count(
-                [('account_id', '=', self.id), ('provider_ref', '=', code)], limit=1):
-            code = utils.new_code(self.casso_code_prefix)
-        intent.write({
-            'provider_ref': code,
-            'qr_code': utils.build_vietqr(self.casso_bank_id.bic, self.casso_account_number, intent.amount, code),
-        })
+        self._vn_static_qr(intent, self.casso_bank_id.bic, self.casso_account_number, self.casso_code_prefix)
 
     def _cancel_payment(self, intent):
         """A static QR cannot be cancelled at Casso. Look for the money first: if it is there the intent turns
@@ -104,7 +98,7 @@ class VnPaymentAccount(models.Model):
         since = fields.Datetime.to_datetime(intent.create_date) - QUERY_MARGIN
         for tx in self._vn_walk_once(since, self._casso_walk):
             if (tx.get('amount') or 0) > 0 \
-                    and intent.provider_ref in utils.find_codes(self.casso_code_prefix, tx.get('description')) \
+                    and intent.provider_ref in vietqr.find_codes(self.casso_code_prefix, tx.get('description')) \
                     and self._casso_match(tx.get('bankSubAccId'), tx.get('virtualAccount')):
                 # No `txn_id`: the docs do not say the API `id` equals the webhook `id`. The webhook names it later.
                 return {'paid': True, 'amount': int(tx['amount']), 'txn_id': None, 'cancelled': False}
@@ -139,7 +133,7 @@ class VnPaymentAccount(models.Model):
                 or not self._casso_match(tx.get('accountNumber'), tx.get('virtualAccountNumber')):
             return None
         amount = int(round(float(tx.get('amount') or 0)))
-        code = self._known_provider_ref(utils.find_codes(self.casso_code_prefix, tx.get('description')))
+        code = self._known_provider_ref(vietqr.find_codes(self.casso_code_prefix, tx.get('description')))
         if amount <= 0 or not code:
             return None
         return {'provider_ref': code, 'txn_id': str(tx['id']), 'amount': amount}

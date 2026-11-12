@@ -1,18 +1,19 @@
 """Fail when copies of the same helper drift apart.
 
-Each provider ships a POS adapter and a website provider as separate apps, so both carry their own `utils.py`; the
-VietQR helpers are also copied between SePay and Casso. Only names present in both files are compared, ignoring
-docstrings and comments, so a helper that exists on one side only is fine.
+Each provider ships a POS adapter and a website provider as separate apps, so both carry their own `utils.py`. The
+static VietQR helpers of SePay and Casso live once in `pos_payment_vn_base/vietqr.py` (the POS adapters depend on
+the base) and are copied by the two website providers, which must not depend on it. Only names present in both
+files are compared, ignoring docstrings and comments, so a helper that exists on one side only is fine.
 """
 import ast
 import sys
 from pathlib import Path
 
 PROVIDERS = ('casso', 'momo', 'payos', 'sepay', 'vnpay', 'zalopay')
-VIETQR = ('crc16_ccitt', '_tlv', 'build_vietqr', 'new_code')
+VIETQR = ('CODE_LENGTH', 'CODE_ALPHABET', 'crc16_ccitt', '_tlv', 'build_vietqr', 'new_code', 'normalize', 'find_codes')
 # (label, files, only these names or None for every name the files share)
 GROUPS = [(f'{p} POS/website', [f'pos_payment_vn_{p}/utils.py', f'payment_vn_{p}/utils.py'], None) for p in PROVIDERS]
-VIETQR_FILES = [f'{prefix}_{p}/utils.py' for p in ('sepay', 'casso') for prefix in ('pos_payment_vn', 'payment_vn')]
+VIETQR_FILES = ['pos_payment_vn_base/vietqr.py', 'payment_vn_sepay/utils.py', 'payment_vn_casso/utils.py']
 GROUPS.append(('VietQR helpers', VIETQR_FILES, VIETQR))
 
 

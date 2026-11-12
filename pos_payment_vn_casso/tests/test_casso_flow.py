@@ -3,6 +3,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 from lxml import etree
+from odoo.addons.pos_payment_vn_base import vietqr
 from odoo.addons.pos_payment_vn_casso import utils
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
@@ -63,7 +64,7 @@ class TestCassoFlow(HttpCase):
             'account_id': self.account.id, 'config_id': self.config.id, 'amount': 15000})
         self.account._create_payment(intent)
         self.assertRegex(intent.provider_ref, r'^POS[A-HJ-NP-Z2-9]{8}$')
-        self.assertEqual(intent.qr_code[-4:], utils.crc16_ccitt(intent.qr_code[:-4]))
+        self.assertEqual(intent.qr_code[-4:], vietqr.crc16_ccitt(intent.qr_code[:-4]))
         self.assertIn(intent.provider_ref, intent.qr_code)
         self.assertIn('540515000', intent.qr_code)
 

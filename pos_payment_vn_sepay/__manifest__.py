@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: SePay',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.3',
     'category': 'Sales/Point of Sale',
     'summary': 'SePay adapter for POS Vietnam QR Pay',
     'author': 'M4X Solutions',
