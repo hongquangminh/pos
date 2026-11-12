@@ -13,7 +13,6 @@ from odoo.tests import tagged
 from odoo.tools import file_path, mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
-LOG = 'odoo.addons.payment.models.payment_transaction.PaymentTransaction._log_message_on_linked_documents'
 
 
 @tagged('post_install', '-at_install')
@@ -212,7 +211,8 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
     def test_webhook_replay_changes_nothing_but_leaves_a_note_on_the_order(self):
         tx = self._create_sepay_tx()
         self._post_webhook()
-        with patch(LOG, autospec=True) as log:
+        # the registry class: `sale` overrides the method, so patching the one of `payment` would miss
+        with patch.object(type(tx), '_log_message_on_linked_documents', autospec=True) as log:
             self._post_webhook()
         self.assertEqual(tx.state, 'done')
         log.assert_called_once()
