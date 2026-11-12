@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.2
+
+### Changed
+- Code tidy-up, no change in behaviour: the unused `_logger` is removed from `models/payment_provider.py`.
+
 ## 19.0.1.1.1
 
 ### Security

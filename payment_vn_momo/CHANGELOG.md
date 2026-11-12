@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.2
+
+### Changed
+- Code tidy-up, no change in behaviour: the unused `_logger` is removed from `models/payment_provider.py`.
+- Comment in `const.py` now says where the 15-minute page lifetime comes from and why the link window is 60 minutes.
+
 ## 19.0.1.1.1
 
 ### Security

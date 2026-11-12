@@ -3,8 +3,8 @@
 - VietQR (NAPAS 247, EMVCo) payload: https://vietqr.io/ and EMV QRCPS merchant-presented mode.
 - Payment code: the memo the customer's bank app pre-fills; banks upper-case it and may add spaces or dashes.
 
-Same code as `pos_payment_vn_sepay.utils` on purpose: the two apps are sold separately and must not depend on
-each other; `tests/test_utils.py` holds the same vectors.
+The VietQR helpers are a copy of `pos_payment_vn_base/vietqr.py` on purpose: the two apps are sold separately and
+must not depend on each other; `tests/test_utils.py` holds the same vectors.
 """
 import re
 import secrets

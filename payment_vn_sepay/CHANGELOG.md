@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Changed
+- Code tidy-up, no change in behaviour: the unused `_logger` is removed from `models/payment_provider.py`.
+- Docstring of `utils.py` points to `pos_payment_vn_base/vietqr.py`, where the VietQR helpers now live.
+
 ## 19.0.1.1.2
 
 ### Fixed
