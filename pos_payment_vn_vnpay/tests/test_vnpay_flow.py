@@ -177,6 +177,88 @@ class TestVnpayFlow(HttpCase):
                                  headers={'Content-Type': 'application/json'})
         self.assertEqual(response.status_code, 401)
 
+    def _intents(self, intent):
+        """Every intent row of the payment: a second transfer on the same link is a row of its own."""
+        return self.env['vn.payment.intent'].search([('provider_ref', '=like', f'{intent.provider_ref}%')])
+
+    def test_ipn_without_a_hash_or_a_reference_is_refused(self):
+        intent = self._new_intent()
+        data = self._result(intent)
+        with self.assertLogs(CONTROLLER, 'WARNING'):
+            self.assertEqual(self._ipn({k: v for k, v in data.items() if k != 'vnp_SecureHash'}), '97')
+        self.assertEqual(self._ipn({k: v for k, v in data.items() if k != 'vnp_TxnRef'}), '01')
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'pending')
+
+    def test_ipn_hash_in_capitals_is_accepted(self):
+        intent = self._new_intent()
+        data = self._result(intent)
+        data['vnp_SecureHash'] = data['vnp_SecureHash'].upper()
+        self.assertEqual(self._ipn(data), '00')
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'paid')
+
+    def test_ipn_signed_with_another_stores_secret_is_refused(self):
+        other = self.env['vn.payment.account'].create({
+            'name': 'Store B', 'provider': 'vnpay', 'vnpay_tmn_code': 'OTHERTMN', 'vnpay_hash_secret': 'OTHERSECRET',
+        })
+        intent = self._new_intent()
+        data = self._result(intent, vnp_TmnCode='OTHERTMN')
+        data['vnp_SecureHash'] = utils.sign(data, other.vnpay_hash_secret)
+        with self.assertLogs(CONTROLLER, 'WARNING'):
+            self.assertEqual(self._ipn(data), '97')
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'pending')
+
+    def test_ipn_replay_of_a_mismatch_adds_no_row(self):
+        intent = self._new_intent()
+        data = self._result(intent, vnp_Amount='100000')
+        self.assertEqual(self._ipn(data), '00')
+        self.assertEqual(self._ipn(data), '00')
+        self.assertEqual(self._intents(intent), intent)
+
+    def test_ipn_of_a_second_transaction_is_kept_apart_and_not_duplicated(self):
+        intent = self._new_intent()
+        self.assertEqual(self._ipn(self._result(intent)), '00')
+        second = self._result(intent, vnp_TransactionNo='14123499')
+        self.assertEqual(self._ipn(second), '00')
+        self.assertEqual(self._ipn(second), '00')
+        extra = self._intents(intent) - intent
+        self.assertEqual((extra.state, extra.provider_txn_id, extra.paid_amount), ('mismatch', '14123499', 2000))
+        intent.invalidate_recordset()
+        self.assertEqual((intent.state, intent.provider_txn_id), ('paid', '14123456'))
+
+    def test_ipn_after_the_cashier_cancelled_keeps_the_money_visible(self):
+        intent = self._new_intent()
+        intent._cancel()
+        self.assertEqual(self._ipn(self._result(intent)), '00')
+        intent.invalidate_recordset()
+        self.assertEqual((intent.state, intent.paid_amount, intent.provider_txn_id), ('mismatch', 2000, '14123456'))
+
+    def test_failed_ipn_never_reopens_a_paid_intent(self):
+        intent = self._new_intent()
+        self._ipn(self._result(intent))
+        self.assertEqual(self._ipn(self._result(intent, response_code='24', status='02')), '00')
+        intent.invalidate_recordset()
+        self.assertEqual((intent.state, intent.paid_amount), ('paid', 2000))
+
+    def test_ipn_response_and_transaction_status_must_both_say_paid(self):
+        intent = self._new_intent()
+        self._ipn(self._result(intent, response_code='00', status='01'))
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'pending')
+        self._ipn(self._result(intent, response_code='00', status='02'))
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'cancelled')
+
+    def test_ipn_then_return_then_query_is_one_payment(self):
+        intent = self._new_intent()
+        self.assertEqual(self._ipn(self._result(intent)), '00')
+        self.url_open('/vn_pay/vnpay/return', params=self._result(intent))
+        self._query(intent, self._query_answer(intent))
+        self.assertEqual(self._intents(intent), intent)
+        self.assertEqual((intent.state, intent.paid_amount), ('paid', 2000))
+
     # --- querydr --------------------------------------------------------------
 
     def _query(self, intent, answer):
@@ -222,3 +304,69 @@ class TestVnpayFlow(HttpCase):
             intent._apply_query()
         with patch(POST, return_value=FakeResponse(ValueError('html'), text='<html>')), self.assertRaises(UserError):
             intent._apply_query()
+
+    def test_query_goes_to_the_account_api_url(self):
+        intent = self._new_intent()
+        with patch(POST, return_value=FakeResponse(self._query_answer(intent))) as post:
+            intent._apply_query()
+        self.assertEqual(post.call_args.args[0], 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction')
+        self.assertEqual(post.call_args.kwargs['timeout'], 10)
+        body = post.call_args.kwargs['json']
+        self.assertEqual((body['vnp_Command'], body['vnp_TmnCode'], body['vnp_TxnRef']),
+                         ('querydr', TMN_CODE, intent.provider_ref))
+        self.account.write({'vnpay_sandbox': False, 'vnpay_api_url': 'https://example.test/api'})
+        with patch(POST, return_value=FakeResponse({'vnp_ResponseCode': '91'})) as post:
+            self._new_intent()._apply_query()
+        self.assertEqual(post.call_args.args[0], 'https://example.test/api')
+
+    def test_query_with_another_amount_needs_a_person(self):
+        intent = self._new_intent()
+        self._query(intent, self._query_answer(intent, vnp_Amount='100000'))
+        self.assertEqual((intent.state, intent.paid_amount), ('mismatch', 1000))
+
+    def test_query_answer_for_another_terminal_or_without_a_hash_is_refused(self):
+        intent = self._new_intent()
+        other = self._query_answer(intent)
+        other['vnp_SecureHash'] = utils.sign_query_response(other, 'OTHERTMN', SECRET)
+        unsigned = {k: v for k, v in self._query_answer(intent).items() if k != 'vnp_SecureHash'}
+        for answer in (other, unsigned):
+            with patch(POST, return_value=FakeResponse(answer)), self.assertRaises(UserError):
+                intent._apply_query()
+        intent.invalidate_recordset()
+        self.assertEqual(intent.state, 'pending')
+
+    def test_query_answer_that_is_not_an_object_is_an_error(self):
+        intent = self._new_intent()
+        with patch(POST, return_value=FakeResponse([])), self.assertRaises(UserError):
+            intent._apply_query()
+
+    def test_query_then_ipn_is_one_payment(self):
+        intent = self._new_intent()
+        self._query(intent, self._query_answer(intent))
+        self.assertEqual(self._ipn(self._result(intent)), '02')
+        self.assertEqual(self._intents(intent), intent)
+        self.assertEqual((intent.state, intent.provider_txn_id), ('paid', '14123456'))
+
+    # --- polling cron (lost IPN) ----------------------------------------------
+
+    def test_cron_finds_a_payment_whose_ipn_was_lost(self):
+        intent = self._new_intent()
+        with patch(POST, return_value=FakeResponse(self._query_answer(intent))):
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual((intent.state, intent.paid_amount), ('paid', 2000))
+
+    def test_cron_finds_money_that_came_after_the_cashier_cancelled(self):
+        intent = self._new_intent()
+        intent._cancel()
+        intent.last_checked = False  # the cron waits a while before asking about a closed intent
+        with patch(POST, return_value=FakeResponse(self._query_answer(intent))):
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual((intent.state, intent.paid_amount), ('mismatch', 2000))
+
+    def test_cron_survives_vnpay_being_down(self):
+        import requests
+        intent = self._new_intent()
+        with patch(POST, side_effect=requests.ConnectionError('down')), \
+                self.assertLogs('odoo.addons.pos_payment_vn_base.models.vn_payment_intent', 'WARNING'):
+            self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(intent.state, 'pending')
