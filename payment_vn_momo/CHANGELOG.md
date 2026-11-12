@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Fixed
+- The customer was sent to the MoMo payment page without its token: the page address returned by MoMo carries a query (`?t=...&s=...`), and the checkout form (a GET form) dropped it. The query now travels as hidden form fields. Found on a first payment against the MoMo sandbox.
+
 ## 19.0.1.1.2
 
 ### Changed

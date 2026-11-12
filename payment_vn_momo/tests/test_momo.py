@@ -13,7 +13,8 @@ SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_re
 PAYMENT_TX = 'odoo.addons.payment.models.payment_transaction'
 MOMO_TX = 'odoo.addons.payment_vn_momo.models.payment_transaction'
 MOMO_CTRL = 'odoo.addons.payment_vn_momo.controllers.main'
-PAY_URL = 'https://test-payment.momo.vn/v2/gateway/pay?t=1'
+PAY_PAGE = 'https://test-payment.momo.vn/v2/gateway/pay'
+PAY_URL = f'{PAY_PAGE}?t=abc%3D&s=1'
 
 
 @tagged('post_install', '-at_install')
@@ -52,7 +53,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         method, endpoint = send.call_args.args
         body = send.call_args.kwargs['json']
         self.assertEqual((method, endpoint), ('POST', const.CREATE_ENDPOINT))
-        self.assertEqual(values, {'api_url': PAY_URL})
+        self.assertEqual(values, {'api_url': PAY_PAGE, 'params': {'t': 'abc=', 's': '1'}})
         self.assertEqual(tx.provider_reference, body['orderId'])
         self.assertEqual(
             (body['amount'], body['partnerCode'], body['requestType']), ('20000', PARTNER_CODE, 'captureWallet'))
@@ -61,12 +62,16 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         self.assertTrue(body['ipnUrl'].endswith(MomoController._ipn_url))
         self.assertEqual(body['signature'], utils.sign_create(body, ACCESS_KEY, SECRET_KEY))
 
-    def test_redirect_form_is_a_get_form_to_the_momo_page(self):
+    def test_redirect_form_is_a_get_form_that_keeps_the_query_of_the_momo_page(self):
+        # A browser replaces the query string of a GET form's action with the form fields.
         tx = self._create_transaction('redirect')
         with patch(SEND, return_value=self._created()):
             html = tx._get_processing_values()['redirect_form_html']
         self.assertIn('method="get"', html)
-        self.assertIn(f'action="{PAY_URL}"', html)
+        self.assertIn(f'action="{PAY_PAGE}"', html)
+        self.assertIn('name="t"', html)
+        self.assertIn('value="abc="', html)
+        self.assertIn('name="s"', html)
 
     @mute_logger(PAYMENT_TX)
     def test_momo_refusing_the_payment_is_an_error_on_the_transaction(self):
