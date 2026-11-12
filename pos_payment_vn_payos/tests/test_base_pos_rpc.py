@@ -102,6 +102,53 @@ class TestBasePosRpc(TransactionCase):
         intent._notify_pos()
         self.assertEqual(sent, [('VN_PAYMENT_UPDATE', {'id': intent.id, 'pm_id': self.method.id})])
 
+    # --- another store -----------------------------------------------------------
+    # A store is a company here: the stock record rule on pos.config is what keeps a cashier of one store out of the
+    # configs of another, and every RPC must check it as the caller before it switches to sudo().
+
+    def _other_store_intent(self, state='pending'):
+        account = self.env['vn.payment.account'].create({
+            'name': 'Store B', 'provider': 'payos', 'company_id': self.other_company.id,
+            'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': 'key',
+        })
+        return self.env['vn.payment.intent'].create({
+            'account_id': account.id, 'config_id': self.other_config.id, 'pos_line_uuid': 'line-b',
+            'amount': 2000, 'state': state, 'provider_ref': 'ref-b',
+        })
+
+    def test_a_cashier_cancels_a_payment_of_their_own_store(self):
+        # The control of the tests below: the same calls work on a store the cashier can access.
+        intent = self._intent('pending')
+        result = self.env['vn.payment.intent'].with_user(self.cashier).pos_cancel(intent.id)
+        self.assertEqual((result['state'], intent.state), ('cancelled', 'cancelled'))
+
+    def test_a_cashier_cannot_read_cancel_or_check_a_payment_of_another_store(self):
+        intent = self._other_store_intent()
+        queried = []
+        self.patch(self.env.registry['vn.payment.account'], '_query_payment', lambda account, i: queried.append(i.id))
+        Intent = self.env['vn.payment.intent'].with_user(self.cashier)
+        for rpc in (Intent.pos_get_state, Intent.pos_cancel, Intent.pos_check):
+            with self.subTest(rpc=rpc.__name__), self.assertRaises(AccessError):
+                rpc(intent.id)
+        self.assertEqual(intent.state, 'pending')
+        self.assertFalse(queried)  # the provider of the other store was not even asked
+
+    def test_a_cashier_cannot_cancel_a_line_of_another_store(self):
+        intent = self._other_store_intent()
+        with self.assertRaises(AccessError):
+            self.env['vn.payment.intent'].with_user(self.cashier).pos_cancel_line(self.other_config.id, 'line-b')
+        self.assertEqual(intent.state, 'pending')
+
+    def test_a_non_pos_user_cannot_use_any_rpc(self):
+        intent = self._intent('pending')
+        portal = new_test_user(self.env, 'vn_not_pos', groups='base.group_user')
+        Intent = self.env['vn.payment.intent'].with_user(portal)
+        for rpc, args in ((Intent.pos_get_state, (intent.id,)), (Intent.pos_cancel, (intent.id,)),
+                          (Intent.pos_check, (intent.id,)), (Intent.pos_cancel_line, (self.config.id, 'line-1'))):
+            with self.subTest(rpc=rpc.__name__), self.assertRaises(AccessError):
+                rpc(*args)
+        self.assertEqual(intent.state, 'pending')
+
     # --- pos_cancel_line --------------------------------------------------------
 
     def test_cancel_line_keeps_a_paid_line(self):
