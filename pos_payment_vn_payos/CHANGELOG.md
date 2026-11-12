@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.5
+
+### Changed
+- When `pos_payment_vn_base` on the server is older than 19.0.1.1.0, Odoo now stops loading this app with a message that names the version to update to, instead of a bare `ImportError`. Update the base app with this one.
+
 ## 19.0.1.0.4
 
 ### Fixed
