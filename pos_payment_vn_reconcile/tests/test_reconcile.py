@@ -1,3 +1,6 @@
+from datetime import timedelta
+from unittest.mock import patch
+
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
@@ -36,9 +39,10 @@ class TestReconcile(TransactionCase):
             'provider_ref': ref,
         })
 
-    def _statement_line(self, label, amount=2000):
+    def _statement_line(self, label, amount=2000, days=0):
         return self.env['account.bank.statement.line'].create({
-            'journal_id': self.journal.id, 'amount': amount, 'payment_ref': label, 'date': fields.Date.today(),
+            'journal_id': self.journal.id, 'amount': amount, 'payment_ref': label,
+            'date': fields.Date.today() + timedelta(days=days),
         })
 
     def _close_session_payment(self, amount):
@@ -96,3 +100,28 @@ class TestReconcile(TransactionCase):
         self._close_session_payment(4000)
         self.assertEqual((first | second)._reconcile_statements(), 1)
         self.assertEqual(len((first | second).statement_line_id), 1)
+
+    def test_a_line_posted_days_later_is_another_payment_with_a_recycled_code(self):
+        intent = self._intent()
+        self._statement_line(CODE, days=3)
+        self._close_session_payment(2000)
+        self.assertEqual(intent._reconcile_statements(), 0)
+        st_line = self._statement_line(CODE, days=1)
+        self.assertEqual(intent._reconcile_statements(), 1)
+        self.assertEqual(intent.statement_line_id, st_line)
+
+    def test_a_provider_that_does_not_pay_by_transfer_has_no_key(self):
+        intent = self._intent()
+        self.assertEqual(self.account._statement_keys(intent), [CODE])
+        with patch('odoo.addons.pos_payment_vn_reconcile.models.vn_payment_account.BANK_TRANSFER_PROVIDERS', ()):
+            self.assertEqual(self.account._statement_keys(intent), [])
+
+    def test_cron_skips_a_journal_without_an_open_statement_line(self):
+        intent = self._intent()
+        self._close_session_payment(2000)
+        with patch.object(type(intent), '_reconcile_statements', autospec=True) as reconcile:
+            intent._cron_reconcile_statements()
+            self.assertFalse(reconcile.call_args.args[0])
+            self._statement_line(CODE)
+            intent._cron_reconcile_statements()
+            self.assertEqual(reconcile.call_args.args[0], intent)
