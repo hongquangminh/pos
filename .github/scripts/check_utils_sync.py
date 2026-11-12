@@ -32,6 +32,10 @@ def definitions(path):
 
 def main():
     failures = []
+    # The checkout test helper is copied verbatim into every website provider (they must not depend on each other).
+    helpers = {f: Path(f).read_bytes() for f in (f'payment_vn_{p}/tests/website_checkout.py' for p in PROVIDERS)}
+    if len(set(helpers.values())) > 1:
+        failures.append(f"checkout test helper differs between {', '.join(helpers)}")
     for label, files, only in GROUPS:
         copies = {f: definitions(f) for f in files if Path(f).exists()}
         names = set.intersection(*(set(d) for d in copies.values())) if len(copies) > 1 else set()

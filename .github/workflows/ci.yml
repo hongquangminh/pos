@@ -52,10 +52,11 @@ jobs:
           docker pull odoo:19.0
           MODULES=$(find . -maxdepth 2 -name __manifest__.py -printf '%h\n' | xargs -n1 basename | sort | paste -sd,)
           TAGS=$(echo "$MODULES" | sed 's/\([^,]*\)/\/\1/g')
+          # website_sale is no dependency of the payment_vn_* apps; it is installed here only so that their checkout tests run.
           docker run --rm --network host \
             -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
             -v "$PWD":/mnt/extra-addons:ro \
-            odoo:19.0 -d ci_test -i "$MODULES" \
+            odoo:19.0 -d ci_test -i "$MODULES,website_sale" \
             --test-enable --test-tags "$TAGS" --stop-after-init --log-level=test 2>&1 | tee odoo.log
           # Odoo exits 0 even when tests fail; fail on any ERROR/CRITICAL log line.
           ! grep -E ' (ERROR|CRITICAL) ' odoo.log
