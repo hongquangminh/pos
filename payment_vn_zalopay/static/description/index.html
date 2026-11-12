@@ -42,6 +42,8 @@
             <li>The <b>Callback URL</b> shown on the provider is sent with every order (public HTTPS <code>web.base.url</code> required in production). You can also set it in the ZaloPay Merchant Portal.</li>
             <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
         </ol>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses ZaloPay and is sent to the ZaloPay payment page; the order is confirmed when ZaloPay reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="ZaloPay at the payment step of the eCommerce checkout"/>
         <h3>External service and data</h3>
         <p>Requires a ZaloPay merchant account. Your Odoo server sends to ZaloPay the amount in dong, a generated reference, the Odoo reference without accents as the order description, and the return and callback URLs of your website. No customer name, email, phone or address is sent.</p>
         <h3>Limitations</h3>

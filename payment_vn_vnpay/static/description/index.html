@@ -42,6 +42,8 @@
             <li>Give VNPay the <b>IPN URL</b> shown on the provider (public HTTPS <code>web.base.url</code> required).</li>
             <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
         </ol>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses VNPay and is sent to the VNPay payment page; the order is confirmed when VNPay reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="VNPay at the payment step of the eCommerce checkout"/>
         <p>VNPay keeps one IPN URL per terminal: use a terminal of its own, not the one used by a POS integration.</p>
         <h3>External service and data</h3>
         <p>Requires a VNPay merchant account. The customer's browser sends to VNPay the amount in dong, a generated reference, the Odoo reference without accents, the language, your website's return URL and the customer's IP address (required by VNPay). No customer name, email or address is sent.</p>
