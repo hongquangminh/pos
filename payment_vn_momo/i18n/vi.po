@@ -33,6 +33,33 @@ msgid "Default of the provider state"
 msgstr "Mặc định theo trạng thái nhà cung cấp"
 
 #. module: payment_vn_momo
+#: model:ir.model.fields.selection,name:payment_vn_momo.selection__payment_provider__momo_request_type__payWithCC
+msgid "Credit card"
+msgstr "Thẻ tín dụng"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields.selection,name:payment_vn_momo.selection__payment_provider__momo_request_type__payWithATM
+msgid "Domestic ATM card"
+msgstr "Thẻ ATM nội địa"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields.selection,name:payment_vn_momo.selection__payment_provider__momo_request_type__captureWallet
+msgid "MoMo wallet"
+msgstr "Ví MoMo"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_request_type
+msgid "Payment Type"
+msgstr "Loại thanh toán"
+
+#. module: payment_vn_momo
+#: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_request_type
+msgid ""
+"What the customer pays with on the MoMo page (the `requestType` of the create request). "
+"The MoMo wallet is the tested one; the card types need to be enabled by MoMo for your partner code."
+msgstr "Khách thanh toán bằng gì trên trang MoMo (`requestType` của yêu cầu tạo đơn). Ví MoMo là loại đã được thử; các loại thẻ cần MoMo bật cho partner code của bạn."
+
+#. module: payment_vn_momo
 #: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_ipn_url
 msgid "IPN URL"
 msgstr "URL IPN"

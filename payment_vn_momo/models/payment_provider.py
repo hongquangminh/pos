@@ -15,6 +15,16 @@ class PaymentProvider(models.Model):
     momo_secret_key = fields.Char(
         string="Secret Key", required_if_provider='momo', copy=False, groups='base.group_system',
         help="Used to sign and check every message.")
+    momo_request_type = fields.Selection(
+        string="Payment Type",
+        selection=[
+            ('captureWallet', "MoMo wallet"),
+            ('payWithATM', "Domestic ATM card"),
+            ('payWithCC', "Credit card"),
+        ],
+        default='captureWallet', required=True, copy=False, groups='base.group_system',
+        help="What the customer pays with on the MoMo page (the `requestType` of the create request). "
+             "The MoMo wallet is the tested one; the card types need to be enabled by MoMo for your partner code.")
     momo_api_url = fields.Char(
         string="API URL", copy=False, groups='base.group_system',
         help="Leave empty to use the MoMo address of the provider state (sandbox for Test).")
