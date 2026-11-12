@@ -79,6 +79,11 @@ class TestBasePosRpc(TransactionCase):
         self.assertNotIn(theirs, intents)
         with self.assertRaises(AccessError):
             theirs.with_user(manager).read(['amount'])
+        Refund = self.env['vn.payment.refund']
+        refunds = Refund.create([
+            {'intent_id': intent.id, 'config_id': intent.config_id.id, 'amount': 2000, 'provider_ref': f'r{intent.id}'}
+            for intent in (mine, theirs)])
+        self.assertEqual(Refund.with_user(manager).search([]), refunds[0])
 
     # --- pos_create -------------------------------------------------------------
 
@@ -87,6 +92,16 @@ class TestBasePosRpc(TransactionCase):
         first = Intent.pos_create(self.method.id, self.config.id, 'line-1', 'order-1', 'Order 1', 2000)
         again = Intent.pos_create(self.method.id, self.config.id, 'line-1', 'order-1', 'Order 1', 2000)
         self.assertEqual(first['id'], again['id'])
+
+    def test_pos_create_with_a_new_amount_refuses_when_the_cancel_finds_the_first_qr_paid(self):
+        Intent = self.env['vn.payment.intent'].with_user(self.cashier)
+        Intent.pos_create(self.method.id, self.config.id, 'line-1', 'order-1', 'Order 1', 2000)
+        self.patch(self.env.registry['vn.payment.account'], '_cancel_payment',
+                   lambda account, intent: intent._mark_paid('T1', 2000))
+        with self.assertRaises(UserError):
+            Intent.pos_create(self.method.id, self.config.id, 'line-1', 'order-1', 'Order 1', 3000)
+        # No second QR. (The error rolls the `paid` back; the webhook or the cron writes it again.)
+        self.assertEqual(self.env['vn.payment.intent'].search_count([('pos_line_uuid', '=', 'line-1')]), 1)
 
     def test_pos_create_checks_access_before_sudo(self):
         Intent = self.env['vn.payment.intent'].with_user(self.cashier)

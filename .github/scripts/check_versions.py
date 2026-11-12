@@ -22,7 +22,7 @@ for manifest in sorted(Path('.').glob('*/__manifest__.py')):
         if not guard or as_tuple(guard.group(1)) > as_tuple(base_version):
             bad.append(f'{module.name}: BASE_MIN_VERSION missing or newer than pos_payment_vn_base {base_version}')
     for name, pattern in (('README.md', r'Version:\s*([\d.]+)'), ('CHANGELOG.md', r'^## ([\d.]+)')):
-        if (module / name).exists():  # l10n_vn_bank_list has no CHANGELOG
+        if (module / name).exists():
             hit = re.search(pattern, (module / name).read_text(), re.M)
             found[name] = hit and hit.group(1)
     if len(set(found.values())) > 1:

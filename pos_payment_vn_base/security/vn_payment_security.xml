@@ -12,6 +12,12 @@
         <field name="domain_force">[('account_id.company_id', 'in', company_ids)]</field>
     </record>
 
+    <record id="vn_payment_refund_company_rule" model="ir.rule">
+        <field name="name">QR refund: multi-company</field>
+        <field name="model_id" ref="model_vn_payment_refund"/>
+        <field name="domain_force">[('account_id.company_id', 'in', company_ids)]</field>
+    </record>
+
     <!-- A user list on the account narrows it to those users; Administrators see every store. Group rules are OR'ed,
          so a POS user passes the first rule or, as Administrator, the second one. -->
     <record id="vn_payment_account_user_rule" model="ir.rule">
