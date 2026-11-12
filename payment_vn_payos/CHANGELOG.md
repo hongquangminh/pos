@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.5
+
+### Changed
+- Store page: screenshot of PayOS in the checkout payment form. No code change.
+
 ## 19.0.1.0.4
 
 ### Fixed

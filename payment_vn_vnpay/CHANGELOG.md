@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Changed
+- Store page: screenshot of VNPay in the checkout payment form. No code change.
+
 ## 19.0.1.1.2
 
 ### Fixed
