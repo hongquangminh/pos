@@ -2,8 +2,10 @@
 <odoo>
 
     <template id="redirect_form">
-        <!-- MoMo generates a unique payment page URL for each payment. -->
-        <form t-att-action="api_url" method="get"/>
+        <!-- MoMo generates a unique payment page URL for each payment; a GET form drops the query string of its action. -->
+        <form t-att-action="api_url" method="get">
+            <input t-foreach="params" t-as="name" type="hidden" t-att-name="name" t-att-value="params[name]"/>
+        </form>
     </template>
 
 </odoo>
