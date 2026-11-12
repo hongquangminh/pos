@@ -12,6 +12,7 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+LOG = 'odoo.addons.payment.models.payment_transaction.PaymentTransaction._log_message_on_linked_documents'
 
 
 @tagged('post_install', '-at_install')
@@ -101,6 +102,17 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         with patch(SEND, return_value=self._api_page(self._api_transfer())):
             self.assertEqual(self.url_open(url).json(), {'state': 'done', 'final': True})
 
+    def test_state_route_asks_casso_at_most_once_per_interval(self):
+        tx = self._create_casso_tx()
+        url = f'{CassoController._state_url}/{tx.id}/{tx._casso_access_token()}?check=1'
+        with patch(SEND, return_value=self._api_page()) as send:
+            self.url_open(url)
+            self.url_open(url)
+            self.assertEqual(send.call_count, 1)
+            tx.casso_last_check -= timedelta(seconds=31)
+            self.url_open(url)
+            self.assertEqual(send.call_count, 2)
+
     @mute_logger('odoo.addons.payment_vn_casso.controllers.main')
     def test_state_route_survives_casso_being_down(self):
         tx = self._create_casso_tx()
@@ -184,11 +196,14 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         self._post_webhook(secret='other-secret', provider=other)
         self.assertEqual(tx.state, 'pending')
 
-    def test_webhook_replay_changes_nothing(self):
+    def test_webhook_replay_changes_nothing_but_leaves_a_note_on_the_order(self):
         tx = self._create_casso_tx()
         self._post_webhook()
-        self._post_webhook()
+        with patch(LOG, autospec=True) as log:
+            self._post_webhook()
         self.assertEqual(tx.state, 'done')
+        log.assert_called_once()
+        self.assertIn('paid twice', log.call_args.args[1])
 
     def test_payment_after_cancel_still_counts(self):
         tx = self._create_casso_tx()

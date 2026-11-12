@@ -2,7 +2,7 @@ import json
 import pprint
 from urllib.parse import urlencode
 
-from odoo import http
+from odoo import _, http
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_casso import utils
@@ -54,7 +54,7 @@ class CassoController(http.Controller):
         tx_sudo = self._get_tx(tx_id, access_token)
         if check and tx_sudo.state == 'pending':
             try:
-                tx_sudo._casso_sync()
+                tx_sudo._casso_sync_throttled()
             except ValidationError:
                 _logger.warning("Unable to fetch the Casso transfers for %s.", tx_sudo.reference)
         return request.make_json_response({'state': tx_sudo.state, 'final': tx_sudo.state in FINAL_STATES})
@@ -87,6 +87,14 @@ class CassoController(http.Controller):
                 tx_sudo = amount > 0 and request.env['payment.transaction'].sudo()._search_by_reference(
                     'casso', {'code': code, 'provider_id': provider_sudo.id})
                 if tx_sudo:
-                    tx_sudo._process('casso', {'code': code, 'amount': amount})
+                    if tx_sudo.state == 'done':
+                        # Nothing to process. Say so on the order: it is a second payment unless this is the
+                        # transfer that confirmed it, reported by the polling fallback first.
+                        tx_sudo._log_message_on_linked_documents(_(
+                            "Casso reports a transfer of %(amount)s with the code %(code)s (bank transaction "
+                            "%(id)s) after the payment was confirmed. If it is not the transfer that confirmed "
+                            "it, the customer paid twice.", amount=amount, code=code, id=transfer['id']))
+                    else:
+                        tx_sudo._process('casso', {'code': code, 'amount': amount})
                     break
         return request.make_json_response({'success': True})

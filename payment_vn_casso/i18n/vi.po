@@ -235,3 +235,15 @@ msgstr "Ngân hàng phải có BIC là mã BIN NAPAS gồm 6 chữ số (xem ứ
 #: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_bank_id
 msgid "From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR."
 msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã BIN NAPAS in trong mã QR."
+
+#. module: payment_vn_casso
+#. odoo-python
+#: code:addons/payment_vn_casso/controllers/main.py:0
+msgid ""
+"Casso reports a transfer of %(amount)s with the code %(code)s (bank transaction "
+"%(id)s) after the payment was confirmed. If it is not the transfer that "
+"confirmed it, the customer paid twice."
+msgstr ""
+"Casso báo có khoản chuyển %(amount)s với mã %(code)s (giao dịch ngân hàng "
+"%(id)s) sau khi thanh toán đã được xác nhận. Nếu đó không phải khoản đã xác "
+"nhận thanh toán, khách đã trả hai lần."
