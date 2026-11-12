@@ -1,8 +1,8 @@
-# Payment Provider: MoMo (`payment_vn_momo`)
+# Payment Provider: MoMo (Beta) (`payment_vn_momo`)
 
 MoMo as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the MoMo payment page and pays from the MoMo e-wallet (QR scanned with the MoMo app on a computer, or the app opened by the page on a phone).
 
-- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 

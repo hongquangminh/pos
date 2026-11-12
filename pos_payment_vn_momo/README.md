@@ -1,8 +1,8 @@
-# POS VN QR Pay: MoMo (`pos_payment_vn_momo`)
+# POS VN QR Pay: MoMo (Beta) (`pos_payment_vn_momo`)
 
 MoMo adapter for POS Vietnam QR Pay: the customer scans the QR shown by the POS (and by the customer display) with the **MoMo app** and pays from the MoMo wallet. MoMo confirms by IPN.
 
-- Version: 19.0.1.1.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
