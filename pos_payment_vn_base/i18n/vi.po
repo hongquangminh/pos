@@ -150,3 +150,25 @@ msgstr "Thanh toán QR VN"
 #: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
 msgid "%s is not reachable: %s"
 msgstr "Không kết nối được %s: %s"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_account__user_ids
+msgid "Restricted to Users"
+msgstr "Giới hạn cho người dùng"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_account__user_ids
+msgid ""
+"Empty: every Point of Sale user of the company can use this account and see its payments. "
+"Filled: only these users and Administrators (the way to keep one store's takings from the staff of "
+"another store of the same company; Odoo's own Point of Sale rules only separate companies)."
+msgstr ""
+"Để trống: mọi người dùng POS của công ty đều dùng được tài khoản này và xem được giao dịch của nó. "
+"Có danh sách: chỉ những người này và Quản trị viên (cách để nhân viên cửa hàng này không thấy tiền "
+"của cửa hàng khác trong cùng công ty; quy tắc POS của Odoo chỉ tách theo công ty)."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "You are not allowed to use this receiving account."
+msgstr "Bạn không có quyền dùng tài khoản nhận tiền này."

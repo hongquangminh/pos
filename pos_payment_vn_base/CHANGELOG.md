@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.5
+
+### Security
+- New field *Restricted to Users* on the receiving account, for several stores in one company. When it is filled, only those users and Administrators see the account, its QR payments and its refunds (three record rules), and the `pos_*` calls that create, read, check, cancel or refund a QR payment on it refuse everyone else with an access error. Before, any POS user of the company could do this on every store's account. Empty list keeps the old behaviour: nothing changes on upgrade.
+
 ## 19.0.1.1.4
 
 ### Added

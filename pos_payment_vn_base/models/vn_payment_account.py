@@ -2,7 +2,7 @@ import time
 
 import requests
 from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from .. import vietqr
 
@@ -17,12 +17,23 @@ class VnPaymentAccount(models.Model):
     provider = fields.Selection(selection=[], required=True)
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
     active = fields.Boolean(default=True)
+    user_ids = fields.Many2many(
+        'res.users', 'vn_payment_account_user_rel', 'account_id', 'user_id', string='Restricted to Users',
+        help="Empty: every Point of Sale user of the company can use this account and see its payments. "
+             "Filled: only these users and Administrators (the way to keep one store's takings from the staff of "
+             "another store of the same company; Odoo's own Point of Sale rules only separate companies).")
     webhook_url = fields.Char(compute='_compute_webhook_url')
 
     def _compute_webhook_url(self):
         base = self._vn_base_url()
         for account in self:
             account.webhook_url = f"{base}/vn_pay/{account.provider}/{account.id}/webhook" if account.id else False
+
+    def _vn_check_user(self):
+        """The `pos_*` RPCs work as sudo(), which skips the record rules: they call this to apply `user_ids`."""
+        user = self.env.user
+        if not user.has_group('base.group_system') and any(a.user_ids and user not in a.user_ids for a in self.sudo()):
+            raise AccessError(_("You are not allowed to use this receiving account."))
 
     # Helpers shared by the adapters.
 
