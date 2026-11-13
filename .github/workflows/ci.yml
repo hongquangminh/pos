@@ -24,6 +24,8 @@ jobs:
       # The POS and website apps are sold separately, so each keeps its own copy of the signing and VietQR helpers.
       - name: Copies of utils.py stay in sync
         run: python .github/scripts/check_utils_sync.py
+      - name: Every module declares the repo modules it uses
+        run: python .github/scripts/check_depends.py
       - name: Module versions agree (manifest, README, CHANGELOG)
         run: python .github/scripts/check_versions.py
       # Enterprise code must never reach GitHub (DMCA risk, see "Community only" in docs/ci-cd.md).
