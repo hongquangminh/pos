@@ -125,6 +125,16 @@ class TestBaseRefund(TransactionCase):
             Refund.pos_refund_manual(refund.id)
         self.assertEqual(refund.state, 'failed')
 
+    def test_the_original_order_records_who_refunded_it(self):
+        # `origin_order_ids` comes from the browser: the order it names must show who asked for the refund.
+        order, intent = self._paid_order()
+        self._refund(order, 1500)
+        note = order.message_ids[:1]
+        self.assertEqual(note.author_id, self.cashier.partner_id)
+        self.assertIn(self.cashier.name, note.body)
+        self.assertIn('1500', note.body)
+        self.assertIn('Order R', note.body)
+
     def test_the_refund_goes_through_the_provider_and_is_recorded(self):
         order, intent = self._paid_order()
         result = self._refund(order, 1500)

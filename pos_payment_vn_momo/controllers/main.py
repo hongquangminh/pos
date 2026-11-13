@@ -46,7 +46,10 @@ class MomoPosController(VnCustomerPageMixin, http.Controller):
                 save_session=False)
     def momo_ipn(self, account_id):
         """MoMo -> Odoo. HTTP 204 acknowledges; anything else makes MoMo retry."""
-        data = request.get_json_data()
+        try:
+            data = request.get_json_data()
+        except ValueError:  # not JSON: answered below like any non-object body
+            data = None
         if not isinstance(data, dict):
             return request.make_response('', status=400)
         intent, verified = self._find_intent(account_id, data)

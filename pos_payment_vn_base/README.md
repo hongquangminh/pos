@@ -2,7 +2,7 @@
 
 Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
 
-- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.3.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 
 ## Install
@@ -14,6 +14,10 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 
 ## Configure (per store)
 
+**Quick way:** *Point of Sale > Configuration > VN QR Quick Setup*. Pick the provider and name the store; the wizard creates the receiving account and the payment method (bank journal) and adds it to a new or an existing Point of Sale, then opens the account for the provider keys. Pick an existing account to add it to another Point of Sale. Steps 1 and 2 below are the same thing done by hand.
+
+![Quick Setup wizard](static/description/quick_setup.jpg)
+
 1. *Point of Sale > Configuration > VN QR Receiving Accounts*: create one account per store or channel and fill in the provider keys (see the adapter's README). Keys are readable by the system group only and never sent to the browser.
 2. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)** and pick the receiving account. The journal must be a bank journal.
 3. Several stores in one company: Odoo's own rules only separate companies, so every POS user of the company would see the QR takings and refunds of every store. Put the staff of a store in *Restricted to Users* on its receiving account: only they and Administrators then see that account, its payments and refunds, and can create, check, cancel or refund QR payments on it (POS managers not on the list lose access too). Empty list = no restriction. The POS itself (opening a session, cash payments) stays open to every user of the company: Odoo has no per-store user restriction.
@@ -24,8 +28,8 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 - A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.
 - Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.
 - Money that arrives after cancel or expiry, or with a different amount, becomes `mismatch` and the cashier is alerted with the order reference. Replays of the same transaction change nothing.
-- If a webhook is lost, the POS polls every 3 s, the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
-- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. Electronic invoicing is not included; use your localization's modules.
+- If a webhook is lost, the POS polls (every 3 s the first minute, then every 10 s), the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
+- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. A refund through the gateway also leaves a note (who, how much, outcome) on the original order. Electronic invoicing is not included; use your localization's modules.
 
 ## Tests
 

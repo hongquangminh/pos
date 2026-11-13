@@ -47,3 +47,9 @@ class TestZalopaySignatures(BaseCase):
         self.assertEqual(
             utils.sign_refund('2553', '261110000012345', 20000, 'Hoan tien S1', 1762574400123, 'key-one'), REFUND_MAC)
         self.assertEqual(utils.sign_query_refund('2553', '261110_2553_1', 1762574400123, 'key-one'), QUERY_REFUND_MAC)
+
+    def test_verify_refuses_non_ascii_text_and_a_lone_surrogate_without_raising(self):
+        # JSON allows both; `hmac.compare_digest` raises TypeError on non-ASCII text, `str.encode()` on a surrogate.
+        self.assertFalse(utils.verify_callback('{}', 'đ', 'k2'))
+        self.assertFalse(utils.verify_callback('\ud800', CALLBACK_MAC, 'k2'))
+        self.assertFalse(utils.verify_redirect({**REDIRECT, 'checksum': 'đ'}, 'k2'))

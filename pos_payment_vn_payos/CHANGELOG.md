@@ -5,6 +5,16 @@
 ### Added
 - Ships the PayOS logo (`static/img/logo.png`, the one the PayOS website uses; a trademark of its owner, used here only to identify the integration). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the PayOS payment methods instead of the generic card icon. No change when the base is older.
 
+## 19.0.1.0.7
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo PayOS" receiving account with fake keys, a "PayOS QR (demo)" POS payment method and a "Demo PayOS QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
+## 19.0.1.0.6
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
+
 ## 19.0.1.0.5
 
 ### Changed

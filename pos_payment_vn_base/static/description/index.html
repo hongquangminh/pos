@@ -24,8 +24,9 @@
     <div class="oe_row oe_spaced">
         <h2>Features</h2>
         <ul>
+            <li><b>Quick Setup wizard</b> (<i>Point of Sale &gt; Configuration &gt; VN QR Quick Setup</i>): pick the provider and name the store, and one click creates the receiving account, the Vietnam QR payment method (on a bank journal) and adds it to a new or an existing Point of Sale. The provider keys are then entered on the account, which opens next.</li>
             <li>One receiving account per store or channel (<i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>), so every store can collect into its own bank account.</li>
-            <li>Webhook confirmation, with a 3-second POS poll, a <i>Check payment status</i> button and a cron that re-queries the provider when a webhook never arrives.</li>
+            <li>Webhook confirmation, with a POS poll (every 3 s the first minute, then every 10 s), a <i>Check payment status</i> button and a cron that re-queries the provider when a webhook never arrives.</li>
             <li>A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.</li>
             <li>Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.</li>
             <li>Money that arrives after a cancel or expiry, or with a different amount, is recorded as <b>mismatch</b> and the cashier is alerted with the order reference. Replays of the same transaction change nothing.</li>
@@ -39,6 +40,8 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
         <h2>Screenshots</h2>
+        <p>Set up a new store in one screen: the wizard creates the receiving account and the payment method and adds it to the Point of Sale. Pick an existing account to add it to another Point of Sale.</p>
+        <img class="img img-fluid mb-3" src="quick_setup.jpg" alt="Quick Setup wizard"/>
         <p>The cashier sees the QR code and can check the payment status or cancel it. The same QR appears on the customer display.</p>
         <img class="img img-fluid mb-3" src="pos_qr_dialog.jpg" alt="QR dialog in the Point of Sale"/>
         <img class="img img-fluid mb-3" src="customer_display.png" alt="QR code on the customer display"/>

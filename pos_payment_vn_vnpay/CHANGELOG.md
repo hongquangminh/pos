@@ -5,6 +5,17 @@
 ### Added
 - Ships the VNPay logo (`static/img/logo.png`, the one the VNPay website uses; a trademark of its owner, used here only to identify the integration). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the VNPay payment methods instead of the generic card icon. No change when the base is older.
 
+## 19.0.1.1.5
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo VNPay" receiving account with fake keys, a "VNPay QR (demo)" POS payment method and a "Demo VNPay QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
+## 19.0.1.1.4
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
+- The QR link `/vn_pay/vnpay/pay/<id>/<token>` answers 404 for a token with non-ASCII characters instead of an HTTP 500.
+
 ## 19.0.1.1.3
 
 ### Changed

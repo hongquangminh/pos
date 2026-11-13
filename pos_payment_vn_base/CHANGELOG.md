@@ -1,12 +1,23 @@
 # Changelog
 
-## 19.0.1.2.0
+## 19.0.1.3.0
 
 ### Added
 - A QR payment method created with a receiving account now gets the logo of its provider as its image, so the POS payment screen shows it in place of the generic card icon. It uses the standard `image` field of the payment method (nothing to patch in the POS): a method that already has an image keeps it, and the image can be replaced or removed on the method. Existing methods without an image receive the logo when this app is updated.
 - Payment method images are kept up to 128x128 px instead of 50x50 (the POS shows them at 50 px; the larger size keeps them sharp on high-density screens).
 - A POS manager can now change the image of a payment method while a session is open (core blocked it with every other edit); the POS shows the new image after a reload.
 - `vn.payment.account._vn_logo()`: returns the logo an adapter ships at `pos_payment_vn_<provider>/static/img/logo.png`. A third-party adapter can ship the file or override the method.
+
+## 19.0.1.2.0
+
+### Added
+- *Point of Sale > Configuration > VN QR Quick Setup* (Administrators): one screen that sets up a store. Pick the provider, name the store, and it creates the receiving account, a *Vietnam QR* payment method on a bank journal (outstanding account filled in, as the form does) and adds the method to a new or an existing Point of Sale; then it opens the new account so the provider keys can be entered. Choosing an existing account adds it (and its payment method) to another Point of Sale. Works for every adapter without changes: the keys stay on the account form. A Point of Sale with an open session is refused by Odoo and nothing is created.
+
+## 19.0.1.1.7
+
+### Changed
+- The POS asks for the state of a QR payment every 3 seconds during the first minute, then every 10 seconds (it was every 3 seconds for up to 20 minutes). The bus message stays the fast path; the poll is the safety net for a lost message. Requests no longer overlap when the server is slow.
+- A refund through the gateway writes a note on the original POS order: who refunded, how much, through which payment method, for which refund order and the outcome. The original order comes from the browser (`origin_order_ids`), so this leaves a trace on it for the person who looks at the order afterwards.
 
 ## 19.0.1.1.6
 

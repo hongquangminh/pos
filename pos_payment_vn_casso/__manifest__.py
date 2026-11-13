@@ -8,6 +8,7 @@
     'support': 'minhhong.erp@gmail.com',
     'depends': ['pos_payment_vn_base', 'l10n_vn_bank_list'],
     'data': ['views/vn_payment_account_views.xml'],
+    'demo': ['demo/vn_payment_demo.xml'],
     'images': ['static/description/banner.png'],
     'price': 29.0,
     'currency': 'EUR',

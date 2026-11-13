@@ -37,7 +37,10 @@ class PayosController(http.Controller):
         An unknown order code is acknowledged anyway: PayOS sends a sample payload when the webhook is
         registered, and the same channel may also feed another Odoo app.
         """
-        payload = request.get_json_data()
+        try:
+            payload = request.get_json_data()
+        except ValueError:  # not JSON: answered below like any non-object body
+            payload = None
         _logger.info("notification received from PayOS with data:\n%s", pprint.pformat(payload))
         data = payload.get('data') if isinstance(payload, dict) else None
         if not isinstance(data, dict):

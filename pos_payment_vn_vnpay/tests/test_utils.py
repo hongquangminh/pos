@@ -87,3 +87,10 @@ class TestVnpaySignatures(BaseCase):
         self.assertTrue(utils.verify_refund_response(data, 'TESTTMN1', SECRET))
         self.assertFalse(utils.verify_refund_response({**data, 'vnp_Amount': '1'}, 'TESTTMN1', SECRET))
         self.assertFalse(utils.verify_refund_response({**data, 'vnp_SecureHash': None}, 'TESTTMN1', SECRET))
+
+    def test_verify_refuses_non_ascii_text_and_a_lone_surrogate_without_raising(self):
+        # JSON allows both; `hmac.compare_digest` raises TypeError on non-ASCII text, `str.encode()` on a surrogate.
+        self.assertFalse(utils.verify({**PAY_PARAMS, 'vnp_SecureHash': 'đ'}, SECRET))
+        for verify in (utils.verify_query_response, utils.verify_refund_response):
+            self.assertFalse(verify({'vnp_SecureHash': 'đ'}, 'TESTTMN1', SECRET))
+            self.assertFalse(verify({'vnp_TxnRef': '\ud800', 'vnp_SecureHash': 'x'}, 'TESTTMN1', SECRET))
