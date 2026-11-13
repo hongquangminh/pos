@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.4
+
+### Changed
+- New store banner and icon (M4X Solutions branding). No change in behaviour.
+
 ## 19.0.1.1.3
 
 ### Changed
