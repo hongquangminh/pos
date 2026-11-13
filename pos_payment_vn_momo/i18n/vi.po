@@ -50,6 +50,34 @@ msgid "MoMo refused the payment: %s (code %s)"
 msgstr "MoMo từ chối thanh toán: %s (mã %s)"
 
 #. module: pos_payment_vn_momo
+#: model:ir.model.fields.selection,name:pos_payment_vn_momo.selection__vn_payment_account__momo_request_type__payWithCC
+msgid "Credit card (QR of a web page)"
+msgstr "Thẻ tín dụng (QR của trang web)"
+
+#. module: pos_payment_vn_momo
+#: model:ir.model.fields.selection,name:pos_payment_vn_momo.selection__vn_payment_account__momo_request_type__payWithATM
+msgid "Domestic ATM card (QR of a web page)"
+msgstr "Thẻ ATM nội địa (QR của trang web)"
+
+#. module: pos_payment_vn_momo
+#: model:ir.model.fields.selection,name:pos_payment_vn_momo.selection__vn_payment_account__momo_request_type__captureWallet
+msgid "MoMo wallet (QR of the MoMo app)"
+msgstr "Ví MoMo (QR của app MoMo)"
+
+#. module: pos_payment_vn_momo
+#: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_request_type
+msgid "Payment Type"
+msgstr "Loại thanh toán"
+
+#. module: pos_payment_vn_momo
+#: model:ir.model.fields,help:pos_payment_vn_momo.field_vn_payment_account__momo_request_type
+msgid ""
+"The `requestType` of the create request. The MoMo wallet is the tested one: its QR is read by the MoMo app. "
+"The card types show the QR of the MoMo web payment page, which any phone camera opens; they need to be "
+"enabled by MoMo for your partner code and are meant for tests without the MoMo test app."
+msgstr "`requestType` của yêu cầu tạo đơn. Ví MoMo là loại đã được thử: QR của nó do app MoMo đọc. Các loại thẻ hiện QR của trang thanh toán web MoMo, camera điện thoại nào cũng mở được; MoMo cần bật chúng cho partner code của bạn và chúng dành cho việc thử khi chưa có app MoMo test."
+
+#. module: pos_payment_vn_momo
 #: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_partner_code
 msgid "Partner Code"
 msgstr "Partner Code"

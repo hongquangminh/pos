@@ -10,7 +10,9 @@ PRODUCTION_URL = 'https://payment.momo.vn'
 TIMEOUT = 30  # MoMo asks for at least 30 s on every call.
 
 RESULT_PAID = 0  # resultCode of a payment that went through
-RESULT_CANCELLED = (1003, 1005, 1006)  # did not happen and cannot be retried on this link: cancelled, expired, refused
+# did not happen and cannot be retried on this link: 1003 cancelled, 1005 expired, 1006 refused by the customer,
+# 1002 rejected by the card issuer, 1007 account missing or inactive (both seen on the sandbox and a live account)
+RESULT_CANCELLED = (1002, 1003, 1005, 1006, 1007)
 
 
 class VnPaymentAccount(models.Model):
@@ -20,6 +22,18 @@ class VnPaymentAccount(models.Model):
     momo_partner_code = fields.Char(string="Partner Code", groups='base.group_system')
     momo_access_key = fields.Char(string="Access Key", groups='base.group_system')
     momo_secret_key = fields.Char(string="Secret Key", groups='base.group_system')
+    momo_request_type = fields.Selection(
+        string="Payment Type",
+        selection=[
+            ('captureWallet', "MoMo wallet (QR of the MoMo app)"),
+            ('payWithATM', "Domestic ATM card (QR of a web page)"),
+            ('payWithCC', "Credit card (QR of a web page)"),
+        ],
+        default='captureWallet', required=True, groups='base.group_system',
+        help="The `requestType` of the create request. The MoMo wallet is the tested one: "
+             "its QR is read by the MoMo app. "
+             "The card types show the QR of the MoMo web payment page, which any phone camera opens; they need to be "
+             "enabled by MoMo for your partner code and are meant for tests without the MoMo test app.")
     momo_sandbox = fields.Boolean(string="Sandbox", default=True, groups='base.group_system')
     momo_api_url = fields.Char(string="API URL", groups='base.group_system')
 
@@ -55,7 +69,7 @@ class VnPaymentAccount(models.Model):
             'orderInfo': f"Thanh toan POS {intent.pos_order_ref or order_id}",
             'redirectUrl': f"{base_url}/vn_pay/momo/{self.id}/return",
             'ipnUrl': f"{base_url}/vn_pay/momo/{self.id}/ipn",
-            'requestType': 'captureWallet',
+            'requestType': self.momo_request_type,
             'extraData': '',
             'lang': 'vi',
         }
@@ -63,11 +77,12 @@ class VnPaymentAccount(models.Model):
         data = self._momo_request('/v2/gateway/api/create', body)
         if data.get('resultCode') != RESULT_PAID or not (data.get('qrCodeUrl') or data.get('payUrl')):
             raise UserError(_("MoMo refused the payment: %s (code %s)", data.get('message'), data.get('resultCode')))
+        # The QR of the MoMo app scanner; the web payment page is the fallback, and the answer for card types.
+        wallet_qr = data.get('qrCodeUrl') if self.momo_request_type == 'captureWallet' else None
         intent.write({
             'provider_ref': order_id,
             'checkout_url': data.get('payUrl'),
-            # The QR of the MoMo app scanner; the web payment page is the fallback.
-            'qr_code': data.get('qrCodeUrl') or data.get('payUrl'),
+            'qr_code': wallet_qr or data.get('payUrl'),
         })
 
     def _cancel_payment(self, intent):

@@ -38,7 +38,7 @@ class MomoPosController(VnCustomerPageMixin, http.Controller):
                 amount = 0
             intent._mark_paid(str(data.get('transId')), amount, dict(data))
         elif code in RESULT_CANCELLED:
-            # Cancelled, expired or refused by the customer: the cashier gets a new QR.
+            # Cancelled, expired or refused (by the customer, the issuer or the account): the cashier gets a new QR.
             intent._close('cancelled')
         # Anything else (1000 initiated, 7000 processing...) stays pending: the cron and the cashier's check ask MoMo.
 
