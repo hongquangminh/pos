@@ -2,7 +2,7 @@
 
 ZaloPay adapter for POS Vietnam QR Pay: the cashier shows a NAPAS VietQR (also on the customer display); the customer scans it with the ZaloPay app or any banking app. ZaloPay confirms by callback.
 
-- Version: 19.0.1.1.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 

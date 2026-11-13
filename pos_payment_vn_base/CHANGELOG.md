@@ -1,5 +1,12 @@
 # Changelog
 
+## 19.0.1.2.0
+
+### Added
+- A QR payment method created with a receiving account now gets the logo of its provider as its image, so the POS payment screen shows it in place of the generic card icon. It uses the standard `image` field of the payment method (nothing to patch in the POS): a method that already has an image keeps it, and the image can be replaced or removed on the method. Existing methods without an image receive the logo when this app is updated.
+- A POS manager can now change the image of a payment method while a session is open (core blocked it with every other edit); the POS shows the new image after a reload.
+- `vn.payment.account._vn_logo()`: returns the logo an adapter ships at `pos_payment_vn_<provider>/static/img/logo.png`. A third-party adapter can ship the file or override the method.
+
 ## 19.0.1.1.6
 
 ### Security

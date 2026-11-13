@@ -1,8 +1,10 @@
+import base64
 import time
 
 import requests
 from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import file_open
 
 from .. import vietqr
 
@@ -36,6 +38,16 @@ class VnPaymentAccount(models.Model):
             raise AccessError(_("You are not allowed to use this receiving account."))
 
     # Helpers shared by the adapters.
+
+    def _vn_logo(self):
+        """Base64 of the logo the adapter ships at `pos_payment_vn_<provider>/static/img/logo.png`, or False.
+        A third-party adapter without that file can override this."""
+        self.ensure_one()
+        try:
+            with file_open(f'pos_payment_vn_{self.provider}/static/img/logo.png', 'rb') as logo:
+                return base64.b64encode(logo.read())
+        except FileNotFoundError:
+            return False
 
     def _vn_base_url(self):
         return self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')

@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.0
+
+### Added
+- Ships the MoMo logo (`static/img/logo.png`). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the MoMo payment methods instead of the generic card icon. No change when the base is older.
+
 ## 19.0.1.2.1
 
 ### Changed
