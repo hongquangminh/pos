@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.2
+
+### Changed
+- Store page: screenshot of the QR dialog in the Point of Sale (the QR in it is a sample). No code change.
+
 ## 19.0.1.2.1
 
 ### Changed
