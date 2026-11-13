@@ -1,9 +1,20 @@
 # Changelog
 
-## 19.0.1.2.2
+## 19.0.1.2.4
 
 ### Added
 - Demo data (loaded only into a database created with demo data): a "Demo MoMo" receiving account with fake keys, a "MoMo QR (demo)" POS payment method and a "Demo MoMo QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
+## 19.0.1.2.3
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
+- A body that is not JSON (or not UTF-8) is answered with HTTP 400 instead of an HTTP 500 and a traceback in the server log. (IPN)
+
+## 19.0.1.2.2
+
+### Changed
+- Store page: screenshot of the QR dialog in the Point of Sale (the QR in it is a sample). No code change.
 
 ## 19.0.1.2.1
 

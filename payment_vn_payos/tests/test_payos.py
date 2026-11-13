@@ -145,6 +145,12 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
         self.assertTrue(response.url.endswith('/payment/status'))
         self.assertEqual(tx.state, 'done')
 
+    def test_webhook_with_a_body_that_is_not_json_is_a_400_not_an_error(self):
+        for body in ('not json', b'\xff\xfe'):
+            response = self.url_open(self._build_url(PayosController._webhook_url), data=body,
+                                     headers={'Content-Type': 'application/json'})
+            self.assertEqual(response.status_code, 400, body)
+
     def test_return_does_not_trust_its_query_string(self):
         tx = self._create_payos_tx()
         with patch(SEND, return_value=self._api_data('PENDING')):

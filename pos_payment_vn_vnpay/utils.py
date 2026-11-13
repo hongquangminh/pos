@@ -13,8 +13,14 @@ from urllib.parse import quote_plus
 SECURE_HASH_KEYS = ('vnp_SecureHash', 'vnp_SecureHashType')
 
 
+def _utf8(text: str) -> bytes:
+    """Bytes for `compare_digest` and the HMAC: JSON allows a lone surrogate and non-ASCII text, and `str.encode()`
+    or `compare_digest` on them raise instead of failing the signature check."""
+    return text.encode('utf-8', 'surrogatepass')
+
+
 def _hmac(data: str, secret: str) -> str:
-    return hmac.new(secret.encode(), data.encode(), hashlib.sha512).hexdigest()
+    return hmac.new(secret.encode(), _utf8(data), hashlib.sha512).hexdigest()
 
 
 def _quote(value) -> str:
@@ -38,7 +44,7 @@ def verify(params: dict, secret: str) -> bool:
     received = params.get('vnp_SecureHash')
     if not isinstance(received, str) or not secret:
         return False
-    return hmac.compare_digest(sign(params, secret), received.lower())
+    return hmac.compare_digest(_utf8(sign(params, secret)), _utf8(received.lower()))
 
 
 def _pipe(*values) -> str:
@@ -66,7 +72,7 @@ def verify_query_response(data: dict, tmn_code: str, secret: str) -> bool:
     received = data.get('vnp_SecureHash')
     if not isinstance(received, str) or not secret:
         return False
-    return hmac.compare_digest(sign_query_response(data, tmn_code, secret), received.lower())
+    return hmac.compare_digest(_utf8(sign_query_response(data, tmn_code, secret)), _utf8(received.lower()))
 
 
 def sign_refund_request(request_id, version, tmn_code, transaction_type, txn_ref, amount, transaction_no,
@@ -89,7 +95,7 @@ def verify_refund_response(data: dict, tmn_code: str, secret: str) -> bool:
     received = data.get('vnp_SecureHash')
     if not isinstance(received, str) or not secret:
         return False
-    return hmac.compare_digest(sign_refund_response(data, tmn_code, secret), received.lower())
+    return hmac.compare_digest(_utf8(sign_refund_response(data, tmn_code, secret)), _utf8(received.lower()))
 
 
 def vn_date(utc_datetime) -> str:

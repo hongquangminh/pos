@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.1.2
+## 19.0.1.1.3
 
 ### Added
 - Demo data (loaded only into a database created with demo data): a "Demo ZaloPay" receiving account with fake keys, a "ZaloPay QR (demo)" POS payment method and a "Demo ZaloPay QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
+## 19.0.1.1.2
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
 
 ## 19.0.1.1.1
 
