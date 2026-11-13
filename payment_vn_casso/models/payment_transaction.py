@@ -12,6 +12,8 @@ _logger = get_payment_logger(__name__)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
+    # The bank transaction id of the webhook that confirmed the payment, to tell a replay from a second transfer.
+    casso_txn_id = fields.Char(copy=False)
     casso_last_check = fields.Datetime(copy=False)  # when the customer's "check now" last asked Casso
 
     def _get_specific_rendering_values(self, processing_values):

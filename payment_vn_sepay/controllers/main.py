@@ -88,14 +88,21 @@ class SepayController(http.Controller):
                     'sepay', {'code': code, 'provider_id': provider_sudo.id})
                 if tx_sudo:
                     amount = int(round(float(payload.get('transferAmount') or 0)))
-                    if tx_sudo.state == 'done':
-                        # Nothing to process. Say so on the order: it is a second payment unless this is the
-                        # transfer that confirmed it, reported by the polling fallback first.
-                        tx_sudo._log_message_on_linked_documents(_(
-                            "SePay reports a transfer of %(amount)s with the code %(code)s (bank transaction "
-                            "%(id)s) after the payment was confirmed. If it is not the transfer that confirmed "
-                            "it, the customer paid twice.", amount=amount, code=code, id=payload.get('id')))
-                    else:
+                    txn_id = str(payload['id'])
+                    if tx_sudo.state != 'done':
+                        tx_sudo.sepay_txn_id = txn_id
                         tx_sudo._process('sepay', {'code': code, 'amount': amount})
+                    elif not tx_sudo.sepay_txn_id:
+                        # Confirmed by the polling fallback, whose transfers carry other ids: this webhook names that
+                        # transfer. shortcut: a second transfer whose webhook comes first is taken for it, as is the
+                        # first webhook of a payment confirmed before this field existed; compare amounts and times if
+                        # that happens.
+                        tx_sudo.sepay_txn_id = txn_id
+                    elif tx_sudo.sepay_txn_id != txn_id:
+                        tx_sudo._log_message_on_linked_documents(_(
+                            "SePay reports a second transfer of %(amount)s with the code %(code)s (bank transaction "
+                            "%(id)s) for a payment already confirmed by bank transaction %(first)s: the customer paid "
+                            "twice.", amount=amount, code=code, id=txn_id, first=tx_sudo.sepay_txn_id))
+                    # Else a replay of the confirming webhook: nothing to do.
                     break
         return request.make_json_response({'success': True})
