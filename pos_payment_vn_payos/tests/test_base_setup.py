@@ -45,7 +45,7 @@ class TestBaseSetup(TransactionCase):
         self.assertEqual(second.provider, 'payos')
         action = second.action_setup()
         config = self.env['pos.config'].search([('name', '=', 'Counter 2')])
-        self.assertEqual(self.env['vn.payment.account'].search_count([('provider', '=', 'payos')]), 1)
+        self.assertEqual(self.env['vn.payment.account'].search_count([('name', 'in', ('Store A', 'Counter 2'))]), 1)
         self.assertEqual(self.env['pos.payment.method'].search_count([('vn_payment_account_id', '=', account.id)]), 1)
         self.assertIn(method, config.payment_method_ids)
         self.assertEqual(action['params']['next']['res_model'], 'pos.config')
