@@ -10,6 +10,7 @@
                     <field name="momo_partner_code" required="provider == 'momo'"/>
                     <field name="momo_access_key" required="provider == 'momo'"/>
                     <field name="momo_secret_key" password="True" required="provider == 'momo'"/>
+                    <field name="momo_request_type"/>
                     <field name="momo_sandbox"/>
                     <field name="momo_api_url" placeholder="Default of the environment"/>
                     <div class="text-muted" colspan="2">MoMo needs no webhook registration: the "Webhook URL" above is sent to MoMo with every payment request, so each store account has its own. The QR is scanned with the MoMo app. A QR cannot be revoked once shown: it expires on its own, and money that still arrives after a cancel is kept as a mismatch for the cashier. Sandbox payments need the MoMo test app, not the production one.</div>
