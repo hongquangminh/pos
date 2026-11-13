@@ -10,7 +10,9 @@ PRODUCTION_URL = 'https://payment.momo.vn'
 TIMEOUT = 30  # MoMo asks for at least 30 s on every call.
 
 RESULT_PAID = 0  # resultCode of a payment that went through
-RESULT_CANCELLED = (1003, 1005, 1006)  # did not happen and cannot be retried on this link: cancelled, expired, refused
+# did not happen and cannot be retried on this link: 1003 cancelled, 1005 expired, 1006 refused by the customer,
+# 1002 rejected by the card issuer, 1007 account missing or inactive (both seen on the sandbox and a live account)
+RESULT_CANCELLED = (1002, 1003, 1005, 1006, 1007)
 
 
 class VnPaymentAccount(models.Model):

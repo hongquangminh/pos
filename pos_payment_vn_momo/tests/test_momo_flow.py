@@ -147,7 +147,7 @@ class TestMomoFlow(HttpCase):
         self.assertEqual((intent.state, intent.paid_amount), ('mismatch', 1000))
 
     def test_refused_or_expired_payment_closes_the_intent_so_the_cashier_can_retry(self):
-        for code in (1005, 1006):
+        for code in (1002, 1005, 1006, 1007):
             intent = self._new_intent()
             self.assertEqual(self._ipn(self._result(intent, code=code)).status_code, 204)
             intent.invalidate_recordset()
@@ -201,7 +201,8 @@ class TestMomoFlow(HttpCase):
         self.assertEqual(body['signature'], utils.sign_query(body, ACCESS_KEY, SECRET))
 
     def test_query_in_progress_or_unknown_changes_nothing_and_expired_closes(self):
-        for code, state in ((1000, 'pending'), (7000, 'pending'), (42, 'pending'), (1005, 'cancelled')):
+        cases = ((1000, 'pending'), (7000, 'pending'), (42, 'pending'), (1005, 'cancelled'), (1007, 'cancelled'))
+        for code, state in cases:
             intent = self._new_intent()
             self._query(intent, {'resultCode': code, 'amount': 2000})
             self.assertEqual(intent.state, state, code)
