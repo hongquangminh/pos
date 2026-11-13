@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: PayOS',
-    'version': '19.0.1.0.6',
+    'version': '19.0.1.0.7',
     'category': 'Sales/Point of Sale',
     'summary': 'PayOS adapter for POS Vietnam QR Pay',
     'author': 'M4X Solutions',
@@ -8,6 +8,7 @@
     'support': 'minhhong.erp@gmail.com',
     'depends': ['pos_payment_vn_base'],
     'data': ['views/vn_payment_account_views.xml'],
+    'demo': ['demo/vn_payment_demo.xml'],
     'images': ['static/description/banner.png'],
     'price': 29.0,
     'currency': 'EUR',

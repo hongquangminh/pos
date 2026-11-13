@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.4
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo MoMo" receiving account with fake keys, a "MoMo QR (demo)" POS payment method and a "Demo MoMo QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
 ## 19.0.1.2.3
 
 ### Fixed

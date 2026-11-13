@@ -6,3 +6,4 @@ from . import test_base_pos_rpc
 from . import test_base_refund
 from . import test_payos_flow
 from . import test_translations
+from . import test_demo

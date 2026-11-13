@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.6
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo Casso" receiving account with fake keys, a "Casso QR (demo)" POS payment method and a "Demo Casso QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
 ## 19.0.1.1.5
 
 ### Fixed

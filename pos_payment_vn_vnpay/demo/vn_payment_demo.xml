@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Demo data: loaded only into a database created with demo data. The credentials are fake on purpose (never put
+     real keys in this repo). Sandbox on: requests go to the VNPay sandbox host and are refused because the keys are fake.
+     noupdate: a later -u never resets what the user changed. -->
+<odoo noupdate="1">
+    <record id="demo_account" model="vn.payment.account">
+        <field name="name">Demo VNPay (fake keys, replace before use)</field>
+        <field name="provider">vnpay</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="vnpay_tmn_code">DEMO0000</field>
+        <field name="vnpay_hash_secret">demo-not-a-real-key</field>
+        <field name="vnpay_sandbox" eval="True"/>
+    </record>
+
+    <record id="demo_payment_method" model="pos.payment.method">
+        <field name="name">VNPay QR (demo)</field>
+        <field name="payment_method_type">terminal</field>
+        <field name="use_payment_terminal">vn_qr</field>
+        <field name="vn_payment_account_id" ref="demo_account"/>
+        <field name="company_id" ref="base.main_company"/>
+        <!-- A bank journal when the company has a chart of accounts, else none (the method is then a customer account). -->
+        <field name="journal_id" model="account.journal" search="[('type', '=', 'bank'), ('company_id', '=', ref('base.main_company'))]"/>
+    </record>
+
+    <record id="demo_pos_config" model="pos.config">
+        <field name="name">Demo VNPay QR</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="payment_method_ids" eval="[(6, 0, [ref('demo_payment_method')])]"/>
+    </record>
+</odoo>
