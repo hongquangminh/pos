@@ -102,6 +102,8 @@ class TestVnpayFlow(HttpCase):
         intent = self._new_intent()
         path = urlsplit(intent.qr_code).path
         self.assertEqual(self.url_open(path[:-3] + 'aaa', allow_redirects=False).status_code, 404)
+        # Non-ASCII text in the token is a wrong token too (`compare_digest` raises TypeError on it).
+        self.assertEqual(self.url_open(path[:-3] + 'đđđ', allow_redirects=False).status_code, 404)
         intent._cancel()
         self.assertEqual(self.url_open(path, allow_redirects=False).status_code, 410)
 

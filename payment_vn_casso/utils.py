@@ -76,10 +76,16 @@ def _sort_keys(value):
     return {k: _sort_keys(v) for k, v in sorted(value.items())} if isinstance(value, dict) else value
 
 
+def _utf8(text: str) -> bytes:
+    """Bytes for `compare_digest` and the HMAC: JSON allows a lone surrogate and non-ASCII text, and `str.encode()`
+    or `compare_digest` on them raise instead of failing the signature check."""
+    return text.encode('utf-8', 'surrogatepass')
+
+
 def casso_signature(secret: str, timestamp: str, payload: dict) -> str:
     """Webhook V2 signature: HMAC-SHA512 (hex) of `<t>.<compact JSON, sorted keys>` (JS JSON.stringify style)."""
     message = f"{timestamp}.{json.dumps(_sort_keys(payload), separators=(',', ':'), ensure_ascii=False)}"
-    return hmac.new(secret.encode(), message.encode(), hashlib.sha512).hexdigest()
+    return hmac.new(secret.encode(), _utf8(message), hashlib.sha512).hexdigest()
 
 
 def verify_casso_signature(secret: str, header: str, payload) -> bool:
@@ -88,4 +94,4 @@ def verify_casso_signature(secret: str, header: str, payload) -> bool:
     if not secret or not isinstance(payload, dict) or not parts.get('t') or not parts.get('v1'):
         return False
     return hmac.compare_digest(
-        casso_signature(secret, parts['t'], payload).encode(), parts['v1'].strip().lower().encode())
+        _utf8(casso_signature(secret, parts['t'], payload)), _utf8(parts['v1'].strip().lower()))

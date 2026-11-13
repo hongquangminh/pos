@@ -3,9 +3,9 @@
 ## Luồng
 
 ```
-feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
+feature branch ──PR──▶ 19.0
                          │
-   CI (mỗi PR/push)      ├─ lint: pre-commit (ruff, check-xml/yaml, detect-private-key) + chặn code Enterprise + bản sao utils.py không lệch nhau + version manifest, README, CHANGELOG khớp nhau
+   CI (mỗi PR/push)      ├─ lint: pre-commit (ruff, check-xml/yaml, detect-private-key) + chặn code Enterprise + bản sao utils.py không lệch nhau + mỗi module khai báo `depends` đủ cho module khác của repo mà nó dùng + version manifest, README, CHANGELOG khớp nhau
                          └─ test: Postgres 16 + image odoo:19.0 Community, cài toàn bộ addon, chạy test
                          │
    CD staging (tự động)  └─ CI xanh sau push vào 19.0 ▶ workflow Deploy chạy với environment staging
@@ -30,14 +30,14 @@ feature branch ──PR──▶ 19.0 (PR #1 và các PR sau)
 3. Settings ▶ Environments: tạo `staging`, `production` (production: required reviewers).
 4. Mỗi environment:
    - secrets: `SSH_PRIVATE_KEY` (user deploy riêng, chỉ quyền trên thư mục addons + lệnh restart), `SSH_KNOWN_HOSTS` (`ssh-keyscan -H <host>`)
-   - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`, `ODOO_PYTHON` (python của venv Odoo, ví dụ `/home/ubuntu/odoo-workspace/19.0/venv/bin/python`; deploy chạy `pip install -r requirements.txt` bằng nó trước `UPDATE_CMD`)
-5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của staging (service `odoo19e`, DB `dev-odoo-19-20261019`, user `ubuntu`):
+   - vars: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR` (git clone repo này trên VPS), `UPDATE_CMD`, `ODOO_PYTHON` (python của venv Odoo trên VPS; deploy chạy `pip install -r requirements.txt` bằng nó trước `UPDATE_CMD`)
+5. VPS chạy Odoo bằng systemd. `UPDATE_CMD` của mỗi environment có dạng (giá trị thật nằm trong vars của GitHub Environment, không ghi vào repo):
    ```
-   ODOO_PYTHON=/home/ubuntu/odoo-workspace/19.0/venv/bin/python ODOO_BIN=/home/ubuntu/odoo-workspace/19.0/src/odoo-bin ODOO_CONF=/home/ubuntu/odoo-workspace/19.0/config/odoo-enterprise.conf ODOO_DB=dev-odoo-19-20261019 bash deploy/odoo-update.sh && sudo systemctl restart odoo19e
+   ODOO_PYTHON=<python của venv> ODOO_BIN=<odoo-bin> ODOO_CONF=<file cấu hình> ODOO_DB=<tên DB> bash deploy/odoo-update.sh && sudo systemctl restart <service Odoo>
    ```
-   `deploy/odoo-update.sh` (chạy trong thư mục clone, `deploy.sh` đã `cd` vào đó) lấy mọi thư mục có `__manifest__.py` làm danh sách module, hỏi DB module nào đã cài (`odoo-bin shell`), rồi chạy một lần Odoo với `-i` cho module chưa cài và `-u` cho module đã cài, `--stop-after-init --no-http` (không đụng cổng 8170 của service đang chạy). Thêm module mới không cần sửa `UPDATE_CMD`. Hai danh sách tách rời vì `-i` trên module đã cài sẽ nạp lại dữ liệu ở chế độ init. Module có `'installable': False` trong manifest bị bỏ khỏi cả hai danh sách; nếu DB vẫn còn module đó ở trạng thái `installed`/`to upgrade` (cờ được đặt sau khi đã cài), script gỡ cài đặt chúng trước (từ bản sao tạm có cờ True để nạp được code của module; dữ liệu của module bị xoá), vì nếu để lại thì view của module vẫn active và trỏ vào field không còn, làm hỏng form.
-   User `ubuntu` cần `sudo systemctl restart odoo19e` không hỏi mật khẩu (mặc định trên image Ubuntu cloud; nếu đã siết, thêm `ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart odoo19e` vào `/etc/sudoers.d/`).
-   Vars của environment `staging`: `SSH_USER=ubuntu`, `ADDONS_DIR=~/odoo-workspace/19.0/extra-addons/pos`, `UPDATE_CMD` như trên. Đổi `UPDATE_CMD` sang script chỉ sau khi PR chứa `deploy/odoo-update.sh` đã merge (deploy checkout SHA rồi mới chạy lệnh, thiếu file thì lỗi và rollback code). Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của `odoo-enterprise.conf`.
+   `deploy/odoo-update.sh` (chạy trong thư mục clone, `deploy.sh` đã `cd` vào đó) lấy mọi thư mục có `__manifest__.py` làm danh sách module, hỏi DB module nào đã cài (`odoo-bin shell`), rồi chạy một lần Odoo với `-i` cho module chưa cài và `-u` cho module đã cài, `--stop-after-init --no-http` (không đụng cổng HTTP của service đang chạy). Thêm module mới không cần sửa `UPDATE_CMD`. Hai danh sách tách rời vì `-i` trên module đã cài sẽ nạp lại dữ liệu ở chế độ init. Module có `'installable': False` trong manifest bị bỏ khỏi cả hai danh sách; nếu DB vẫn còn module đó ở trạng thái `installed`/`to upgrade` (cờ được đặt sau khi đã cài), script gỡ cài đặt chúng trước (từ bản sao tạm có cờ True để nạp được code của module; dữ liệu của module bị xoá), vì nếu để lại thì view của module vẫn active và trỏ vào field không còn, làm hỏng form.
+   User deploy cần `sudo systemctl restart <service Odoo>` không hỏi mật khẩu (nếu đã siết sudo, thêm một dòng `NOPASSWD` cho đúng lệnh đó vào `/etc/sudoers.d/`).
+   Vars của mỗi environment: `SSH_HOST`, `SSH_USER`, `ADDONS_DIR`, `ODOO_PYTHON`, `UPDATE_CMD` như trên. Đổi `UPDATE_CMD` sang script chỉ sau khi PR chứa `deploy/odoo-update.sh` đã merge (deploy checkout SHA rồi mới chạy lệnh, thiếu file thì lỗi và rollback code). Thư mục `ADDONS_DIR` phải nằm trong `addons_path` của file cấu hình Odoo.
 
 Module không cần thư viện Python ngoài requirements của Odoo (QR sinh bằng `qrcode`). Nếu sau này thêm `requirements.txt` ở gốc repo, đặt `ODOO_PYTHON` để deploy chạy `pip install -r`; thiếu `ODOO_PYTHON` hoặc thiếu file thì deploy bỏ qua bước pip.
 
@@ -48,8 +48,8 @@ Làm một lần bằng tay trên mỗi VPS, bằng user chạy Odoo:
 ```
 ssh-keygen -t ed25519 -f ~/.ssh/pos_deploy_key -N ""      # thêm public key vào repo: Settings > Deploy keys (read-only)
 GIT_SSH_COMMAND="ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes" \
-  git clone git@github.com:hongquangminh/pos.git ~/odoo-workspace/19.0/extra-addons/pos
-git -C ~/odoo-workspace/19.0/extra-addons/pos config core.sshCommand "ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes"
+  git clone git@github.com:hongquangminh/pos.git <ADDONS_DIR>
+git -C <ADDONS_DIR> config core.sshCommand "ssh -i ~/.ssh/pos_deploy_key -o IdentitiesOnly=yes"
 ```
 
 Sau đó thêm thư mục vào `addons_path` và restart Odoo. Lần deploy đầu sẽ tự cài mọi module của repo (script phân biệt module chưa cài và đã cài), không cần cài tay.

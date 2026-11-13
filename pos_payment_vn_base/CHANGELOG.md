@@ -5,6 +5,12 @@
 ### Added
 - *Point of Sale > Configuration > VN QR Quick Setup* (Administrators): one screen that sets up a store. Pick the provider, name the store, and it creates the receiving account, a *Vietnam QR* payment method on a bank journal (outstanding account filled in, as the form does) and adds the method to a new or an existing Point of Sale; then it opens the new account so the provider keys can be entered. Choosing an existing account adds it (and its payment method) to another Point of Sale. Works for every adapter without changes: the keys stay on the account form. A Point of Sale with an open session is refused by Odoo and nothing is created.
 
+## 19.0.1.1.7
+
+### Changed
+- The POS asks for the state of a QR payment every 3 seconds during the first minute, then every 10 seconds (it was every 3 seconds for up to 20 minutes). The bus message stays the fast path; the poll is the safety net for a lost message. Requests no longer overlap when the server is slow.
+- A refund through the gateway writes a note on the original POS order: who refunded, how much, through which payment method, for which refund order and the outcome. The original order comes from the browser (`origin_order_ids`), so this leaves a trace on it for the person who looks at the order afterwards.
+
 ## 19.0.1.1.6
 
 ### Security

@@ -175,6 +175,12 @@ msgstr "Bạn không có quyền dùng tài khoản nhận tiền này."
 
 #. module: pos_payment_vn_base
 #. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "%(user)s refunded %(amount)s through %(method)s for the refund order %(order)s (%(state)s)."
+msgstr "%(user)s đã hoàn %(amount)s qua %(method)s cho đơn hoàn %(order)s (%(state)s)."
+
+#. module: pos_payment_vn_base
+#. odoo-python
 #: code:addons/pos_payment_vn_base/models/vn_payment_setup.py:0
 msgid "%(method)s is set up on %(config)s."
 msgstr "%(method)s đã được cài trên %(config)s."

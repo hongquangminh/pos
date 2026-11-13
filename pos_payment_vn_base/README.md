@@ -26,8 +26,8 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 - A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.
 - Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.
 - Money that arrives after cancel or expiry, or with a different amount, becomes `mismatch` and the cashier is alerted with the order reference. Replays of the same transaction change nothing.
-- If a webhook is lost, the POS polls every 3 s, the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
-- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. Electronic invoicing is not included; use your localization's modules.
+- If a webhook is lost, the POS polls (every 3 s the first minute, then every 10 s), the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
+- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. A refund through the gateway also leaves a note (who, how much, outcome) on the original order. Electronic invoicing is not included; use your localization's modules.
 
 ## Tests
 

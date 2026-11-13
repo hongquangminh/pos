@@ -25,7 +25,7 @@
         <h2>Features</h2>
         <ul>
             <li>One receiving account per store or channel (<i>Point of Sale &gt; Configuration &gt; VN QR Receiving Accounts</i>), so every store can collect into its own bank account.</li>
-            <li>Webhook confirmation, with a 3-second POS poll, a <i>Check payment status</i> button and a cron that re-queries the provider when a webhook never arrives.</li>
+            <li>Webhook confirmation, with a POS poll (every 3 s the first minute, then every 10 s), a <i>Check payment status</i> button and a cron that re-queries the provider when a webhook never arrives.</li>
             <li>A QR payment line cannot be forced as done, and the server refuses to pay an order whose QR line has no confirmed transfer for that exact line and amount.</li>
             <li>Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.</li>
             <li>Money that arrives after a cancel or expiry, or with a different amount, is recorded as <b>mismatch</b> and the cashier is alerted with the order reference. Replays of the same transaction change nothing.</li>

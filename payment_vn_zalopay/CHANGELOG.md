@@ -1,5 +1,15 @@
 # Changelog
 
+## 19.0.1.1.4
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
+
+## 19.0.1.1.3
+
+### Changed
+- New store banner and icon (M4X Solutions branding). No change in behaviour.
+
 ## 19.0.1.1.2
 
 ### Changed

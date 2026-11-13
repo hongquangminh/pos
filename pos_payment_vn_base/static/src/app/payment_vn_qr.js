@@ -5,6 +5,8 @@ import { register_payment_method } from "@point_of_sale/app/services/pos_store";
 import { VnQrDialog } from "./vn_qr_dialog";
 
 const POLL_MS = 3000;
+const SLOW_POLL_MS = 10000; // the bus message is the fast path; polling is the safety net
+const FAST_POLL_FOR_MS = 60 * 1000;
 const GIVE_UP_MS = 20 * 60 * 1000;
 const FAILED = ["cancelled", "expired", "mismatch"];
 const MODEL = "vn.payment.intent";
@@ -137,7 +139,7 @@ export class PaymentVnQr extends PaymentInterface {
                     return;
                 }
                 done = true;
-                clearInterval(timer);
+                clearTimeout(timer);
                 this.active.delete(uuid);
                 if (ok) {
                     this.known.delete(intent.id); // the late bus message must not alert
@@ -157,12 +159,19 @@ export class PaymentVnQr extends PaymentInterface {
                 }
             };
             this.active.set(uuid, { intentId: intent.id, apply });
-            timer = setInterval(async () => {
+            const poll = async () => {
                 if (Date.now() - startedAt > GIVE_UP_MS) {
                     return finish(false);
                 }
-                await this._refresh(intent.id);
-            }, POLL_MS);
+                try {
+                    await this._refresh(intent.id);
+                } finally {
+                    if (!done) {
+                        timer = setTimeout(poll, Date.now() - startedAt < FAST_POLL_FOR_MS ? POLL_MS : SLOW_POLL_MS);
+                    }
+                }
+            };
+            timer = setTimeout(poll, POLL_MS);
             const amount = this.env.utils.formatCurrency(line.amount);
             // Same QR on the customer display (it reads the selected payment line).
             line.qrPaymentData = { name: this.payment_method_id.name, amount, qrCode: intent.qr_image };
