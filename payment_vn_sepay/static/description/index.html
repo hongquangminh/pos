@@ -49,6 +49,8 @@
             <li>In SePay, add a webhook: that URL, event <i>money in</i>, authentication <i>API Key</i> with that key.</li>
             <li>Optional: paste a SePay API token and press <b>Check API Token</b>.</li>
         </ol>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses SePay and sees the VietQR page shown above. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="SePay at the payment step of the eCommerce checkout"/>
         <p>If you also use the POS integration, give the website a different payment code prefix and its own SePay webhook.</p>
         <h3>External service and data</h3>
         <p>Requires a SePay account. SePay sends your Odoo server the bank transfers by webhook. With an API token only, your Odoo server calls the SePay API (transaction list) with the token and a date filter. No order or customer data is sent to SePay.</p>

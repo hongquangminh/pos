@@ -49,6 +49,8 @@
             <li>In Casso, add a <b>Webhook V2</b> integration (<i>K&#7871;t n&#7889;i &gt; T&#237;ch h&#7907;p</i>) with that URL and your bank account. Paste the <b>Key b&#7843;o m&#7853;t</b> Casso generates into <b>Webhook Secret Key</b> in Odoo.</li>
             <li>Optional: paste a Casso API key and press <b>Check API Key</b>.</li>
         </ol>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses Casso and sees the VietQR page shown above. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="Casso at the payment step of the eCommerce checkout"/>
         <p>If you also use the POS integration, give the website a different payment code prefix and its own Casso Webhook V2.</p>
         <h3>External service and data</h3>
         <p>Requires a Casso account. Casso sends your Odoo server the bank transfers by webhook. With an API key only, your Odoo server calls the Casso API (transaction list) with the key and a date filter. No order or customer data is sent to Casso.</p>
