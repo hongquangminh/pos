@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.5
+
+### Fixed
+- The note "the customer paid twice" (added in 19.0.1.1.4) is now written only for a transfer that really is a second one. The bank transaction id of the webhook that confirms a payment is kept (new field `sepay_txn_id` on `payment.transaction`): a replay of that webhook, or the webhook of a transfer that the "check now" button or the cron found first, no longer leaves a note. Known limit: for a payment confirmed by polling, or before this version, the first webhook that arrives is taken as the confirming transfer.
+
 ## 19.0.1.1.4
 
 ### Fixed
