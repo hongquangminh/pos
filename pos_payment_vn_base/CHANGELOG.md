@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.0
+
+### Added
+- *Point of Sale > Configuration > VN QR Quick Setup* (Administrators): one screen that sets up a store. Pick the provider, name the store, and it creates the receiving account, a *Vietnam QR* payment method on a bank journal (outstanding account filled in, as the form does) and adds the method to a new or an existing Point of Sale; then it opens the new account so the provider keys can be entered. Choosing an existing account adds it (and its payment method) to another Point of Sale. Works for every adapter without changes: the keys stay on the account form. A Point of Sale with an open session is refused by Odoo and nothing is created.
+
 ## 19.0.1.1.7
 
 ### Changed

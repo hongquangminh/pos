@@ -2,7 +2,7 @@
 
 Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
 
-- Version: 19.0.1.1.7 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 
 ## Install
@@ -13,6 +13,10 @@ Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider
 Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `web.base.url` so the provider can reach the webhook. With several databases on one Odoo, set `--db-filter`: the webhook route is public and cannot choose a database. Not usable on Odoo Online (third-party apps are not allowed).
 
 ## Configure (per store)
+
+**Quick way:** *Point of Sale > Configuration > VN QR Quick Setup*. Pick the provider and name the store; the wizard creates the receiving account and the payment method (bank journal) and adds it to a new or an existing Point of Sale, then opens the account for the provider keys. Pick an existing account to add it to another Point of Sale. Steps 1 and 2 below are the same thing done by hand.
+
+![Quick Setup wizard](static/description/quick_setup.jpg)
 
 1. *Point of Sale > Configuration > VN QR Receiving Accounts*: create one account per store or channel and fill in the provider keys (see the adapter's README). Keys are readable by the system group only and never sent to the browser.
 2. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)** and pick the receiving account. The journal must be a bank journal.
