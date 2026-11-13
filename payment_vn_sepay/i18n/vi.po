@@ -276,10 +276,10 @@ msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã
 #. odoo-python
 #: code:addons/payment_vn_sepay/controllers/main.py:0
 msgid ""
-"SePay reports a transfer of %(amount)s with the code %(code)s (bank transaction "
-"%(id)s) after the payment was confirmed. If it is not the transfer that "
-"confirmed it, the customer paid twice."
+"SePay reports a second transfer of %(amount)s with the code %(code)s (bank "
+"transaction %(id)s) for a payment already confirmed by bank transaction "
+"%(first)s: the customer paid twice."
 msgstr ""
-"SePay báo có khoản chuyển %(amount)s với mã %(code)s (giao dịch ngân hàng "
-"%(id)s) sau khi thanh toán đã được xác nhận. Nếu đó không phải khoản đã xác "
-"nhận thanh toán, khách đã trả hai lần."
+"SePay báo có khoản chuyển thứ hai %(amount)s với mã %(code)s (giao dịch ngân "
+"hàng %(id)s) cho một thanh toán đã được xác nhận bằng giao dịch ngân hàng "
+"%(first)s: khách đã trả hai lần."

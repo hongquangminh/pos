@@ -208,15 +208,36 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
         self._post_webhook(auth='Apikey other-key', provider=other)
         self.assertEqual(tx.state, 'pending')
 
-    def test_webhook_replay_changes_nothing_but_leaves_a_note_on_the_order(self):
+    def test_webhook_replay_changes_nothing(self):
         tx = self._create_sepay_tx()
         self._post_webhook()
-        # the registry class: `sale` overrides the method, so patching the one of `payment` would miss
         with patch.object(type(tx), '_log_message_on_linked_documents', autospec=True) as log:
             self._post_webhook()
         self.assertEqual(tx.state, 'done')
+        self.assertEqual(tx.sepay_txn_id, '92704')
+        log.assert_not_called()
+
+    def test_a_second_transfer_with_the_same_code_leaves_a_note_on_the_order(self):
+        tx = self._create_sepay_tx()
+        self._post_webhook()
+        with patch.object(type(tx), '_log_message_on_linked_documents', autospec=True) as log:
+            self._post_webhook(self._webhook_payload(id=92705))
+        self.assertEqual(tx.state, 'done')
         log.assert_called_once()
         self.assertIn('paid twice', log.call_args.args[1])
+        self.assertIn('92705', log.call_args.args[1])
+
+    def test_the_webhook_of_a_transfer_found_by_polling_only_names_it(self):
+        tx = self._create_sepay_tx()
+        url = f'{SepayController._state_url}/{tx.id}/{tx._sepay_access_token()}?check=1'
+        with patch(SEND, return_value=self._api_page(self._api_transfer())):
+            self.url_open(url)
+        self.assertEqual(tx.state, 'done')
+        with patch.object(type(tx), '_log_message_on_linked_documents', autospec=True) as log:
+            self._post_webhook()
+            self._post_webhook(self._webhook_payload(id=92705))
+        self.assertEqual(tx.sepay_txn_id, '92704')
+        log.assert_called_once()
 
     def test_payment_after_cancel_still_counts(self):
         tx = self._create_sepay_tx()
