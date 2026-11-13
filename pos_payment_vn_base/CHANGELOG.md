@@ -1,5 +1,13 @@
 # Changelog
 
+## 19.0.1.1.6
+
+### Security
+- QR refunds are now limited to the companies of the user (record rule), like receiving accounts and QR payments since 19.0.1.1.1: a POS manager of one company no longer reads the refunds of another company in *VN QR Refunds*.
+
+### Fixed
+- Asking a new QR for a line whose amount changed no longer creates a second payment when cancelling the first QR shows that the customer has just paid it: the cashier gets "already paid by QR for a different amount" instead of a second QR.
+
 ## 19.0.1.1.5
 
 ### Security

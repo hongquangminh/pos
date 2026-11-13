@@ -20,7 +20,7 @@ Odoo exits 0 even when tests fail, so CI fails on any `ERROR`/`CRITICAL` log lin
 odoo-bin --addons-path=<odoo>/addons,<this repo> -d <db> -i <modules> --test-enable --test-tags /<module1>,/<module2> --stop-after-init
 ```
 
-Tests of `pos_payment_vn_base` live in `pos_payment_vn_payos/tests/test_base_pos_rpc.py` (the base has no test folder). Run `ruff check .` before pushing (config in `ruff.toml`).
+Tests of `pos_payment_vn_base` live in `pos_payment_vn_payos/tests/test_base_*.py` (the base has no test folder). Run `ruff check .` before pushing (config in `ruff.toml`).
 
 ## Working on a PR
 
