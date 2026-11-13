@@ -10,7 +10,13 @@ _logger = logging.getLogger(__name__)
 
 # The bank may post the transfer a day before the intent timestamp (timezone) and a feed can lag for days.
 STATEMENT_MARGIN = timedelta(days=1)
+# A QR is paid within minutes: a line posted much later is another payment that happens to carry the same
+# (recycled) memo code.
+STATEMENT_MAX_LAG = timedelta(days=2)
 RECONCILE_WINDOW = timedelta(days=60)
+# Providers that pay by bank transfer, so the money shows on the statement with the memo code. MoMo, VNPay and
+# ZaloPay settle to the merchant later, in one lump: their payments never match a line.
+BANK_TRANSFER_PROVIDERS = ('payos', 'sepay', 'casso')
 
 
 def _normalize(text):
@@ -41,10 +47,14 @@ class VnPaymentIntent(models.Model):
 
     def _cron_reconcile_statements(self):
         now = fields.Datetime.now()
-        self.sudo().search([
+        intents = self.sudo().search([
             ('state', '=', 'paid'), ('statement_line_id', '=', False), ('session_id', '!=', False),
-            ('create_date', '>', now - RECONCILE_WINDOW),
-        ])._reconcile_statements()
+            ('create_date', '>', now - RECONCILE_WINDOW), ('account_id.provider', 'in', BANK_TRANSFER_PROVIDERS),
+        ])
+        # Nothing to match on a journal without an open statement line (the bank feed is often late or absent).
+        open_journals = {journal.id for [journal] in self.env['account.bank.statement.line']._read_group(
+            [('is_reconciled', '=', False), ('vn_intent_ids', '=', False)], ['journal_id'])}
+        intents.filtered(lambda i: i.payment_method_id.journal_id.id in open_journals)._reconcile_statements()
 
     def _reconcile_statements(self):
         """Match each paid intent with the bank statement line that carries its memo code, then reconcile that
@@ -77,6 +87,7 @@ class VnPaymentIntent(models.Model):
         candidates = self.env['account.bank.statement.line'].search([
             ('journal_id', '=', journal.id), ('amount', '=', self.paid_amount), ('is_reconciled', '=', False),
             ('vn_intent_ids', '=', False), ('date', '>=', self.create_date.date() - STATEMENT_MARGIN),
+            ('date', '<=', self.create_date.date() + STATEMENT_MAX_LAG),
         ])
         matches = candidates.filtered(lambda line: any(
             key in _normalize(f"{line.payment_ref} {line.ref} {json.dumps(line.transaction_details or '')}")

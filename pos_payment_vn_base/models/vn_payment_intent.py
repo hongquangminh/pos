@@ -90,9 +90,9 @@ class VnPaymentIntent(models.Model):
         ]):
             if old.amount == amount:
                 return old._pos_payload(with_qr=True)
+            old._cancel()  # only a pending one; the provider may answer that the customer has just paid it
             if old.state == 'paid':
                 raise UserError(_("This line was already paid by QR for a different amount."))
-            old._cancel()
         intent = self.sudo().create({
             'account_id': account.id,
             'config_id': config.id,

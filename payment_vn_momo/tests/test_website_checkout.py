@@ -6,7 +6,8 @@ from odoo.addons.payment_vn_momo.tests.website_checkout import WebsiteCheckoutMi
 from odoo.tests import tagged
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
-PAY_URL = 'https://test-payment.momo.vn/v2/gateway/pay?t=1'
+PAY_PAGE = 'https://test-payment.momo.vn/v2/gateway/pay'
+PAY_URL = f'{PAY_PAGE}?t=1'
 
 
 @tagged('post_install', '-at_install')
@@ -16,7 +17,8 @@ class MomoCheckoutTest(WebsiteCheckoutMixin, MomoCommon):
     def _checkout_to_momo(self):
         with patch(SEND, return_value={'resultCode': 0, 'message': 'Successful.', 'payUrl': PAY_URL}):
             tx, values = self._checkout()
-        self.assertIn(f'action="{PAY_URL}"', values['redirect_form_html'])
+        self.assertIn(f'action="{PAY_PAGE}"', values['redirect_form_html'])
+        self.assertIn('name="t"', values['redirect_form_html'])  # the query of the page, as a hidden field
         self.order_id = tx.provider_reference
         self.assertEqual((tx.state, tx.sale_order_ids.state), ('draft', 'draft'))
         return tx

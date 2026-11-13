@@ -12,6 +12,8 @@ _logger = get_payment_logger(__name__)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
+    sepay_last_check = fields.Datetime(copy=False)  # when the customer's "check now" last asked SePay
+
     def _get_specific_rendering_values(self, processing_values):
         """Override of `payment` to give the customer a payment code and send them to the QR page.
 
@@ -61,6 +63,17 @@ class PaymentTransaction(models.Model):
         data = self.provider_id._sepay_find_transfer(self)
         if data:
             self._process('sepay', data)
+
+    def _sepay_sync_throttled(self):
+        """`_sepay_sync` for the public "check now" button: no more than once per `CHECK_INTERVAL_SECONDS`."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        last = self.sepay_last_check
+        if last and now - last < timedelta(seconds=const.CHECK_INTERVAL_SECONDS):
+            return
+        # shortcut: two simultaneous clicks can both pass, the page sends one at a time; lock the row if it matters.
+        self.sepay_last_check = now
+        self._sepay_sync()
 
     @api.model
     def _cron_sepay_sync_pending(self):

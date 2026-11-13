@@ -1,6 +1,7 @@
 import time
 import uuid
 from datetime import timedelta
+from urllib.parse import parse_qsl, urlsplit
 
 from odoo import _, api, fields, models
 from odoo.addons.payment.logging import get_payment_logger
@@ -38,7 +39,7 @@ class PaymentTransaction(models.Model):
             'orderInfo': f"Thanh toan {self.reference}",
             'redirectUrl': urls.urljoin(base_url, MomoController._return_url),
             'ipnUrl': urls.urljoin(base_url, MomoController._ipn_url),
-            'requestType': 'captureWallet',
+            'requestType': provider.momo_request_type,
             'extraData': '',
             'lang': 'vi' if lang in ('vi', '') else 'en',
         }
@@ -52,7 +53,9 @@ class PaymentTransaction(models.Model):
         except ValidationError as error:
             self._set_error(str(error))
             return {}
-        return {'api_url': data['payUrl']}
+        # A GET form drops the query string of its action (`?t=...&s=...`): it travels as hidden fields instead.
+        url = urlsplit(data['payUrl'])
+        return {'api_url': url._replace(query='', fragment='').geturl(), 'params': dict(parse_qsl(url.query))}
 
     # === REFUND === #
 

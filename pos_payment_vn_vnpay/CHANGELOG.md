@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.1.2
+## 19.0.1.1.3
 
 ### Changed
 - Store page: screenshot of the POS payment method form. No code change.
+
+## 19.0.1.1.2
+
+### Changed
+- The app is labelled **Beta** in its name and on its store page until a payment has run against a real account. The website app (`payment_vn_vnpay`) took a real payment, this POS app has only run against mocked VNPay replies.
 
 ## 19.0.1.1.1
 

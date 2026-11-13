@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.1.2
+## 19.0.1.1.3
 
 ### Changed
 - Store page: screenshot of the POS payment method form. No code change.
+
+## 19.0.1.1.2
+
+### Changed
+- The app is labelled **Beta** in its name and on its store page until a payment has run against a real account. No payment has run against a MoMo account yet: the create and query calls work against the MoMo public sandbox, the IPN and the payment itself are not verified.
 
 ## 19.0.1.1.1
 

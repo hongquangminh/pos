@@ -1,9 +1,24 @@
 # Changelog
 
-## 19.0.1.1.3
+## 19.0.1.2.2
 
 ### Changed
 - Store page: screenshot of MoMo at the payment step of the checkout. No code change.
+
+## 19.0.1.2.1
+
+### Changed
+- The app is labelled **Beta** in its name and on its store page until a payment has run against a real account. No payment has run against a MoMo account yet: the create and query calls work against the MoMo public sandbox, the IPN and the payment itself are not verified.
+
+## 19.0.1.2.0
+
+### Added
+- **Payment Type** field on the MoMo provider: `captureWallet` (MoMo wallet, default, unchanged), `payWithATM` (domestic ATM card) or `payWithCC` (credit card). It is sent as the `requestType` of the create request; the IPN, the return page and the query cron work the same for every type. Card types are untested and need to be enabled by MoMo for the partner code.
+
+## 19.0.1.1.3
+
+### Fixed
+- The customer was sent to the MoMo payment page without its token: the page address returned by MoMo carries a query (`?t=...&s=...`), and the checkout form (a GET form) dropped it. The query now travels as hidden form fields. Found on a first payment against the MoMo sandbox.
 
 ## 19.0.1.1.2
 
