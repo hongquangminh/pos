@@ -19,8 +19,14 @@ QUERY_KEYS = ('accessKey', 'orderId', 'partnerCode', 'requestId')
 REFUND_KEYS = ('accessKey', 'amount', 'description', 'orderId', 'partnerCode', 'requestId', 'transId')
 
 
+def _utf8(text: str) -> bytes:
+    """Bytes for `compare_digest` and the HMAC: JSON allows a lone surrogate and non-ASCII text, and `str.encode()`
+    or `compare_digest` on them raise instead of failing the signature check."""
+    return text.encode('utf-8', 'surrogatepass')
+
+
 def _hmac(data: str, secret: str) -> str:
-    return hmac.new(secret.encode(), data.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), _utf8(data), hashlib.sha256).hexdigest()
 
 
 def _raw(keys, data: dict, access_key: str) -> str:
@@ -52,4 +58,4 @@ def verify_result(data: dict, access_key: str, secret: str) -> bool:
     received = data.get('signature')
     if not isinstance(received, str) or not secret or not access_key:
         return False
-    return hmac.compare_digest(sign_result(data, access_key, secret), received.lower())
+    return hmac.compare_digest(_utf8(sign_result(data, access_key, secret)), _utf8(received.lower()))

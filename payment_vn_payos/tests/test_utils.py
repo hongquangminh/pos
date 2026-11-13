@@ -44,3 +44,8 @@ class TestPayosSignatures(BaseCase):
         self.assertFalse(utils.verify_webhook({}, KEY))
         self.assertFalse(utils.verify_webhook({'data': {}, 'signature': None}, KEY))
         self.assertFalse(utils.verify_webhook({'data': {}, 'signature': 'x'}, ''))
+
+    def test_verify_refuses_non_ascii_text_and_a_lone_surrogate_without_raising(self):
+        # JSON allows both; `hmac.compare_digest` raises TypeError on non-ASCII text, `str.encode()` on a surrogate.
+        self.assertFalse(utils.verify_webhook({'data': {'orderCode': 123}, 'signature': 'đ'}, KEY))
+        self.assertFalse(utils.verify_webhook({'data': {'orderCode': '\ud800'}, 'signature': 'x'}, KEY))
