@@ -77,7 +77,7 @@ class VnpayPosController(VnCustomerPageMixin, http.Controller):
         intent = request.env['vn.payment.intent'].sudo().browse(intent_id).exists()
         account = intent.account_id
         if (not intent or account.provider != 'vnpay'
-                or not hmac.compare_digest(account._vnpay_pay_token(intent), token)):
+                or not hmac.compare_digest(account._vnpay_pay_token(intent).encode(), token.encode())):
             return self._page("Không tìm thấy / Not found", "", status=404)
         if intent.state != 'pending' or not intent.checkout_url:
             return self._page(

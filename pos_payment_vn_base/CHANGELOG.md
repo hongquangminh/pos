@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.7
+
+### Changed
+- The POS asks for the state of a QR payment every 3 seconds during the first minute, then every 10 seconds (it was every 3 seconds for up to 20 minutes). The bus message stays the fast path; the poll is the safety net for a lost message. Requests no longer overlap when the server is slow.
+- A refund through the gateway writes a note on the original POS order: who refunded, how much, through which payment method, for which refund order and the outcome. The original order comes from the browser (`origin_order_ids`), so this leaves a trace on it for the person who looks at the order afterwards.
+
 ## 19.0.1.1.6
 
 ### Security

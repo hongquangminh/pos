@@ -8,8 +8,14 @@ import hmac
 import json
 
 
+def _utf8(text: str) -> bytes:
+    """Bytes for `compare_digest` and the HMAC: JSON allows a lone surrogate and non-ASCII text, and `str.encode()`
+    or `compare_digest` on them raise instead of failing the signature check."""
+    return text.encode('utf-8', 'surrogatepass')
+
+
 def _hmac(data: str, key: str) -> str:
-    return hmac.new(key.encode(), data.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(key.encode(), _utf8(data), hashlib.sha256).hexdigest()
 
 
 def _sorted(value):
@@ -47,4 +53,4 @@ def verify_webhook(payload: dict, checksum_key: str) -> bool:
     data, signature = payload.get('data'), payload.get('signature')
     if not isinstance(data, dict) or not isinstance(signature, str) or not checksum_key:
         return False
-    return hmac.compare_digest(sign_webhook_data(data, checksum_key), signature)
+    return hmac.compare_digest(_utf8(sign_webhook_data(data, checksum_key)), _utf8(signature))

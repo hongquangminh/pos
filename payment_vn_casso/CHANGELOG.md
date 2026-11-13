@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.5
+
+### Fixed
+- A webhook signed over a field with a lone surrogate (JSON allows it) no longer ends in an HTTP 500 and a traceback in the server log: it is refused like any wrong signature.
+
 ## 19.0.1.0.4
 
 ### Fixed

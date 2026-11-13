@@ -157,6 +157,12 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
         return self.url_open(self._build_url(url), data=json.dumps(payload or self._webhook_payload()),
                              headers=headers)
 
+    def test_webhook_with_a_body_that_is_not_json_is_a_400_not_an_error(self):
+        url = self._build_url(f'{SepayController._webhook_url}/{self.sepay.id}')
+        headers = {'Content-Type': 'application/json', 'Authorization': f'Apikey {API_KEY}'}
+        for body in ('not json', b'\xff\xfe'):
+            self.assertEqual(self.url_open(url, data=body, headers=headers).status_code, 400, body)
+
     def test_webhook_confirms_the_transaction(self):
         tx = self._create_sepay_tx()
         self.assertEqual(self._post_webhook().status_code, 200)

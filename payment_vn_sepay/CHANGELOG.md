@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.5
+
+### Fixed
+- A body that is not JSON (or not UTF-8) is answered with HTTP 400 instead of an HTTP 500 and a traceback in the server log. (webhook)
+
 ## 19.0.1.1.4
 
 ### Fixed

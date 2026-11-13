@@ -10,8 +10,14 @@ import hmac
 from datetime import timedelta
 
 
+def _utf8(text: str) -> bytes:
+    """Bytes for `compare_digest` and the HMAC: JSON allows a lone surrogate and non-ASCII text, and `str.encode()`
+    or `compare_digest` on them raise instead of failing the signature check."""
+    return text.encode('utf-8', 'surrogatepass')
+
+
 def _hmac(data: str, key: str) -> str:
-    return hmac.new(key.encode(), data.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(key.encode(), _utf8(data), hashlib.sha256).hexdigest()
 
 
 def sign_create(app_id, app_trans_id, app_user, amount, app_time, embed_data, item, key1) -> str:
@@ -38,7 +44,7 @@ def verify_callback(data, mac, key2) -> bool:
     """Check the `mac` of a callback body: HMAC-SHA256 of the raw `data` string with key2."""
     if not isinstance(data, str) or not isinstance(mac, str) or not key2:
         return False
-    return hmac.compare_digest(_hmac(data, key2), mac.lower())
+    return hmac.compare_digest(_utf8(_hmac(data, key2)), _utf8(mac.lower()))
 
 
 def sign_redirect(params: dict, key2) -> str:
@@ -51,7 +57,7 @@ def verify_redirect(params: dict, key2) -> bool:
     received = params.get('checksum')
     if not isinstance(received, str) or not key2:
         return False
-    return hmac.compare_digest(sign_redirect(params, key2), received.lower())
+    return hmac.compare_digest(_utf8(sign_redirect(params, key2)), _utf8(received.lower()))
 
 
 def vn_day(utc_datetime) -> str:

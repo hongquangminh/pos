@@ -73,7 +73,10 @@ class SepayController(http.Controller):
         if not provider_sudo._sepay_verify_webhook(request.httprequest.headers):
             _logger.warning("Received SePay data with a bad API key for provider %s.", provider_sudo.id)
             raise Forbidden()
-        payload = request.get_json_data()
+        try:
+            payload = request.get_json_data()
+        except ValueError:  # not JSON: answered below like any non-object body
+            payload = None
         _logger.info("notification received from SePay with data:\n%s", pprint.pformat(payload))
         if not isinstance(payload, dict):
             return request.make_json_response({'success': False}, status=400)

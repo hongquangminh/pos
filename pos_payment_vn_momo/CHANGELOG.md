@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.2.2
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
+- A body that is not JSON (or not UTF-8) is answered with HTTP 400 instead of an HTTP 500 and a traceback in the server log. (IPN)
+
 ## 19.0.1.2.1
 
 ### Changed
