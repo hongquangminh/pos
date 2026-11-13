@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: Casso',
-    'version': '19.0.1.1.4',
+    'version': '19.0.1.1.5',
     'category': 'Sales/Point of Sale',
     'summary': 'Casso adapter for POS Vietnam QR Pay',
     'author': 'M4X Solutions',
@@ -8,6 +8,7 @@
     'support': 'minhhong.erp@gmail.com',
     'depends': ['pos_payment_vn_base', 'l10n_vn_bank_list'],
     'data': ['views/vn_payment_account_views.xml'],
+    'demo': ['demo/vn_payment_demo.xml'],
     'images': ['static/description/banner.png'],
     'price': 29.0,
     'currency': 'EUR',

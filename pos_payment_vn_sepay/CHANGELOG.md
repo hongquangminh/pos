@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.5
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo SePay" receiving account with fake keys, a "SePay QR (demo)" POS payment method and a "Demo SePay QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
 ## 19.0.1.1.4
 
 ### Changed

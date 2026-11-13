@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Demo data: loaded only into a database created with demo data. The credentials are fake on purpose (never put
+     real keys in this repo). The QR is built offline from a bank account number that does not exist; no API token is set, so nothing is called.
+     noupdate: a later -u never resets what the user changed. -->
+<odoo noupdate="1">
+    <record id="demo_account" model="vn.payment.account">
+        <field name="name">Demo SePay (fake keys, replace before use)</field>
+        <field name="provider">sepay</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="sepay_bank_id" ref="l10n_vn_bank_list.bank_970436"/>
+        <field name="sepay_account_number">DEMO0000000</field>
+        <field name="sepay_environment">test</field>
+        <field name="sepay_webhook_key">demo-webhook-key</field>
+    </record>
+
+    <record id="demo_payment_method" model="pos.payment.method">
+        <field name="name">SePay QR (demo)</field>
+        <field name="payment_method_type">terminal</field>
+        <field name="use_payment_terminal">vn_qr</field>
+        <field name="vn_payment_account_id" ref="demo_account"/>
+        <field name="company_id" ref="base.main_company"/>
+        <!-- A bank journal when the company has a chart of accounts, else none (the method is then a customer account). -->
+        <field name="journal_id" model="account.journal" search="[('type', '=', 'bank'), ('company_id', '=', ref('base.main_company'))]"/>
+    </record>
+
+    <record id="demo_pos_config" model="pos.config">
+        <field name="name">Demo SePay QR</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="payment_method_ids" eval="[(6, 0, [ref('demo_payment_method')])]"/>
+    </record>
+</odoo>
