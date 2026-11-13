@@ -20,3 +20,7 @@ QUERY_PAGES = 5  # x 100 transactions
 # that many incoming transfers a day relies on the webhook and the "I have paid" button, which reads from the
 # payment's own creation time. Make the window follow the newest page first if such a shop appears.
 CRON_QUERY_PAGES = 20
+
+# "I have paid, check now" on the QR page asks SePay at most once per transaction in this many seconds: the page
+# is public, and SePay limits how often the API may be called.
+CHECK_INTERVAL_SECONDS = 30

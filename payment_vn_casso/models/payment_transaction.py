@@ -12,6 +12,8 @@ _logger = get_payment_logger(__name__)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
+    casso_last_check = fields.Datetime(copy=False)  # when the customer's "check now" last asked Casso
+
     def _get_specific_rendering_values(self, processing_values):
         """Override of `payment` to give the customer a payment code and send them to the QR page.
 
@@ -60,6 +62,17 @@ class PaymentTransaction(models.Model):
         data = self.provider_id._casso_find_transfer(self)
         if data:
             self._process('casso', data)
+
+    def _casso_sync_throttled(self):
+        """`_casso_sync` for the public "check now" button: no more than once per `CHECK_INTERVAL_SECONDS`."""
+        self.ensure_one()
+        now = fields.Datetime.now()
+        last = self.casso_last_check
+        if last and now - last < timedelta(seconds=const.CHECK_INTERVAL_SECONDS):
+            return
+        # shortcut: two simultaneous clicks can both pass, the page sends one at a time; lock the row if it matters.
+        self.casso_last_check = now
+        self._casso_sync()
 
     @api.model
     def _cron_casso_sync_pending(self):

@@ -15,3 +15,7 @@ PENDING_LIFETIME_HOURS = 24
 # and read at most this many pages.
 QUERY_MARGIN_MINUTES = 5
 QUERY_PAGES = 5  # x 100 transactions
+
+# "I have paid, check now" on the QR page asks Casso at most once per transaction in this many seconds: the page
+# is public, and Casso limits how often the API may be called.
+CHECK_INTERVAL_SECONDS = 30

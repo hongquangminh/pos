@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.4
+
+### Fixed
+- The "I have paid, check now" button of the QR page asks SePay at most once per transaction every 30 seconds (new field `sepay_last_check` on `payment.transaction`). It was unlimited: a customer pressing it repeatedly could exhaust the API rate limit that the fallback cron of the other payments shares.
+- A transfer that SePay reports for a payment already confirmed is no longer dropped silently: a note on the linked order (or invoice) says that the customer may have paid twice, with the bank transaction id.
+
 ## 19.0.1.1.3
 
 ### Changed
