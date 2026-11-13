@@ -16,6 +16,8 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 
 **Quick way:** *Point of Sale > Configuration > VN QR Quick Setup*. Pick the provider and name the store; the wizard creates the receiving account and the payment method (bank journal) and adds it to a new or an existing Point of Sale, then opens the account for the provider keys. Pick an existing account to add it to another Point of Sale. Steps 1 and 2 below are the same thing done by hand.
 
+![Quick Setup wizard](static/description/quick_setup.jpg)
+
 1. *Point of Sale > Configuration > VN QR Receiving Accounts*: create one account per store or channel and fill in the provider keys (see the adapter's README). Keys are readable by the system group only and never sent to the browser.
 2. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)** and pick the receiving account. The journal must be a bank journal.
 3. Several stores in one company: Odoo's own rules only separate companies, so every POS user of the company would see the QR takings and refunds of every store. Put the staff of a store in *Restricted to Users* on its receiving account: only they and Administrators then see that account, its payments and refunds, and can create, check, cancel or refund QR payments on it (POS managers not on the list lose access too). Empty list = no restriction. The POS itself (opening a session, cash payments) stays open to every user of the company: Odoo has no per-store user restriction.
