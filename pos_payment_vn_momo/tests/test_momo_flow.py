@@ -193,6 +193,12 @@ class TestMomoFlow(HttpCase):
         intent.invalidate_recordset()
         return post.call_args.kwargs['json']
 
+    def test_card_payment_type_shows_the_web_page_as_the_qr(self):
+        self.account.momo_request_type = 'payWithCC'
+        intent = self._new_intent(answer=self._created())
+        self.assertEqual(intent.qr_code, intent.checkout_url)
+        self.assertTrue(intent.qr_code.startswith('https://'))
+
     def test_query_pays_the_intent_with_a_signed_request(self):
         intent = self._new_intent()
         body = self._query(intent, {'resultCode': 0, 'amount': 2000, 'transId': 4088878653})

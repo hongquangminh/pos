@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.0
+
+### Added
+- **Payment Type** field on the MoMo account: `captureWallet` (MoMo wallet, default, unchanged), `payWithATM` or `payWithCC`. With a card type the QR is the MoMo web payment page (`payUrl`), which a phone camera opens, so a payment can be tested on the MoMo sandbox with a test card when the MoMo test app is not at hand. The IPN, the return page and the query work the same for every type.
+
 ## 19.0.1.1.3
 
 ### Fixed
