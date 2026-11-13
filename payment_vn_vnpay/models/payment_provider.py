@@ -16,10 +16,10 @@ class PaymentProvider(models.Model):
         string="Payment URL", copy=False, groups='base.group_system',
         help="Leave empty to use the VNPay address of the provider state (sandbox for Test).")
     vnpay_api_url = fields.Char(
-        string="API URL", copy=False, groups='base.group_system',
+        string="VNPay API URL", copy=False, groups='base.group_system',
         help="Transaction query address. Leave empty to use the VNPay address of the provider state.")
 
-    vnpay_ipn_url = fields.Char(string="IPN URL", compute='_compute_vnpay_ipn_url')
+    vnpay_ipn_url = fields.Char(string="VNPay IPN URL", compute='_compute_vnpay_ipn_url')
 
     # === COMPUTE METHODS === #
 

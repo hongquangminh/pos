@@ -2,7 +2,7 @@
 
 ZaloPay adapter for POS Vietnam QR Pay: the cashier shows a NAPAS VietQR (also on the customer display); the customer scans it with the ZaloPay app or any banking app. ZaloPay confirms by callback.
 
-- Version: 19.0.1.1.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
@@ -17,7 +17,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 ## Configure
 
 1. Get a ZaloPay merchant account. **Sandbox:** ask ZaloPay (your business contact, or the integration chat group) for a sandbox account: **App ID**, **Key 1**, **Key 2**. **Production:** register at https://mc.zalopay.vn/user-register; after ZaloPay's checks they give you the production values.
-2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **ZaloPay**, fill in the three values and keep **Sandbox** ticked until ZaloPay gives you the production account.
+2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **ZaloPay**, fill in the three values and keep **ZaloPay Sandbox** ticked until ZaloPay gives you the production account.
 3. The **Webhook URL** shown on the account (`<web.base.url>/vn_pay/zalopay/<account id>/callback`) is sent with every order as its callback URL, so nothing has to be registered. It must be public HTTPS in production.
 4. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 

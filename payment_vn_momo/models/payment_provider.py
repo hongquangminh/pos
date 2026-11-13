@@ -26,10 +26,10 @@ class PaymentProvider(models.Model):
         help="What the customer pays with on the MoMo page (the `requestType` of the create request). "
              "The MoMo wallet is the tested one; the card types need to be enabled by MoMo for your partner code.")
     momo_api_url = fields.Char(
-        string="API URL", copy=False, groups='base.group_system',
+        string="MoMo API URL", copy=False, groups='base.group_system',
         help="Leave empty to use the MoMo address of the provider state (sandbox for Test).")
 
-    momo_ipn_url = fields.Char(string="IPN URL", compute='_compute_momo_ipn_url')
+    momo_ipn_url = fields.Char(string="MoMo IPN URL", compute='_compute_momo_ipn_url')
 
     # === COMPUTE METHODS === #
 

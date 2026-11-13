@@ -61,13 +61,13 @@ msgstr "API key Casso hợp lệ (%s tài khoản ngân hàng) nhưng không có
 
 #. module: pos_payment_vn_casso
 #: model:ir.model.fields,field_description:pos_payment_vn_casso.field_vn_payment_account__casso_bank_id
-msgid "Bank"
-msgstr "Ngân hàng"
+msgid "Casso Bank"
+msgstr "Ngân hàng (Casso)"
 
 #. module: pos_payment_vn_casso
 #: model:ir.model.fields,field_description:pos_payment_vn_casso.field_vn_payment_account__casso_account_number
-msgid "Account Number"
-msgstr "Số tài khoản"
+msgid "Casso Account Number"
+msgstr "Số tài khoản (Casso)"
 
 #. module: pos_payment_vn_casso
 #: model:ir.model.fields,help:pos_payment_vn_casso.field_vn_payment_account__casso_account_number
@@ -76,8 +76,8 @@ msgstr "Số hiển thị trong mã QR: tài khoản ngân hàng hoặc tài kho
 
 #. module: pos_payment_vn_casso
 #: model:ir.model.fields,field_description:pos_payment_vn_casso.field_vn_payment_account__casso_code_prefix
-msgid "Payment Code Prefix"
-msgstr "Tiền tố mã thanh toán"
+msgid "Casso Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán (Casso)"
 
 #. module: pos_payment_vn_casso
 #: model:ir.model.fields,help:pos_payment_vn_casso.field_vn_payment_account__casso_code_prefix

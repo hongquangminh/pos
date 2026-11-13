@@ -2,7 +2,7 @@
 
 MoMo as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the MoMo payment page and pays from the MoMo e-wallet (QR scanned with the MoMo app on a computer, or the app opened by the page on a phone).
 
-- Version: 19.0.1.2.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
@@ -10,7 +10,7 @@ MoMo as a standard Odoo payment provider: website checkout (`website_sale`), cus
 
 1. Get a merchant account from MoMo: **Partner Code**, **Access Key**, **Secret Key** (MoMo for Business, https://business.momo.vn). For tests the MoMo sandbox needs no account: MoMo publishes shared test credentials in its sample code (https://github.com/momo-wallet/payment: `partnerCode` `MOMO`, see the `captureWallet` sample of any language), and payments are made with the **MoMo test app** (not the production app) listed in the MoMo developer documentation.
 2. In Odoo: *Accounting > Configuration > Payment Providers > MoMo*, fill in the three values, set the state to **Test** (sandbox, `test-payment.momo.vn`) or **Enabled** (production, `payment.momo.vn`) and **Published**. Enable the currency VND.
-3. Nothing to register at MoMo: the **IPN URL** shown on the provider (`<web.base.url>/payment/momo/ipn`, public HTTPS) is sent to MoMo with every payment request.
+3. Nothing to register at MoMo: the **MoMo IPN URL** shown on the provider (`<web.base.url>/payment/momo/ipn`, public HTTPS) is sent to MoMo with every payment request.
 4. Accounting: pick the bank journal on the provider (*Configuration* tab) as for any provider.
 
 The POS adapter (`pos_payment_vn_momo`) sends its own IPN URL per request too, so the website and the POS can share one MoMo partner code without conflict.

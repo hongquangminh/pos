@@ -59,13 +59,13 @@ msgstr "API token SePay hợp lệ (%s tài khoản ngân hàng)."
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_bank_id
-msgid "Bank"
-msgstr "Ngân hàng"
+msgid "SePay Bank"
+msgstr "Ngân hàng (SePay)"
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_account_number
-msgid "Account Number"
-msgstr "Số tài khoản"
+msgid "SePay Account Number"
+msgstr "Số tài khoản (SePay)"
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_account_number
@@ -74,8 +74,8 @@ msgstr "Số hiển thị trong mã QR: tài khoản ngân hàng hoặc tài kho
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,field_description:pos_payment_vn_sepay.field_vn_payment_account__sepay_code_prefix
-msgid "Payment Code Prefix"
-msgstr "Tiền tố mã thanh toán"
+msgid "SePay Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán (SePay)"
 
 #. module: pos_payment_vn_sepay
 #: model:ir.model.fields,help:pos_payment_vn_sepay.field_vn_payment_account__sepay_code_prefix

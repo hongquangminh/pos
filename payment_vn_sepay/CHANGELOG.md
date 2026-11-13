@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.6
+
+### Changed
+- Field labels carry the provider name (SePay Bank, Account Number, Payment Code Prefix, Webhook URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
 ## 19.0.1.1.5
 
 ### Fixed

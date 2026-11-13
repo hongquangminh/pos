@@ -23,12 +23,12 @@ class VnPaymentAccount(models.Model):
 
     provider = fields.Selection(selection_add=[('casso', 'Casso')], ondelete={'casso': 'cascade'})
     casso_bank_id = fields.Many2one(
-        'res.bank', string="Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'res.bank', string="Casso Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     casso_account_number = fields.Char(
-        string="Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
+        string="Casso Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
     casso_code_prefix = fields.Char(
-        string="Payment Code Prefix", default='POS',
+        string="Casso Payment Code Prefix", default='POS',
         help="2 to 5 letters put in front of the random code in the transfer memo.")
     casso_webhook_secret = fields.Char(
         string="Webhook Secret Key", groups='base.group_system', copy=False,

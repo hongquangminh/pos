@@ -13,8 +13,8 @@ msgstr ""
 
 #. module: pos_payment_vn_zalopay
 #: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_api_url
-msgid "API URL"
-msgstr "URL API"
+msgid "ZaloPay API URL"
+msgstr "URL API (ZaloPay)"
 
 #. module: pos_payment_vn_zalopay
 #: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_app_id
@@ -38,8 +38,8 @@ msgstr "Key 2"
 
 #. module: pos_payment_vn_zalopay
 #: model:ir.model.fields,field_description:pos_payment_vn_zalopay.field_vn_payment_account__zalopay_sandbox
-msgid "Sandbox"
-msgstr "Sandbox (thử nghiệm)"
+msgid "ZaloPay Sandbox"
+msgstr "Sandbox ZaloPay (thử nghiệm)"
 
 #. module: pos_payment_vn_zalopay
 #: model_terms:ir.ui.view,arch_db:pos_payment_vn_zalopay.vn_payment_account_view_form_zalopay

@@ -13,8 +13,8 @@ msgstr ""
 
 #. module: payment_vn_zalopay
 #: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_api_url
-msgid "API URL"
-msgstr "URL API"
+msgid "ZaloPay API URL"
+msgstr "URL API (ZaloPay)"
 
 #. module: payment_vn_zalopay
 #: model:ir.model.fields,field_description:payment_vn_zalopay.field_payment_provider__zalopay_app_id

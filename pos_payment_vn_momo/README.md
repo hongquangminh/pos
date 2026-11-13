@@ -2,7 +2,7 @@
 
 MoMo adapter for POS Vietnam QR Pay: the customer scans the QR shown by the POS (and by the customer display) with the **MoMo app** and pays from the MoMo wallet. MoMo confirms by IPN.
 
-- Version: 19.0.1.2.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
@@ -17,7 +17,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 ## Configure
 
 1. Get a merchant account from MoMo: **Partner Code**, **Access Key**, **Secret Key** (MoMo for Business). For tests the MoMo sandbox needs no account: MoMo publishes shared test credentials in its sample code (https://github.com/momo-wallet/payment), and the QR is scanned with the **MoMo test app** (not the production app).
-2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **MoMo**, fill in the three values and keep **Sandbox** ticked until MoMo gives you the production account.
+2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **MoMo**, fill in the three values and keep **MoMo Sandbox** ticked until MoMo gives you the production account.
 3. Nothing to register at MoMo: the account's **Webhook URL** (`<web.base.url>/vn_pay/momo/<account id>/ipn`, public HTTPS) is sent to MoMo with every payment request, so each store has its own and no terminal is shared with the website provider `payment_vn_momo`.
 4. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 

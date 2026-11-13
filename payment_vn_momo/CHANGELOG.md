@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.3
+
+### Changed
+- Field labels carry the provider name (MoMo API URL, IPN URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
 ## 19.0.1.2.2
 
 ### Changed

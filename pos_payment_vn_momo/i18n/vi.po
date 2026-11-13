@@ -13,8 +13,8 @@ msgstr ""
 
 #. module: pos_payment_vn_momo
 #: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_api_url
-msgid "API URL"
-msgstr "URL API"
+msgid "MoMo API URL"
+msgstr "URL API (MoMo)"
 
 #. module: pos_payment_vn_momo
 #: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_access_key
@@ -84,8 +84,8 @@ msgstr "Partner Code"
 
 #. module: pos_payment_vn_momo
 #: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_sandbox
-msgid "Sandbox"
-msgstr "Sandbox (thử nghiệm)"
+msgid "MoMo Sandbox"
+msgstr "Sandbox MoMo (thử nghiệm)"
 
 #. module: pos_payment_vn_momo
 #: model:ir.model.fields,field_description:pos_payment_vn_momo.field_vn_payment_account__momo_secret_key

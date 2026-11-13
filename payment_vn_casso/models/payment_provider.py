@@ -12,22 +12,22 @@ class PaymentProvider(models.Model):
 
     code = fields.Selection(selection_add=[('casso', 'Casso')], ondelete={'casso': 'set default'})
     casso_bank_id = fields.Many2one(
-        'res.bank', string="Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'res.bank', string="Casso Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     casso_account_number = fields.Char(
-        string="Account Number", copy=False,
+        string="Casso Account Number", copy=False,
         help="The number printed in the QR: the bank account, or its virtual account.")
     casso_code_prefix = fields.Char(
-        string="Payment Code Prefix", default='WEB', copy=False,
+        string="Casso Payment Code Prefix", default='WEB', copy=False,
         help="2 to 5 letters, put before the random code the customer sends as the transfer memo. "
              "If you also use the POS app, give the website a different prefix.")
-    casso_webhook_url = fields.Char(string="Webhook URL", compute='_compute_casso_webhook_url')
+    casso_webhook_url = fields.Char(string="Casso Webhook URL", compute='_compute_casso_webhook_url')
     casso_webhook_secret = fields.Char(
         string="Webhook Secret Key", copy=False, groups='base.group_system',
         help="The 'Key bảo mật' that Casso generates for the Webhook V2 integration. "
              "Without it every webhook is rejected.")
     casso_api_key = fields.Char(
-        string="API Key", copy=False, groups='base.group_system',
+        string="Casso API Key", copy=False, groups='base.group_system',
         help="Optional. Casso > Settings > API Keys. "
              "Lets Odoo ask Casso for transactions when a webhook is lost.")
 

@@ -2,7 +2,7 @@
 
 SePay as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer sees a VietQR page, pays by bank transfer from any Vietnamese banking app, and SePay tells Odoo when the money is in.
 
-- Version: 19.0.1.1.5 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.6 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `payment` and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN). Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
@@ -18,7 +18,7 @@ SePay does not create payments. It watches your bank account and reports every i
 
 1. In SePay, link your bank account. The module works with the account itself or with an official virtual account (VA): enter in Odoo the number you want in the QR.
 2. In Odoo: *Accounting > Configuration > Payment Providers > SePay*: bank, account number, payment code prefix (default `WEB`; use another prefix than the POS app if you run both), state **Enabled** (or **Test**) and **Published**. Enable the currency VND and pick the bank journal in the *Configuration* tab.
-3. Copy the **Webhook URL** and **Webhook API Key** shown on the provider (the key is generated at install; **Generate Webhook Key** replaces it).
+3. Copy the **SePay Webhook URL** and **Webhook API Key** shown on the provider (the key is generated at install; **Generate Webhook Key** replaces it).
 4. In SePay > *WebHooks > Add webhook*: URL = the Webhook URL (`/payment/sepay/webhook/<provider id>`, public HTTPS), event *money in*, authentication **API Key** with the key from Odoo, content type JSON. SePay may send several webhooks to different URLs: keep the POS app and the website on their own webhooks. *Send test* is answered with `{"success": true}` and ignored.
 5. Optional: paste a SePay **API token** (*Company > API Access*; in Test Mode for a sandbox token) and set **API Environment** to match. Press **Check API Token**. Without it a lost webhook is never recovered; with it a cron (every 5 min) and the *check now* button ask SePay for the transactions.
 

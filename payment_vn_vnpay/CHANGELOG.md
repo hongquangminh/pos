@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.5
+
+### Changed
+- Field labels carry the provider name (VNPay API URL, IPN URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
 ## 19.0.1.1.4
 
 ### Changed

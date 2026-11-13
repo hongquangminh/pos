@@ -37,8 +37,8 @@ msgstr "Nhận được dữ liệu có trạng thái thanh toán không hợp l
 
 #. module: payment_vn_payos
 #: model:ir.model.fields,field_description:payment_vn_payos.field_payment_provider__payos_api_key
-msgid "API Key"
-msgstr "API Key"
+msgid "PayOS API Key"
+msgstr "PayOS API Key"
 
 #. module: payment_vn_payos
 #: model:ir.model.fields,field_description:payment_vn_payos.field_payment_provider__payos_checksum_key
