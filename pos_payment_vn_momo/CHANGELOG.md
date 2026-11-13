@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.3
+
+### Fixed
+- A payment refused by MoMo with code `1002` (rejected by the card issuer) or `1007` (account missing or inactive) now closes the QR as cancelled, so the cashier can start a new one. Before, the intent stayed `pending` for ever and the QR dialog kept waiting. Found on a first payment against the MoMo sandbox and a live account.
+
 ## 19.0.1.1.2
 
 ### Changed
