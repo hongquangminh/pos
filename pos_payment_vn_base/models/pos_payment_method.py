@@ -5,6 +5,8 @@ from odoo.exceptions import ValidationError
 class PosPaymentMethod(models.Model):
     _inherit = 'pos.payment.method'
 
+    image = fields.Image(max_width=128, max_height=128)
+
     # Provider keys live on vn.payment.account, never on this record: the POS loads this
     # model's fields into every client, and core blocks edits while a session is open.
     vn_payment_account_id = fields.Many2one(

@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_open
+from odoo.tools.image import base64_to_image
 
 # Tests of the logo of pos_payment_vn_base. They live here because the base module ships no provider.
 
@@ -17,7 +18,8 @@ class TestBaseLogo(TransactionCase):
         cls.values = {'name': 'QR', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': cls.account.id}
 
     def test_a_new_method_gets_the_logo_of_its_provider(self):
-        self.assertTrue(self.env['pos.payment.method'].create(self.values).image)
+        method = self.env['pos.payment.method'].create(self.values)
+        self.assertEqual(base64_to_image(method.image).size, (128, 128))  # not shrunk to core's 50x50
 
     def test_an_image_chosen_by_the_user_is_kept(self):
         with file_open('point_of_sale/static/src/img/card-bank.png', 'rb') as picture:
