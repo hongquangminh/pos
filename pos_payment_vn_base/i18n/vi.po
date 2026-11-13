@@ -172,3 +172,95 @@ msgstr ""
 #: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
 msgid "You are not allowed to use this receiving account."
 msgstr "Bạn không có quyền dùng tài khoản nhận tiền này."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_setup.py:0
+msgid "%(method)s is set up on %(config)s."
+msgstr "%(method)s đã được cài trên %(config)s."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_setup.py:0
+msgid "%s QR"
+msgstr "QR %s"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_setup__journal_id
+msgid "Bank Journal"
+msgstr "Sổ nhật ký ngân hàng"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_setup_view_form
+#: model:ir.actions.act_window,name:pos_payment_vn_base.vn_payment_setup_action
+msgid "Quick Setup"
+msgstr "Cài nhanh"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_setup_view_form
+msgid ""
+"Creates the receiving account, the payment method and adds it to the Point of Sale.\n"
+"                    The provider keys are entered on the account, which opens next."
+msgstr ""
+"Tạo tài khoản nhận tiền, phương thức thanh toán và thêm vào điểm bán hàng.\n"
+"                    Khóa của nhà cung cấp được nhập trên tài khoản, sẽ mở ngay sau đó."
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_setup__account_id
+msgid "Existing Account"
+msgstr "Tài khoản có sẵn"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__config_id
+msgid "Leave empty to create a new Point of Sale named after the store. A Point of Sale with an open session cannot get a new payment method."
+msgstr "Để trống để tạo điểm bán hàng mới theo tên cửa hàng. Điểm bán hàng đang có phiên mở không thêm được phương thức thanh toán mới."
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__account_id
+msgid "Leave empty to create a new receiving account. Pick one to add it to another Point of Sale."
+msgstr "Để trống để tạo tài khoản nhận tiền mới. Chọn một tài khoản để thêm vào điểm bán hàng khác."
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__name
+msgid "Name of the new receiving account and of the new Point of Sale."
+msgstr "Tên của tài khoản nhận tiền mới và của điểm bán hàng mới."
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_setup_view_form
+msgid "New Point of Sale"
+msgstr "Điểm bán hàng mới"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_setup__method_name
+msgid "Payment Method Name"
+msgstr "Tên phương thức thanh toán"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_setup_view_form
+msgid "Set Up"
+msgstr "Cài đặt"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_setup__name
+msgid "Store Name"
+msgstr "Tên cửa hàng"
+
+#. module: pos_payment_vn_base
+#: model:ir.ui.menu,name:pos_payment_vn_base.menu_vn_payment_setup
+msgid "VN QR Quick Setup"
+msgstr "Cài nhanh QR VN"
+
+#. module: pos_payment_vn_base
+#: model:ir.model,name:pos_payment_vn_base.model_vn_payment_setup
+msgid "Vietnam QR Quick Setup"
+msgstr "Cài nhanh QR Việt Nam"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__method_name
+msgid "What the cashier sees on the payment screen."
+msgstr "Tên hiển thị cho thu ngân trên màn hình thanh toán."
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__journal_id
+msgid "Where the QR payments are booked. Ignored when the account already has a payment method."
+msgstr "Nơi hạch toán các khoản thanh toán QR. Bỏ qua khi tài khoản đã có phương thức thanh toán."

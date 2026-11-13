@@ -5,3 +5,4 @@ access_vn_payment_intent_system,vn.payment.intent.system,model_vn_payment_intent
 access_vn_payment_intent_manager,vn.payment.intent.manager,model_vn_payment_intent,point_of_sale.group_pos_manager,1,0,0,0
 access_vn_payment_refund_system,vn.payment.refund.system,model_vn_payment_refund,base.group_system,1,1,1,1
 access_vn_payment_refund_manager,vn.payment.refund.manager,model_vn_payment_refund,point_of_sale.group_pos_manager,1,0,0,0
+access_vn_payment_setup_system,vn.payment.setup.system,model_vn_payment_setup,base.group_system,1,1,1,1

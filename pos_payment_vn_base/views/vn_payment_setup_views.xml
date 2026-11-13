@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vn_payment_setup_view_form" model="ir.ui.view">
+        <field name="name">vn.payment.setup.form</field>
+        <field name="model">vn.payment.setup</field>
+        <field name="arch" type="xml">
+            <form string="Quick Setup">
+                <div class="alert alert-info" role="alert">
+                    Creates the receiving account, the payment method and adds it to the Point of Sale.
+                    The provider keys are entered on the account, which opens next.
+                </div>
+                <group>
+                    <group string="Receiving Account">
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        <field name="account_id" options="{'no_create': True}"/>
+                        <field name="provider" readonly="account_id"/>
+                        <field name="name"/>
+                    </group>
+                    <group string="Point of Sale">
+                        <field name="config_id" placeholder="New Point of Sale" options="{'no_create': True}"/>
+                        <field name="journal_id" options="{'no_create': True}" invisible="account_id"/>
+                        <field name="method_name" invisible="account_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_setup" type="object" string="Set Up" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="vn_payment_setup_action" model="ir.actions.act_window">
+        <field name="name">Quick Setup</field>
+        <field name="res_model">vn.payment.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_vn_payment_setup" name="VN QR Quick Setup"
+              parent="point_of_sale.menu_point_config_product" action="vn_payment_setup_action"
+              groups="base.group_system" sequence="59"/>
+</odoo>
