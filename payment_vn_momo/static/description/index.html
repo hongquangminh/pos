@@ -42,6 +42,8 @@
             <li>Nothing to register at MoMo: the <b>IPN URL</b> shown on the provider is sent with every payment (public HTTPS <code>web.base.url</code> required).</li>
             <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
         </ol>
+        <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses MoMo and is sent to the MoMo payment page; the order is confirmed when MoMo reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>
+        <img class="img img-fluid mb-3" src="checkout_form.jpg" alt="MoMo at the payment step of the eCommerce checkout"/>
         <h3>External service and data</h3>
         <p>Requires a MoMo merchant account. Your server sends to MoMo the amount in dong, a generated order id, the Odoo reference without accents, the language and the return and IPN URLs of your website. No customer name, email or address is sent.</p>
         <h3>Limitations</h3>
