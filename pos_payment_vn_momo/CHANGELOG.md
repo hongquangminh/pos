@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.4
+
+### Changed
+- Store page (`static/description/index.html`) redesigned for readability: hero with key facts, numbered setup steps, framed screenshots with captions, clearer notices, requirements placed before setup. Same facts and screenshots, no code change.
+
 ## 19.0.1.3.3
 
 ### Documentation

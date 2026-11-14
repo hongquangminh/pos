@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: Bank Reconciliation',
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.0.3',
     'category': 'Sales/Point of Sale',
     'summary': 'Match bank statement lines with POS Vietnam QR payments and reconcile them automatically',
     'author': 'M4X Solutions',
