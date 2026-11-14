@@ -1,9 +1,19 @@
 # Changelog
 
-## 19.0.1.1.5
+## 19.0.1.2.1
 
 ### Changed
 - Field labels carry the provider name (SePay Bank, Account Number, Payment Code Prefix), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
+## 19.0.1.2.0
+
+### Added
+- Ships the SePay logo (`static/img/logo.png`, the one the SePay website uses; a trademark of its owner, used here only to identify the integration). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the SePay payment methods instead of the generic card icon. No change when the base is older.
+
+## 19.0.1.1.5
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo SePay" receiving account with fake keys, a "SePay QR (demo)" POS payment method and a "Demo SePay QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
 
 ## 19.0.1.1.4
 

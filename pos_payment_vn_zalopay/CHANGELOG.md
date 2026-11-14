@@ -1,9 +1,24 @@
 # Changelog
 
-## 19.0.1.1.2
+## 19.0.1.2.1
 
 ### Changed
 - Field labels carry the provider name (ZaloPay Sandbox, API URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
+## 19.0.1.2.0
+
+### Added
+- Ships the ZaloPay logo (`static/img/logo.png`, the one the ZaloPay website uses; a trademark of its owner, used here only to identify the integration). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the ZaloPay payment methods instead of the generic card icon. No change when the base is older.
+
+## 19.0.1.1.3
+
+### Added
+- Demo data (loaded only into a database created with demo data): a "Demo ZaloPay" receiving account with fake keys, a "ZaloPay QR (demo)" POS payment method and a "Demo ZaloPay QR" Point of Sale, so a trial install has something to open. Re-running `-u` never resets what you changed. No data migration; replace the fake keys with your own before taking a payment.
+
+## 19.0.1.1.2
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
 
 ## 19.0.1.1.1
 

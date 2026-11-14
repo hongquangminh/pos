@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.1.6
+## 19.0.1.1.7
 
 ### Changed
 - Field labels carry the provider name (SePay Bank, Account Number, Payment Code Prefix, Webhook URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
+## 19.0.1.1.6
+
+### Fixed
+- A body that is not JSON (or not UTF-8) is answered with HTTP 400 instead of an HTTP 500 and a traceback in the server log. (webhook)
 
 ## 19.0.1.1.5
 

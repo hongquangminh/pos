@@ -46,3 +46,8 @@ class TestCassoUtils(BaseCase):
         expected = hmac.new(b'k', message.encode(), hashlib.sha512).hexdigest()
         payload = {'error': 0, 'data': {'description': 'Nguyễn Văn A'}}
         self.assertEqual(utils.casso_signature('k', '1', payload), expected)
+
+    def test_verify_refuses_a_lone_surrogate_without_raising(self):
+        # JSON allows it and `str.encode()` raises on it: the signature just does not match.
+        self.assertFalse(utils.verify_casso_signature('k', 't=1,v1=đ', {'error': 0}))
+        self.assertFalse(utils.verify_casso_signature('k', 't=1,v1=abc', {'error': 0, 'data': {'x': '\ud800'}}))

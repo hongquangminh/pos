@@ -38,7 +38,10 @@ class MomoController(http.Controller):
     @http.route(_ipn_url, type='http', auth='public', methods=['POST'], csrf=False, save_session=False)
     def momo_ipn(self):
         """MoMo -> Odoo, the payment result. HTTP 204 acknowledges it; anything else makes MoMo retry."""
-        data = request.get_json_data()
+        try:
+            data = request.get_json_data()
+        except ValueError:  # not JSON: answered below like any non-object body
+            data = None
         _logger.info("notification received from MoMo with data:\n%s", pprint.pformat(data))
         if not isinstance(data, dict):
             return request.make_response('', status=400)

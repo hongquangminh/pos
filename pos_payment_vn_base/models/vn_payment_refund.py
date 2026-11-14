@@ -95,6 +95,12 @@ class VnPaymentRefund(models.Model):
         })
         self._commit()
         refund._send()
+        # origin_order_ids comes from the browser: leave the name of whoever refunded on the original order.
+        intent.pos_order_id.sudo().message_post(
+            body=_("%(user)s refunded %(amount)s through %(method)s for the refund order %(order)s (%(state)s).",
+                   user=self.env.user.name, amount=amount, method=method.name, order=order_ref,
+                   state=refund.state),
+            author_id=self.env.user.partner_id.id)
         self._commit()
         return refund._pos_payload()
 

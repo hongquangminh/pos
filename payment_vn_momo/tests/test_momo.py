@@ -188,6 +188,12 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
                                  headers={'Content-Type': 'application/json'})
         self.assertEqual(response.status_code, 400)
 
+    def test_ipn_with_a_body_that_is_not_json_is_a_400_not_an_error(self):
+        for body in ('not json', b'\xff\xfe'):
+            response = self.url_open(self._build_url(MomoController._ipn_url), data=body,
+                                     headers={'Content-Type': 'application/json'})
+            self.assertEqual(response.status_code, 400, body)
+
     @mute_logger(PAYMENT_TX)
     def test_ipn_with_another_amount_is_an_error_not_a_payment(self):
         tx = self._create_momo_tx()

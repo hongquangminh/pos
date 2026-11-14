@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.1.5
+## 19.0.1.1.6
 
 ### Changed
 - Field labels carry the provider name (VNPay API URL, IPN URL), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
+## 19.0.1.1.5
+
+### Fixed
+- A call with a signature that is not ASCII text (or a signed field with a lone surrogate, which JSON allows) no longer ends in an HTTP 500 and a traceback in the server log: `hmac.compare_digest` raised `TypeError`. It is refused like any wrong signature.
 
 ## 19.0.1.1.4
 

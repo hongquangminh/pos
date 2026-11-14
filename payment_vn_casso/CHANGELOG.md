@@ -1,9 +1,14 @@
 # Changelog
 
-## 19.0.1.0.6
+## 19.0.1.0.7
 
 ### Changed
 - Field labels carry the provider name (Casso Bank, Account Number, Payment Code Prefix, Webhook URL, API Key), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
+## 19.0.1.0.6
+
+### Fixed
+- A webhook signed over a field with a lone surrogate (JSON allows it) no longer ends in an HTTP 500 and a traceback in the server log: it is refused like any wrong signature.
 
 ## 19.0.1.0.5
 
