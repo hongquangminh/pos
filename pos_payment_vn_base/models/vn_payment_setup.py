@@ -70,7 +70,12 @@ class VnPaymentSetup(models.TransientModel):
                 'payment_method_type': 'terminal', 'use_payment_terminal': 'vn_qr',
                 'vn_payment_account_id': account.id,
             })
-        config = self.config_id or self.env['pos.config'].create({'name': self.name, 'company_id': self.company_id.id})
+        config = self.config_id
+        if not config:
+            config = self.env['pos.config'].create({'name': self.name, 'company_id': self.company_id.id})
+            # A new POS defaults to every non-cash method of the company: drop the QR methods of the other stores.
+            config.payment_method_ids = [
+                Command.unlink(m.id) for m in config.payment_method_ids if m.use_payment_terminal == 'vn_qr']
         config.payment_method_ids = [Command.link(method.id)]
         # A new account has no keys yet: open it, so the next screen is where they go. Else open the POS.
         record = account if not self.account_id else config
