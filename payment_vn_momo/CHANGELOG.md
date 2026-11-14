@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.6
+
+### Documentation
+- New user guide `doc/index.rst` (also meant for the Documentation tab of the Odoo Apps page). No code change.
+
 ## 19.0.1.2.5
 
 ### Changed
