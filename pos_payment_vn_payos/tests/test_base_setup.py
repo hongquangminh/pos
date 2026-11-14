@@ -36,6 +36,14 @@ class TestBaseSetup(TransactionCase):
         self.assertEqual(action['params']['next']['res_model'], 'vn.payment.account')
         self.assertEqual(action['params']['next']['res_id'], account.id)
 
+    def test_new_pos_does_not_get_the_qr_methods_of_other_stores(self):
+        self._setup().action_setup()
+        self._setup(name='Store B').action_setup()
+        config = self.env['pos.config'].search([('name', '=', 'Store B')])
+        account = self.env['vn.payment.account'].search([('name', '=', 'Store B')])
+        qr_methods = config.payment_method_ids.filtered(lambda m: m.use_payment_terminal == 'vn_qr')
+        self.assertEqual(qr_methods.vn_payment_account_id, account)
+
     def test_existing_account_goes_to_another_pos_with_the_same_method(self):
         first = self._setup()
         first.action_setup()
