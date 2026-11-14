@@ -224,8 +224,8 @@ msgstr "Tài khoản có sẵn"
 
 #. module: pos_payment_vn_base
 #: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__config_id
-msgid "Leave empty to create a new Point of Sale named after the store. A Point of Sale with an open session cannot get a new payment method."
-msgstr "Để trống để tạo điểm bán hàng mới theo tên cửa hàng. Điểm bán hàng đang có phiên mở không thêm được phương thức thanh toán mới."
+msgid "Leave empty to create a new Point of Sale named after the store."
+msgstr "Để trống để tạo điểm bán hàng mới theo tên cửa hàng."
 
 #. module: pos_payment_vn_base
 #: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__account_id

@@ -12,7 +12,7 @@ class PaymentProvider(models.Model):
 
     code = fields.Selection(selection_add=[('casso', 'Casso')], ondelete={'casso': 'set default'})
     casso_bank_id = fields.Many2one(
-        'res.bank', string="Casso Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'vn.bank', string="Casso Bank", copy=False,
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     casso_account_number = fields.Char(
         string="Casso Account Number", copy=False,
@@ -54,9 +54,6 @@ class PaymentProvider(models.Model):
         for provider in self.filtered(lambda p: p.code == 'casso'):
             if not re.fullmatch('[A-Z]{2,5}', provider.casso_code_prefix or ''):
                 raise ValidationError(_("The payment code prefix must be 2 to 5 upper-case letters (A-Z)."))
-            if provider.casso_bank_id and not re.fullmatch('[0-9]{6}', provider.casso_bank_id.bic or ''):
-                raise ValidationError(_(
-                    "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."))
             if provider.casso_account_number and not re.fullmatch('[0-9A-Za-z]+', provider.casso_account_number):
                 raise ValidationError(_("The account number must contain only letters and digits."))
 

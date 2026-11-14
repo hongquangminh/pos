@@ -21,7 +21,7 @@ class VnpayController(http.Controller):
         tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('vnpay', data)
         if tx_sudo:
             if utils.verify(data, tx_sudo.provider_id.vnpay_hash_secret):
-                tx_sudo._process('vnpay', data)
+                tx_sudo._record(data)
             else:
                 _logger.warning("Received VNPay return data with invalid signature for %s.", tx_sudo.reference)
         return request.redirect('/payment/status')
@@ -42,7 +42,7 @@ class VnpayController(http.Controller):
         if not amount.isdigit() or int(amount) != int(round(tx_sudo.amount)) * 100:
             _logger.warning("VNPay IPN for %s with amount %s.", tx_sudo.reference, amount)
             if amount.isdigit():
-                tx_sudo._process('vnpay', data)  # puts the transaction in `error`, so the accountant can see it
+                tx_sudo._record(data)  # puts the transaction in `error`, so the accountant can see it
             return request.make_json_response(const.IPN_INVALID_AMOUNT)
-        tx_sudo._process('vnpay', data)
+        tx_sudo._record(data)
         return request.make_json_response(const.IPN_OK)

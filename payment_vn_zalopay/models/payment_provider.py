@@ -65,7 +65,7 @@ class PaymentProvider(models.Model):
 
     def _zalopay_get_api_url(self):
         self.ensure_one()
-        default = const.SANDBOX_API_URL if self.state == 'test' else const.PRODUCTION_API_URL
+        default = const.PRODUCTION_API_URL if self.is_live else const.SANDBOX_API_URL
         return (self.zalopay_api_url or default).rstrip('/')
 
     def _build_request_url(self, endpoint, **kwargs):

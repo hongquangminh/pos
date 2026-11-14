@@ -6,7 +6,7 @@
 feature branch ──PR──▶ 19.0
                          │
    CI (mỗi PR/push)      ├─ lint: pre-commit (ruff, check-xml/yaml, detect-private-key) + chặn code Enterprise + bản sao utils.py không lệch nhau + mỗi module khai báo `depends` đủ cho module khác của repo mà nó dùng + version manifest, README, CHANGELOG khớp nhau
-                         └─ test: Postgres 16 + image odoo:19.0 Community, cài toàn bộ addon, chạy test
+                         └─ test: Postgres 16 + image odoo:<nhánh> Community (19.0 hoặc 20.0, theo nhánh đích của PR), cài toàn bộ addon, chạy test
                          │
    CD staging (tự động)  └─ CI xanh sau push vào 19.0 ▶ workflow Deploy chạy với environment staging
    CD production (tay)   └─ Actions ▶ Deploy: chọn environment (staging | production) + ref
@@ -16,7 +16,7 @@ feature branch ──PR──▶ 19.0
 
 ## Quyết định
 
-- **Community only**: test chạy trên `odoo:19.0`. Addon không được phụ thuộc module Enterprise (CI chặn license Enterprise trong mọi file). Test cần Enterprise phải chạy local.
+- **Community only**: test chạy trên `odoo:19.0` hoặc `odoo:20.0` theo nhánh. Nhánh `20.0` chỉ chạy CI, không tự deploy (Deploy chỉ nghe push vào `19.0`). Addon không được phụ thuộc module Enterprise (CI chặn license Enterprise trong mọi file). Test cần Enterprise phải chạy local.
 - **Test**: `-i <mọi addon> --test-enable --test-tags /addon1,/addon2`. Odoo thoát mã 0 kể cả khi test fail, nên CI fail theo dòng log `ERROR|CRITICAL`.
 - **Staging tự deploy** (`workflow_run` của CI, chỉ khi CI xanh trên push vào `19.0`; PR không bao giờ deploy). Trigger này chỉ có hiệu lực khi file workflow đã nằm trên `19.0`.
 - **Production thủ công** (`workflow_dispatch`): tích hợp thanh toán không nên tự deploy khi merge. Production dùng GitHub Environment có required reviewer.

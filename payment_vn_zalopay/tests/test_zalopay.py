@@ -27,15 +27,15 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
 
     def test_compatible_with_a_vnd_checkout_only(self):
         for currency, expected in ((self.currency, True), (self.currency_euro, False)):
-            providers = self.env['payment.provider']._get_compatible_providers(
+            providers = self.env['payment.provider']._find_available_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.zalopay in providers, expected, currency.name)
 
     def test_api_url_follows_the_provider_state_unless_overridden(self):
-        self.zalopay.state = 'test'
+        self.zalopay.is_live = False
         self.assertEqual(self.zalopay._zalopay_get_api_url(), const.SANDBOX_API_URL)
         self.assertEqual(self.zalopay._build_request_url('/v2/create'), const.SANDBOX_API_URL + '/v2/create')
-        self.zalopay.state = 'enabled'
+        self.zalopay.is_live = True
         self.assertEqual(self.zalopay._zalopay_get_api_url(), const.PRODUCTION_API_URL)
         self.zalopay.zalopay_api_url = 'https://example.test/'
         self.assertEqual(self.zalopay._zalopay_get_api_url(), 'https://example.test')
@@ -176,6 +176,7 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
         tx = self._create_zalopay_tx()
         with patch(SEND, return_value=self._query_answer()) as send:
             tx._zalopay_sync()
+            self._run_processing()
         self.assertEqual(send.call_args.kwargs['data'], {
             'app_id': APP_ID, 'app_trans_id': self.app_trans_id,
             'mac': utils.sign_query(APP_ID, self.app_trans_id, KEY1)})
@@ -186,18 +187,21 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
             tx = self._create_zalopay_tx(reference=f'p{code}')
             with patch(SEND, return_value=self._query_answer(return_code=code)):
                 tx._zalopay_sync()
+                self._run_processing()
             self.assertEqual(tx.state, 'pending', code)
 
     def test_sync_refuses_an_unexpected_answer(self):
         tx = self._create_zalopay_tx()
         with patch(SEND, return_value={'foo': 'bar'}), self.assertRaises(ValidationError):
             tx._zalopay_sync()
+            self._run_processing()
 
     @mute_logger(PAYMENT_TX)
     def test_sync_with_another_amount_is_an_error(self):
         tx = self._create_zalopay_tx()
         with patch(SEND, return_value=self._query_answer(amount=1000)):
             tx._zalopay_sync()
+            self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     # --- cron -----------------------------------------------------------------
@@ -225,6 +229,7 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
 
         with patch(SEND, autospec=True, side_effect=send), mute_logger(ZALOPAY_TX):
             self.env['payment.transaction']._cron_zalopay_sync_pending()
+        self._run_processing()
         self.assertEqual(paid.state, 'done')
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')
@@ -309,8 +314,10 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
         self._age(refund, 600)
         with patch(SEND, return_value=self._refund_answer(3)) as send:
             self.env['payment.transaction']._cron_zalopay_sync_pending()
+            self._run_processing()
         self.assertEqual(send.call_args.args, ('POST', '/v2/query_refund'))
         self.assertEqual(refund.state, 'pending')
         with patch(SEND, return_value=self._refund_answer(1)):
             self.env['payment.transaction']._cron_zalopay_sync_pending()
+            self._run_processing()
         self.assertEqual(refund.state, 'done')

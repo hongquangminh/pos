@@ -15,12 +15,11 @@
 
     <record id="demo_payment_method" model="pos.payment.method">
         <field name="name">MoMo QR (demo)</field>
-        <field name="payment_method_type">terminal</field>
-        <field name="use_payment_terminal">vn_qr</field>
+        <field name="payment_provider">vn_qr</field>
+        <field name="payment_method_type">external_qr</field>
+        <field name="type">pay_later</field>
         <field name="vn_payment_account_id" ref="demo_account"/>
         <field name="company_id" ref="base.main_company"/>
-        <!-- A bank journal when the company has a chart of accounts, else none (the method is then a customer account). -->
-        <field name="journal_id" model="account.journal" search="[('type', '=', 'bank'), ('company_id', '=', ref('base.main_company'))]"/>
     </record>
 
     <record id="demo_pos_config" model="pos.config">

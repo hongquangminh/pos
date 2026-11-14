@@ -63,7 +63,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         data = self.provider_id._casso_find_transfer(self)
         if data:
-            self._process('casso', data)
+            self._record(data)
 
     def _casso_sync_throttled(self):
         """`_casso_sync` for the public "check now" button: no more than once per `CHECK_INTERVAL_SECONDS`."""
@@ -73,7 +73,7 @@ class PaymentTransaction(models.Model):
         if last and now - last < timedelta(seconds=const.CHECK_INTERVAL_SECONDS):
             return
         # shortcut: two simultaneous clicks can both pass, the page sends one at a time; lock the row if it matters.
-        self.casso_last_check = now
+        self.with_context(payment_safe_write=True).casso_last_check = now
         self._casso_sync()
 
     @api.model
@@ -87,7 +87,8 @@ class PaymentTransaction(models.Model):
         for tx in pending.filtered(lambda tx: tx.create_date < now - lifetime):
             try:
                 with self.env.cr.savepoint():
-                    tx._set_canceled(_("The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
+                    tx.with_context(payment_safe_write=True)._set_canceled(
+                        _("The transfer did not arrive within %s hours.", const.PENDING_LIFETIME_HOURS))
             except Exception:
                 _logger.exception("Unable to cancel Casso transaction %s", tx.reference)
         waiting = pending.filtered(lambda tx: now - lifetime <= tx.create_date < now - timedelta(minutes=2))
@@ -114,7 +115,7 @@ class PaymentTransaction(models.Model):
                 data = {'code': tx.provider_reference, 'amount': tx.amount if tx.amount in paid else paid[0]}
                 try:
                     with self.env.cr.savepoint():
-                        tx.with_company(tx.company_id)._process('casso', data)
+                        tx.with_company(tx.company_id)._record(data)
                 except Exception:
                     _logger.exception("Unable to sync Casso transaction %s", tx.reference)
 
@@ -144,7 +145,7 @@ class PaymentTransaction(models.Model):
         return {'amount': payment_data.get('amount'), 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
 
     def _casso_amount_is_short(self, payment_data):
-        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        """A payment again for an order already in `error` for a wrong amount must not turn it `done` for a moment."""
         amount = (self._extract_amount_data(payment_data) or {}).get('amount')
         return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
 
@@ -152,6 +153,6 @@ class PaymentTransaction(models.Model):
         """Override of `payment`: Casso only ever reports money that arrived."""
         if self.provider_code != 'casso':
             return super()._apply_updates(payment_data)
-        if self._casso_amount_is_short(payment_data):
+        if self.state == 'error' and self._casso_amount_is_short(payment_data):
             return  # a wrong amount is already in `error`; only a person can settle it
         self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment

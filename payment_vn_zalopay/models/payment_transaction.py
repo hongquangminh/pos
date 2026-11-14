@@ -130,12 +130,13 @@ class PaymentTransaction(models.Model):
                 provider.zalopay_app_id, self.provider_reference, timestamp, provider.zalopay_key1),
         })
         code = data.get('return_code')
+        refund = self.with_context(payment_safe_write=True)  # the cron commits every refund on its own
         if code == const.RETURN_SUCCESS:
-            self._set_done()
+            refund._set_done()
         elif code == const.RETURN_PROCESSING or data.get('sub_return_code') in const.REFUND_PENDING_SUB_CODES:
             return  # still in progress: the cron asks again
         elif code == const.RETURN_FAILED:
-            self._set_error(_(
+            refund._set_error(_(
                 "ZaloPay did not complete the refund: %s",
                 data.get('sub_return_message') or data.get('return_message')))
         else:
@@ -157,7 +158,7 @@ class PaymentTransaction(models.Model):
         })
         if data.get('return_code') not in (const.RETURN_SUCCESS, const.RETURN_FAILED, const.RETURN_PROCESSING):
             raise ValidationError(_("ZaloPay answered something unexpected."))
-        self._process('zalopay', {'app_trans_id': self.provider_reference, **data})
+        self._record({'app_trans_id': self.provider_reference, **data})
 
     @api.model
     def _cron_zalopay_sync_pending(self):
@@ -176,7 +177,8 @@ class PaymentTransaction(models.Model):
                 with self.env.cr.savepoint():
                     tx.with_company(tx.company_id)._zalopay_sync()
                     if tx.state in ('draft', 'pending') and tx.create_date < now - window:
-                        tx._set_canceled(_("The payment window of ZaloPay elapsed."))
+                        tx.with_context(payment_safe_write=True)._set_canceled(
+                            _("The payment window of ZaloPay elapsed."))
             except Exception:
                 _logger.exception("Unable to sync ZaloPay transaction %s", tx.reference)
         # A refund is closed by ZaloPay, whenever it is done: no window, unlike an order nobody paid.
@@ -217,7 +219,7 @@ class PaymentTransaction(models.Model):
                 'precision_digits': 0}
 
     def _zalopay_amount_is_short(self, payment_data):
-        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        """A payment again for an order already in `error` for a wrong amount must not turn it `done` for a moment."""
         amount = (self._extract_amount_data(payment_data) or {}).get('amount')
         return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
 
@@ -228,7 +230,7 @@ class PaymentTransaction(models.Model):
 
         return_code = payment_data.get('return_code')
         if return_code == const.RETURN_SUCCESS:
-            if self._zalopay_amount_is_short(payment_data):
+            if self.state == 'error' and self._zalopay_amount_is_short(payment_data):
                 return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled order
         elif return_code in (const.RETURN_PROCESSING, const.RETURN_FAILED):

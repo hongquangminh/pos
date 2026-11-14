@@ -8,11 +8,11 @@
         <field name="arch" type="xml">
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'zalopay'" name="zalopay_credentials">
-                    <field name="zalopay_app_id" required="code == 'zalopay' and state != 'disabled'"/>
-                    <field name="zalopay_key1" required="code == 'zalopay' and state != 'disabled'" password="True"/>
-                    <field name="zalopay_key2" required="code == 'zalopay' and state != 'disabled'" password="True"/>
+                    <field name="zalopay_app_id" required="code == 'zalopay' and (is_live or is_published)"/>
+                    <field name="zalopay_key1" required="code == 'zalopay' and (is_live or is_published)" password="True"/>
+                    <field name="zalopay_key2" required="code == 'zalopay' and (is_live or is_published)" password="True"/>
                     <field name="zalopay_callback_url" widget="CopyClipboardChar"/>
-                    <field name="zalopay_api_url" placeholder="Default of the provider state"/>
+                    <field name="zalopay_api_url" placeholder="Default of the provider mode"/>
                     <div class="text-muted" colspan="2">Test mode uses the ZaloPay sandbox (sb-openapi.zalopay.vn) with the sandbox App ID and keys ZaloPay gives you; Enabled uses production. The callback URL above is sent with every order (ZaloPay requires public HTTPS in production); you can also set it as the callback URL of the app in the ZaloPay Merchant Portal. Without the callback, orders are still confirmed when the customer comes back from ZaloPay and by a cron that asks ZaloPay every 5 minutes. Which payment methods the ZaloPay page offers (ZaloPay app, VietQR, ATM, card) depends on your contract.</div>
                 </group>
             </group>

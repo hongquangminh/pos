@@ -2,11 +2,12 @@
 <odoo noupdate="1">
 
     <record id="payment_method_vietqr" model="payment.method">
+        <field name="provider_id" ref="payment_provider_payos"/>
         <field name="name">VietQR (PayOS)</field>
         <field name="code">vietqr</field>
         <field name="sequence">1</field>
         <field name="active">False</field>
-        <field name="image" type="base64" file="payment_vn_payos/static/img/vietqr.png"/>
+        <field name="image" type="bytes" file="payment_vn_payos/static/img/vietqr.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">none</field>

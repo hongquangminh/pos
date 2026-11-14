@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: ['19.0']
+    branches: ['19.0', '20.0']
 
 permissions:
   contents: read
@@ -48,17 +48,19 @@ jobs:
           --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
-      - name: Install modules and run tests (Odoo 19.0 Community)
+      - name: Install modules and run tests (Odoo Community of the branch)
+        env:
+          ODOO_VERSION: ${{ github.base_ref || github.ref_name }}  # 19.0 or 20.0
         run: |
           set -o pipefail
-          docker pull odoo:19.0
+          docker pull odoo:$ODOO_VERSION
           MODULES=$(find . -maxdepth 2 -name __manifest__.py -printf '%h\n' | xargs -n1 basename | sort | paste -sd,)
           TAGS=$(echo "$MODULES" | sed 's/\([^,]*\)/\/\1/g')
           # website_sale is no dependency of the payment_vn_* apps; it is installed here only so that their checkout tests run.
           docker run --rm --network host \
             -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
             -v "$PWD":/mnt/extra-addons:ro \
-            odoo:19.0 -d ci_test -i "$MODULES,website_sale" \
+            odoo:$ODOO_VERSION -d ci_test -i "$MODULES,website_sale" \
             --test-enable --test-tags "$TAGS" --stop-after-init --log-level=test 2>&1 | tee odoo.log
           # Odoo exits 0 even when tests fail; fail on any ERROR/CRITICAL log line.
           ! grep -E ' (ERROR|CRITICAL) ' odoo.log

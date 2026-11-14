@@ -8,8 +8,8 @@
         <field name="arch" type="xml">
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'sepay'" name="sepay_credentials">
-                    <field name="sepay_bank_id" required="code == 'sepay' and state != 'disabled'" options="{'no_create': True}"/>
-                    <field name="sepay_account_number" required="code == 'sepay' and state != 'disabled'"/>
+                    <field name="sepay_bank_id" required="code == 'sepay' and (is_live or is_published)" options="{'no_create': True}"/>
+                    <field name="sepay_account_number" required="code == 'sepay' and (is_live or is_published)"/>
                     <field name="sepay_code_prefix" required="code == 'sepay'"/>
                     <field name="sepay_sevqr"/>
                     <field name="sepay_webhook_url" widget="CopyClipboardChar"/>

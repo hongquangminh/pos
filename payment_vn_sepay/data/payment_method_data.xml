@@ -2,11 +2,12 @@
 <odoo noupdate="1">
 
     <record id="payment_method_vietqr_sepay" model="payment.method">
+        <field name="provider_id" ref="payment_provider_sepay"/>
         <field name="name">VietQR (SePay)</field>
         <field name="code">vietqr_sepay</field>
         <field name="sequence">1</field>
         <field name="active">False</field>
-        <field name="image" type="base64" file="payment_vn_sepay/static/img/vietqr.png"/>
+        <field name="image" type="bytes" file="payment_vn_sepay/static/img/vietqr.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">none</field>

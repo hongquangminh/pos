@@ -8,13 +8,13 @@
         <field name="arch" type="xml">
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'payos'">
-                    <field name="payos_client_id" required="code == 'payos' and state != 'disabled'"/>
-                    <field name="payos_api_key" required="code == 'payos' and state != 'disabled'" password="True"/>
-                    <field name="payos_checksum_key" required="code == 'payos' and state != 'disabled'" password="True"/>
+                    <field name="payos_client_id" required="code == 'payos' and (is_live or is_published)"/>
+                    <field name="payos_api_key" required="code == 'payos' and (is_live or is_published)" password="True"/>
+                    <field name="payos_checksum_key" required="code == 'payos' and (is_live or is_published)" password="True"/>
                     <div class="text-muted" colspan="2">PayOS has no sandbox: the Test mode talks to the real PayOS API, so test with a small real amount.</div>
                     <div class="text-muted" colspan="2">A PayOS channel has a single webhook URL: use a channel that is not the one used by the POS apps.</div>
                     <button string="Register Webhook" type="object" name="action_payos_register_webhook"
-                            class="btn-link" colspan="2" invisible="state == 'disabled'"
+                            class="btn-link" colspan="2" invisible="not (is_live or is_published)"
                             groups="base.group_system"/>
                 </group>
             </group>

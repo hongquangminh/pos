@@ -74,7 +74,7 @@ class VnPaymentIntent(models.Model):
         if not config or method not in config.payment_method_ids:
             raise AccessError(_("This payment method is not available on this Point of Sale."))
         account = method.vn_payment_account_id
-        if method.use_payment_terminal != 'vn_qr' or not account:
+        if method.payment_provider != 'vn_qr' or not account:
             raise UserError(_("This payment method is not configured for Vietnam QR."))
         account._vn_check_user()
         if config.currency_id.name != 'VND':

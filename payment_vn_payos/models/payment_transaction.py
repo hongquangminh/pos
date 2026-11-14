@@ -64,7 +64,7 @@ class PaymentTransaction(models.Model):
         """
         self.ensure_one()
         data = self._send_api_request('GET', f'/v2/payment-requests/{self.provider_reference}')
-        self._process('payos', data)
+        self._record(data)
 
     @api.model
     def _cron_payos_sync_pending(self):
@@ -109,7 +109,7 @@ class PaymentTransaction(models.Model):
         return {'amount': amount, 'currency_code': const.SUPPORTED_CURRENCY, 'precision_digits': 0}
 
     def _payos_amount_is_short(self, payment_data):
-        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        """A payment again for an order already in `error` for a wrong amount must not turn it `done` for a moment."""
         amount = (self._extract_amount_data(payment_data) or {}).get('amount')
         return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
 
@@ -122,7 +122,7 @@ class PaymentTransaction(models.Model):
         if status in const.PENDING_STATUSES:
             self._set_pending()
         elif status in const.PAID_STATUSES:
-            if self._payos_amount_is_short(payment_data):
+            if self.state == 'error' and self._payos_amount_is_short(payment_data):
                 return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled link
         elif status in const.CANCELLED_STATUSES:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.0.1
+
+### Changed
+- Ported to Odoo 20.0.
+
 ## 19.0.1.0.1
 
 ### Changed

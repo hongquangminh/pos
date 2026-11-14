@@ -51,7 +51,7 @@ class PayosController(http.Controller):
                 _logger.warning("Received PayOS data with invalid signature for %s.", tx_sudo.reference)
                 raise Forbidden()
             if payload.get('code') == '00' and data.get('code') == '00':
-                tx_sudo._process('payos', {
+                tx_sudo._record({
                     'orderCode': data['orderCode'], 'status': 'PAID',
                     'amount': data['amount'], 'amountPaid': data['amount'],
                 })

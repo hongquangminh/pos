@@ -8,8 +8,8 @@
         <field name="arch" type="xml">
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'casso'" name="casso_credentials">
-                    <field name="casso_bank_id" required="code == 'casso' and state != 'disabled'" options="{'no_create': True}"/>
-                    <field name="casso_account_number" required="code == 'casso' and state != 'disabled'"/>
+                    <field name="casso_bank_id" required="code == 'casso' and (is_live or is_published)" options="{'no_create': True}"/>
+                    <field name="casso_account_number" required="code == 'casso' and (is_live or is_published)"/>
                     <field name="casso_code_prefix" required="code == 'casso'"/>
                     <field name="casso_webhook_url" widget="CopyClipboardChar"/>
                     <field name="casso_webhook_secret" password="True" groups="base.group_system"/>

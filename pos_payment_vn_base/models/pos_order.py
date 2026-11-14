@@ -15,7 +15,7 @@ class PosOrder(models.Model):
         or by a manual transfer."""
         for order in self:
             for payment in order.payment_ids:
-                if (payment.payment_method_id.use_payment_terminal != 'vn_qr'
+                if (payment.payment_method_id.payment_provider != 'vn_qr'
                         or payment.amount <= 0 or payment.is_change):
                     continue
                 # Bound to this config and to this payment (or not yet linked): a replayed uuid

@@ -1,6 +1,6 @@
 # pos
 
-Odoo 19.0 addons for Point of Sale integrations (Vietnam online payments).
+Odoo 20.0 addons for Point of Sale integrations (Vietnam online payments). Branch `19.0` is the Odoo 19 release; versions are `19.0.x` there and `20.0.x` here.
 
 One-line roles; every module has its own `README.md`. `payment_vn_*` apps (website, portal, invoice links) do not depend on the POS apps.
 

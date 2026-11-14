@@ -8,11 +8,11 @@
         <field name="arch" type="xml">
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'vnpay'" name="vnpay_credentials">
-                    <field name="vnpay_tmn_code" required="code == 'vnpay' and state != 'disabled'"/>
-                    <field name="vnpay_hash_secret" required="code == 'vnpay' and state != 'disabled'" password="True"/>
+                    <field name="vnpay_tmn_code" required="code == 'vnpay' and (is_live or is_published)"/>
+                    <field name="vnpay_hash_secret" required="code == 'vnpay' and (is_live or is_published)" password="True"/>
                     <field name="vnpay_ipn_url" widget="CopyClipboardChar"/>
-                    <field name="vnpay_payment_url" placeholder="Default of the provider state"/>
-                    <field name="vnpay_api_url" placeholder="Default of the provider state"/>
+                    <field name="vnpay_payment_url" placeholder="Default of the provider mode"/>
+                    <field name="vnpay_api_url" placeholder="Default of the provider mode"/>
                     <div class="text-muted" colspan="2">Test mode uses the VNPay sandbox (sandbox.vnpayment.vn). Give VNPay the IPN URL above (sandbox: merchant portal &gt; Account information &gt; edit the terminal). VNPay keeps one IPN URL per terminal: use a terminal of its own, not the one of the POS app. Without the IPN, orders are still confirmed when the customer comes back from VNPay and by a cron that asks VNPay every 5 minutes.</div>
                 </group>
             </group>

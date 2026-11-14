@@ -1,7 +1,7 @@
 import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { register_payment_method } from "@point_of_sale/app/services/pos_store";
+import { registry } from "@web/core/registry";
 import { VnQrDialog } from "./vn_qr_dialog";
 
 const POLL_MS = 3000;
@@ -27,9 +27,9 @@ export class PaymentVnQr extends PaymentInterface {
         });
     }
 
-    async sendPaymentRequest(uuid) {
-        const order = this.pos.getOrder();
-        const line = order.payment_ids.find((l) => l.uuid === uuid);
+    async sendPaymentRequest(line) {
+        const { uuid } = line;
+        const order = line.pos_order_id;
         if (line.amount < 0) {
             return this._refund(order, line, uuid);
         }
@@ -77,7 +77,7 @@ export class PaymentVnQr extends PaymentInterface {
         } catch (error) {
             result = { state: "failed", message: this._errorMessage(error) };
         }
-        const amount = this.env.utils.formatCurrency(-line.amount);
+        const amount = this.pos.formatCurrency(-line.amount);
         if (result.state === "done") {
             return true;
         }
@@ -117,7 +117,8 @@ export class PaymentVnQr extends PaymentInterface {
         return confirmed;
     }
 
-    async sendPaymentCancel(order, uuid) {
+    async sendPaymentCancel(line) {
+        const { uuid } = line;
         const entry = this.active.get(uuid);
         if (!entry) {
             // The browser was reloaded: the intent id is lost, the line uuid is not.
@@ -144,7 +145,7 @@ export class PaymentVnQr extends PaymentInterface {
                 if (ok) {
                     this.known.delete(intent.id); // the late bus message must not alert
                 }
-                line.qrPaymentData = undefined; // customer display back to normal
+                line.qr_code = false; // customer display back to normal
                 closeDialog?.();
                 resolve(ok);
             };
@@ -172,9 +173,9 @@ export class PaymentVnQr extends PaymentInterface {
                 }
             };
             timer = setTimeout(poll, POLL_MS);
-            const amount = this.env.utils.formatCurrency(line.amount);
-            // Same QR on the customer display (it reads the selected payment line).
-            line.qrPaymentData = { name: this.payment_method_id.name, amount, qrCode: intent.qr_image };
+            const amount = this.pos.formatCurrency(line.amount);
+            // Same QR on the customer display (it shows the QR of the payment line being processed).
+            line.qr_code = intent.qr_image;
             closeDialog = this.env.services.dialog.add(
                 VnQrDialog,
                 {
@@ -236,7 +237,7 @@ export class PaymentVnQr extends PaymentInterface {
             this._alert(
                 _t("Order %(order)s: the customer's payment of %(amount)s arrived. Press the payment line again to complete it.", {
                     order: state.order_ref,
-                    amount: this.env.utils.formatCurrency(state.amount),
+                    amount: this.pos.formatCurrency(state.amount),
                 })
             );
         }
@@ -250,7 +251,7 @@ export class PaymentVnQr extends PaymentInterface {
         this._alert(
             _t("Order %(order)s: money was received (%(amount)s expected) but it does not match this payment. Check the QR payments report and refund manually if needed.", {
                 order: state.order_ref,
-                amount: this.env.utils.formatCurrency(state.amount),
+                amount: this.pos.formatCurrency(state.amount),
             })
         );
     }
@@ -267,4 +268,4 @@ export class PaymentVnQr extends PaymentInterface {
     }
 }
 
-register_payment_method("vn_qr", PaymentVnQr);
+registry.category("pos_payment_providers").add("vn_qr", PaymentVnQr);

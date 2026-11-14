@@ -141,7 +141,7 @@ class PaymentTransaction(models.Model):
             raise ValidationError(_("VNPay answered with an invalid signature."))
         status = data.get('vnp_TransactionStatus')
         # Same shape as a return URL / IPN, so one code path decides.
-        self._process('vnpay', {
+        self._record({
             'vnp_TxnRef': data['vnp_TxnRef'], 'vnp_Amount': data.get('vnp_Amount'),
             'vnp_TransactionStatus': status,
             'vnp_ResponseCode': const.RESPONSE_PAID if status == const.STATUS_PAID else '',
@@ -164,7 +164,8 @@ class PaymentTransaction(models.Model):
                 with self.env.cr.savepoint():
                     tx.with_company(tx.company_id)._vnpay_sync()
                     if tx.state in ('draft', 'pending') and tx.create_date < now - window:
-                        tx._set_canceled(_("The payment window of VNPay elapsed."))
+                        tx.with_context(payment_safe_write=True)._set_canceled(
+                            _("The payment window of VNPay elapsed."))
             except Exception:
                 _logger.exception("Unable to sync VNPay transaction %s", tx.reference)
 
@@ -195,7 +196,7 @@ class PaymentTransaction(models.Model):
         }
 
     def _vnpay_amount_is_short(self, payment_data):
-        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        """A payment again for an order already in `error` for a wrong amount must not turn it `done` for a moment."""
         amount = (self._extract_amount_data(payment_data) or {}).get('amount')
         return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
 
@@ -207,7 +208,7 @@ class PaymentTransaction(models.Model):
         response_code = payment_data.get('vnp_ResponseCode')
         status = payment_data.get('vnp_TransactionStatus')
         if response_code == const.RESPONSE_PAID and status in (None, const.STATUS_PAID):
-            if self._vnpay_amount_is_short(payment_data):
+            if self.state == 'error' and self._vnpay_amount_is_short(payment_data):
                 return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment
         elif status == const.STATUS_PENDING or response_code == const.RESPONSE_SUSPECTED:

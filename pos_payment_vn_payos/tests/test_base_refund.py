@@ -22,7 +22,9 @@ class TestBaseRefund(TransactionCase):
             'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': 'key',
         })
         cls.method = cls.env['pos.payment.method'].create({
-            'name': 'QR', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': cls.account.id,
+            'name': 'QR', 'payment_provider': 'vn_qr', 'payment_method_type': 'external_qr', 'type': 'bank',
+            'journal_id': cls.env['account.journal'].create({'name': 'VN Bank', 'type': 'bank', 'code': 'VNQB'}).id,
+            'vn_payment_account_id': cls.account.id,
         })
         cls.config = cls.env['pos.config'].create({'name': 'Store A POS', 'payment_method_ids': [(4, cls.method.id)]})
         cls.config.currency_id = vnd

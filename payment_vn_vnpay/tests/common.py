@@ -10,6 +10,8 @@ class VnpayCommon(PaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Test the real processing: PaymentCommon mocks `_process` and `_post_process` by default.
+        cls.enable_process_patcher = cls.enable_post_process_patcher = False
         cls.vnpay = cls._prepare_provider('vnpay', update_values={
             'vnpay_tmn_code': TMN_CODE,
             'vnpay_hash_secret': HASH_SECRET,
@@ -20,6 +22,16 @@ class VnpayCommon(PaymentCommon):
         cls.amount = 20000
         cls.currency = cls._enable_currency('VND')
         cls.txn_ref = '1762574400123456'
+
+    def url_open(self, *args, **kwargs):
+        # The controllers only record the payment data; the cron processes it a minute later in production.
+        response = super().url_open(*args, **kwargs)
+        self._run_processing()
+        return response
+
+    def _create_transaction(self, *args, **kwargs):
+        # Production reaches a transaction through `_get_processing_values` or the processing cron: writes are allowed.
+        return super()._create_transaction(*args, **kwargs).with_context(payment_safe_write=True)
 
     def _create_vnpay_tx(self, **values):
         tx = self._create_transaction('redirect', **values)

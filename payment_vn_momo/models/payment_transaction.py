@@ -135,7 +135,7 @@ class PaymentTransaction(models.Model):
         # shortcut: the answer is believed without a signature (it comes over TLS from MoMo's host, like
         # the PayOS status call).
         # Same shape as a return URL / IPN, so one code path decides.
-        self._process('momo', {
+        self._record({
             'orderId': self.provider_reference, 'amount': data.get('amount'),
             'resultCode': data['resultCode'], 'transId': data.get('transId'),
         })
@@ -157,7 +157,7 @@ class PaymentTransaction(models.Model):
                 with self.env.cr.savepoint():
                     tx.with_company(tx.company_id)._momo_sync()
                     if tx.state in ('draft', 'pending') and tx.create_date < now - window:
-                        tx._set_canceled(_("The payment window of MoMo elapsed."))
+                        tx.with_context(payment_safe_write=True)._set_canceled(_("The payment window of MoMo elapsed."))
             except Exception:
                 _logger.exception("Unable to sync MoMo transaction %s", tx.reference)
 
@@ -188,7 +188,7 @@ class PaymentTransaction(models.Model):
         }
 
     def _momo_amount_is_short(self, payment_data):
-        """`_process` calls `_apply_updates` again once the state is already `error`: check the amount here too."""
+        """A payment again for an order already in `error` for a wrong amount must not turn it `done` for a moment."""
         amount = (self._extract_amount_data(payment_data) or {}).get('amount')
         return self.currency_id.compare_amounts(float(amount or 0), self.amount) != 0
 
@@ -202,7 +202,7 @@ class PaymentTransaction(models.Model):
         except (TypeError, ValueError):
             code = None
         if code == const.RESULT_PAID:
-            if self._momo_amount_is_short(payment_data):
+            if self.state == 'error' and self._momo_amount_is_short(payment_data):
                 return  # a wrong amount is already in `error`; only a person can settle it
             self._set_done(extra_allowed_states=('cancel',))  # money received beats a cancelled payment
         elif code in const.RESULTS_PENDING:

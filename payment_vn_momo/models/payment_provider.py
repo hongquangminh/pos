@@ -72,7 +72,7 @@ class PaymentProvider(models.Model):
 
     def _momo_get_api_url(self):
         self.ensure_one()
-        return self.momo_api_url or (const.SANDBOX_URL if self.state == 'test' else const.PRODUCTION_URL)
+        return self.momo_api_url or (const.PRODUCTION_URL if self.is_live else const.SANDBOX_URL)
 
     def _build_request_url(self, endpoint, **kwargs):
         """Override of `payment` to build the request URL."""

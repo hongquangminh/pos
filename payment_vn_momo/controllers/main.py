@@ -23,7 +23,7 @@ class MomoController(http.Controller):
                 and data.get('partnerCode') == provider.momo_partner_code):
             _logger.warning("Received MoMo data with invalid signature for %s.", tx_sudo.reference)
             return tx_sudo, False
-        tx_sudo._process('momo', data)
+        tx_sudo._record(data)
         return tx_sudo, True
 
     @http.route(

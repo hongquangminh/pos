@@ -22,7 +22,7 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
 
     def test_compatible_with_a_vnd_checkout_only(self):
         for currency, expected in ((self.currency, True), (self.currency_euro, False)):
-            providers = self.env['payment.provider']._get_compatible_providers(
+            providers = self.env['payment.provider']._find_available_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.payos in providers, expected, currency.name)
 
@@ -68,33 +68,39 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
 
     def test_paid_confirms_the_transaction(self):
         tx = self._create_payos_tx()
-        tx._process('payos', self._api_data('PAID'))
+        tx._record(self._api_data('PAID'))
+        self._run_processing()
         self.assertEqual(tx.state, 'done')
 
     def test_pending_and_cancelled(self):
         tx = self._create_payos_tx()
-        tx._process('payos', self._api_data('PENDING'))
+        tx._record(self._api_data('PENDING'))
+        self._run_processing()
         self.assertEqual(tx.state, 'pending')
-        tx._process('payos', self._api_data('EXPIRED'))
+        tx._record(self._api_data('EXPIRED'))
+        self._run_processing()
         self.assertEqual(tx.state, 'cancel')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction')
     def test_wrong_amount_paid_is_an_error_not_a_payment(self):
         tx = self._create_payos_tx()
-        tx._process('payos', self._api_data('PAID', amountPaid=10000))
+        tx._record(self._api_data('PAID', amountPaid=10000))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction',
                  'odoo.addons.payment_vn_payos.models.payment_transaction')
     def test_underpaid_is_an_error(self):
         tx = self._create_payos_tx()
-        tx._process('payos', self._api_data('UNDERPAID', amountPaid=5000))
+        tx._record(self._api_data('UNDERPAID', amountPaid=5000))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     def test_payment_after_cancel_still_counts(self):
         tx = self._create_payos_tx()
         tx._set_canceled()
-        tx._process('payos', self._api_data('PAID'))
+        tx._record(self._api_data('PAID'))
+        self._run_processing()
         self.assertEqual(tx.state, 'done')
 
     # --- webhook --------------------------------------------------------------
@@ -185,6 +191,7 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
         with patch(SEND, autospec=True, side_effect=send), \
                 mute_logger('odoo.addons.payment_vn_payos.models.payment_transaction'):
             self.env['payment.transaction']._cron_payos_sync_pending()
+            self._run_processing()
         self.assertEqual(old.state, 'done')
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')

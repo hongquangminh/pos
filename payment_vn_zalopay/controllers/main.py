@@ -54,7 +54,7 @@ class ZalopayController(http.Controller):
                 or not utils.verify_callback(payload.get('data'), payload.get('mac'), provider.zalopay_key2)):
             _logger.warning("Received ZaloPay callback with invalid signature for %s.", tx_sudo.reference)
             return request.make_json_response(const.CALLBACK_INVALID)
-        tx_sudo._process('zalopay', {
+        tx_sudo._record({
             'app_trans_id': app_trans_id, 'return_code': const.RETURN_SUCCESS,
             'amount': data.get('amount'), 'zp_trans_id': data.get('zp_trans_id'),
         })

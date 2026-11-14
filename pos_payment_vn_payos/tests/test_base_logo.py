@@ -1,9 +1,10 @@
-import base64
+import io
 from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_open
-from odoo.tools.image import base64_to_image
+from odoo.tools.binary import BinaryBytes
+from PIL import Image
 
 # Tests of the logo of pos_payment_vn_base. They live here because the base module ships no provider.
 
@@ -15,15 +16,16 @@ class TestBaseLogo(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.account = cls.env['vn.payment.account'].create({'name': 'Store A', 'provider': 'payos'})
-        cls.values = {'name': 'QR', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': cls.account.id}
+        cls.values = {'name': 'QR', 'payment_provider': 'vn_qr', 'payment_method_type': 'external_qr',
+            'type': 'pay_later', 'vn_payment_account_id': cls.account.id}
 
     def test_a_new_method_gets_the_logo_of_its_provider(self):
         method = self.env['pos.payment.method'].create(self.values)
-        self.assertEqual(base64_to_image(method.image).size, (128, 128))  # not shrunk to core's 50x50
+        self.assertEqual(Image.open(io.BytesIO(method.image.content)).size, (128, 128))  # not shrunk to core's 50x50
 
     def test_an_image_chosen_by_the_user_is_kept(self):
         with file_open('point_of_sale/static/src/img/card-bank.png', 'rb') as picture:
-            own = base64.b64encode(picture.read())
+            own = BinaryBytes(picture.read())
         method = self.env['pos.payment.method'].create({**self.values, 'image': own})
         self.assertNotEqual(method.image, self.account._vn_logo())
         self.assertTrue(method.image)
@@ -43,7 +45,8 @@ class TestBaseLogo(TransactionCase):
         method = self.env['pos.payment.method'].create(self.values)
         config = self.env['pos.config'].create({'name': 'Store A POS', 'payment_method_ids': [(4, method.id)]})
         config.open_ui()
-        method.image = False  # a closed-session-only edit in core, allowed for the image
+        method.image = False  # core only blocks the accounting fields while a session is open
         self.assertFalse(method.image)
         with self.assertRaisesRegex(Exception, 'close and validate'):
-            method.name = 'Renamed'
+            method.vn_payment_account_id = self.env['vn.payment.account'].create(
+                {'name': 'Store B', 'provider': 'payos'})

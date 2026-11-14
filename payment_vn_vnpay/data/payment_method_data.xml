@@ -2,11 +2,12 @@
 <odoo noupdate="1">
 
     <record id="payment_method_vnpay" model="payment.method">
+        <field name="provider_id" ref="payment_provider_vnpay"/>
         <field name="name">VNPay</field>
         <field name="code">vnpay</field>
         <field name="sequence">3</field>
         <field name="active">False</field>
-        <field name="image" type="base64" file="payment_vn_vnpay/static/img/vnpay.png"/>
+        <field name="image" type="bytes" file="payment_vn_vnpay/static/img/vnpay.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">none</field>
