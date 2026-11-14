@@ -108,8 +108,9 @@ jobs:
           config.fallback_models: ${{ format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL || 'ag/gemini-3.8-flash-high') }}
           config.retry_same_model_on_timeout: 'false'
           config.custom_model_max_tokens: '200000'
-          # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k đủ cho PR ~75k token.
-          config.max_model_tokens: '100000'
+          # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k vẫn bỏ sót file ở PR #140/#141, nên nâng lên 200k.
+          # Cao hơn custom_model_max_tokens thì vô nghĩa; model nào có context nhỏ hơn thì lỗi và chuyển sang model dự phòng.
+          config.max_model_tokens: '200000'
           config.response_language: vi-VN
           # Gateway trả SSE khi request không ghi rõ stream:false, mà LiteLLM bỏ hẳn trường stream,
           # nên phải ép streaming. Cần cả custom_llm_provider thì cờ ép mới có tác dụng.
