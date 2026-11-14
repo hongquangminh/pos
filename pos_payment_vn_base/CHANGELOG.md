@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.1
+
+### Fixed
+- *VN QR Quick Setup*: a new Point of Sale created by the wizard no longer receives the QR payment methods of the other stores. Odoo gives a new Point of Sale every non-cash payment method of the company by default, so it also got the *Vietnam QR* methods (and receiving accounts) of every other store. It now has only the method set up by the wizard. A Point of Sale that already existed is not touched.
+
 ## 19.0.1.3.0
 
 ### Added
