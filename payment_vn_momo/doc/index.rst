@@ -26,8 +26,8 @@ Set up
 ------
 
 1. *Accounting > Configuration > Payment Providers > MoMo*: fill in **Partner Code**, **Access Key** and **Secret Key**.
-2. Set the state to **Test** (sandbox, ``test-payment.momo.vn``) or **Enabled** (production, ``payment.momo.vn``) and
-   **Published**, and enable **VND**.
+2. Switch the provider on in test mode (sandbox, ``test-payment.momo.vn``) or live mode (production,
+   ``payment.momo.vn``), publish it, and enable **VND**.
 3. Nothing to register at MoMo: the **MoMo IPN URL** shown on the provider (``<web.base.url>/payment/momo/ipn``, public
    HTTPS) is sent to MoMo with every payment request. The POS app sends its own IPN URL per request too, so the website and
    the POS can share one partner code.
@@ -71,11 +71,11 @@ Troubleshooting
      - Cause
      - What to do
    * - MoMo is not offered at checkout
-     - The provider is not **Enabled** or **Test** and **Published**, VND is not enabled on it, or the order is not in VND.
-     - Check the state, *Published*, the currency list and the pricelist currency.
+     - The provider is not switched on and published, VND is not enabled on it, or the order is not in VND.
+     - Check the provider's mode, *Published*, the currency list and the pricelist currency.
    * - The payment fails when the customer leaves the shop for MoMo
      - MoMo rejected the request: partner code, keys, amount, or a payment type not enabled for your partner code.
-     - Check the keys, the state (Test or Enabled) and **Payment Type**; read the transaction's message.
+     - Check the keys, the mode (test or live) and **Payment Type**; read the transaction's message.
    * - The sandbox QR does not work in the MoMo app
      - The sandbox needs the MoMo test app.
      - Use the test app.

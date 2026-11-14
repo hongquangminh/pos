@@ -27,7 +27,7 @@ Set up
    Number** (letters and digits only) and the **SePay Payment Code Prefix** (2 to 5 capital letters, default ``WEB``;
    use another prefix than the POS app if you run both). Keep **Add SEVQR to Memo** on: SePay requires ``SEVQR`` on
    personal VietinBank accounts, and it is harmless on other banks.
-2. Set the state to **Enabled** (or **Test**) and **Published**, enable **VND**, and pick the bank journal in the
+2. Switch the provider on (live or test mode), publish it, enable **VND**, and pick the bank journal in the
    *Configuration* tab.
 3. Copy the **SePay Webhook URL** and the **Webhook API Key** shown on the provider. (The key is generated at install;
    **Generate Webhook Key** replaces it.)
@@ -69,8 +69,8 @@ Troubleshooting
      - Cause
      - What to do
    * - SePay is not offered at checkout
-     - The provider is not **Enabled** and **Published**, VND is not enabled on it, or the order is not in VND.
-     - Check the state, *Published*, the currency list and the pricelist currency.
+     - The provider is not switched on and published, VND is not enabled on it, or the order is not in VND.
+     - Check the provider's mode, *Published*, the currency list and the pricelist currency.
    * - Transaction in **Error**: *The SePay receiving account needs a bank and an account number.*
      - Bank or account number is empty on the provider.
      - Fill both.

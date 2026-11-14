@@ -25,7 +25,7 @@ Set up
 ------
 
 1. *Accounting > Configuration > Payment Providers > VNPay*: fill in **Terminal Code** and **Hash Secret**.
-2. Set the state to **Test** (VNPay sandbox) or **Enabled** (production) and **Published**, and enable **VND**.
+2. Switch the provider on in test mode (VNPay sandbox) or live mode (production), publish it, and enable **VND**.
 3. Give VNPay the **VNPay IPN URL** shown on the provider (``<web.base.url>/payment/vnpay/ipn``, public HTTPS).
    Sandbox: merchant portal > Account information > edit the terminal. Production: ask VNPay.
 4. In the *Configuration* tab pick the bank journal, as for any provider.
@@ -66,11 +66,11 @@ Troubleshooting
      - Cause
      - What to do
    * - VNPay is not offered at checkout
-     - The provider is not **Enabled** or **Test** and **Published**, VND is not enabled on it, or the order is not in VND.
-     - Check the state, *Published*, the currency list and the pricelist currency.
+     - The provider is not switched on and published, VND is not enabled on it, or the order is not in VND.
+     - Check the provider's mode, *Published*, the currency list and the pricelist currency.
    * - VNPay's page shows an error instead of the payment
-     - Most often the TmnCode or HashSecret, or the state (Test or Enabled), does not match the terminal.
-     - Check the keys, and that the state matches the terminal (sandbox or production).
+     - Most often the TmnCode or HashSecret, or the mode (test or live), does not match the terminal.
+     - Check the keys, and that the mode matches the terminal (sandbox or production).
    * - Customer paid but the order is not confirmed
      - VNPay has no IPN URL for the terminal, or it cannot reach Odoo.
      - Give VNPay the IPN URL. Meanwhile the order is confirmed when the customer comes back, or within 5 minutes by the

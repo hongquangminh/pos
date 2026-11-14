@@ -24,7 +24,7 @@ Set up
 2. On the receiving account fill in **Client ID**, **API Key** and **Checksum Key**, and save.
 3. Press **Register Webhook**. Odoo sends the account's *Webhook URL* (``<web.base.url>/vn_pay/payos/<account id>/webhook``)
    to PayOS; success shows *Webhook registered*. Your ``web.base.url`` must be public HTTPS.
-4. Check the payment method: *Integrate with* = **Vietnam QR (webhook)**, the account selected, a bank journal, POS currency VND.
+4. Check the payment method: provider = **Vietnam QR (webhook)**, the account selected, a bank journal, POS currency VND.
 
 For another store, repeat with its own PayOS channel and its own receiving account.
 

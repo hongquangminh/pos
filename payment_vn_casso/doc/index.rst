@@ -26,7 +26,7 @@ Set up
 1. *Accounting > Configuration > Payment Providers > Casso*: pick the **Casso Bank**, fill in the **Casso Account
    Number** (letters and digits only) and the **Casso Payment Code Prefix** (2 to 5 capital letters, default ``WEB``;
    use another prefix than the POS app if you run both).
-2. Set the state to **Enabled** (or **Test**) and **Published**, enable **VND**, and pick the bank journal in the
+2. Switch the provider on (live or test mode), publish it, enable **VND**, and pick the bank journal in the
    *Configuration* tab. Save, then copy the **Casso Webhook URL** (``<web.base.url>/payment/casso/webhook/<provider id>``).
 3. In Casso, *Kết nối > Tích hợp > Thêm tích hợp*: choose **Webhook V2**, not the old "Webhook" (another
    authentication, not supported). URL = the Webhook URL, pick the bank account. Casso generates the **Key bảo mật**:
@@ -68,8 +68,8 @@ Troubleshooting
      - Cause
      - What to do
    * - Casso is not offered at checkout
-     - The provider is not **Enabled** and **Published**, VND is not enabled on it, or the order is not in VND.
-     - Check the state, *Published*, the currency list and the pricelist currency.
+     - The provider is not switched on and published, VND is not enabled on it, or the order is not in VND.
+     - Check the provider's mode, *Published*, the currency list and the pricelist currency.
    * - Transaction in **Error**: *The Casso receiving account needs a bank and an account number.*
      - Bank or account number is empty on the provider.
      - Fill both.

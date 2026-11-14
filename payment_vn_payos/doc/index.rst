@@ -13,7 +13,7 @@ What you need
 -------------
 
 * A PayOS **payment channel** with its **Client ID**, **API Key** and **Checksum Key** (PayOS dashboard). PayOS has
-  no sandbox: even the *Test* state of the provider uses the real PayOS API.
+  no sandbox: even the test mode of the provider uses the real PayOS API.
 * A channel has **one** webhook URL: use a channel of its own for the website, not the one registered for the POS app.
 * Odoo 20.0 with the *payment* app (and *Website / eCommerce* for the checkout), self-hosted or Odoo.sh. Odoo Online does
   not allow third-party apps.
@@ -24,7 +24,7 @@ Set up
 
 1. *Accounting > Configuration > Payment Providers > PayOS*: fill in **Client ID**, **PayOS API Key** and
    **Checksum Key**.
-2. Set the state to **Enabled** (or **Test**, which still uses the real PayOS) and **Published**. Enable the
+2. Switch the provider on (live or test mode: test mode still uses the real PayOS) and publish it. Enable the
    currency **VND** on the provider.
 3. Press **Register Webhook**. Odoo sends PayOS the webhook URL (``<web.base.url>/payment/payos/webhook``); PayOS tests it
    with a call right away. Success shows *Webhook registered*.
@@ -63,9 +63,9 @@ Troubleshooting
      - Cause
      - What to do
    * - PayOS is not offered at checkout
-     - The provider is not **Enabled** and **Published**, or VND is not enabled on it, or the order is not in VND
+     - The provider is not switched on and published, or VND is not enabled on it, or the order is not in VND
        (this provider supports VND only).
-     - Check the state, *Published*, the currency list on the provider and the pricelist currency.
+     - Check the provider's mode, *Published*, the currency list on the provider and the pricelist currency.
    * - *PayOS refused the request: ...* at checkout or on **Register Webhook**
      - PayOS's own description follows the colon: wrong keys, amount below the channel minimum, channel not active, or a
        webhook URL PayOS cannot reach.

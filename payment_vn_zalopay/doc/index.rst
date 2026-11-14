@@ -26,8 +26,8 @@ Set up
 
 1. *Accounting > Configuration > Payment Providers > ZaloPay*: fill in **App ID**, **Key 1** (signs the orders Odoo
    sends) and **Key 2** (checks the callbacks ZaloPay sends).
-2. Set the state to **Test** (sandbox, ``sb-openapi.zalopay.vn``) or **Enabled** (production, ``openapi.zalopay.vn``) and
-   **Published**, and enable **VND**.
+2. Switch the provider on in test mode (sandbox, ``sb-openapi.zalopay.vn``) or live mode (production,
+   ``openapi.zalopay.vn``), publish it, and enable **VND**.
 3. Nothing has to be registered: the **Callback URL** shown on the provider (``<web.base.url>/payment/zalopay/callback``)
    is sent with every order. You may also set it as the app's callback URL in the ZaloPay Merchant Portal. In production it
    must be public HTTPS.
@@ -69,11 +69,11 @@ Troubleshooting
      - Cause
      - What to do
    * - ZaloPay is not offered at checkout
-     - The provider is not **Enabled** or **Test** and **Published**, VND is not enabled on it, or the order is not in VND.
-     - Check the state, *Published*, the currency list and the pricelist currency.
+     - The provider is not switched on and published, VND is not enabled on it, or the order is not in VND.
+     - Check the provider's mode, *Published*, the currency list and the pricelist currency.
    * - Transaction in **Error**: *ZaloPay refused the order: ...*
      - ZaloPay rejected the order: App ID, Key 1, amount, or the app's permissions.
-     - Read the text after the colon, then check the three values and the state (Test or Enabled).
+     - Read the text after the colon, then check the three values and the mode (test or live).
    * - Customer paid but the order is not confirmed
      - The callback did not reach Odoo.
      - It resolves when the customer returns to the shop, or within 5 minutes by the scheduled action. Check

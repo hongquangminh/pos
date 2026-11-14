@@ -12,7 +12,7 @@ managers and cashiers who use it. It covers the parts every provider adapter sha
 How a QR payment works
 ----------------------
 
-1. The cashier picks a payment method whose *Integrate with* is **Vietnam QR (webhook)**.
+1. The cashier picks an external QR payment method whose provider is **Vietnam QR (webhook)**.
 2. The POS asks Odoo for a payment (an *intent*) and shows its QR, on the cashier screen and on the customer display.
 3. The customer pays. The provider calls your Odoo (webhook, IPN or callback); the call is authenticated and the intent
    becomes **Paid**. The POS then completes the payment line by itself. The cashier cannot mark a QR line as paid.
@@ -91,8 +91,8 @@ By hand
 
 1. *Point of Sale > Configuration > VN QR Receiving Accounts* (Administrators): create an account, pick the provider,
    fill in the keys. Save: the **Webhook URL** field is then filled (provider steps are in the adapter guide).
-2. *Point of Sale > Configuration > Payment Methods*: create a method, journal of type bank, *Integration* =
-   **Terminal**, *Integrate with* = **Vietnam QR (webhook)**, *Receiving Account* = the account of step 1.
+2. *Point of Sale > Configuration > Payment Methods*: create a method, type bank (journal), payment method type
+   *External QR*, provider **Vietnam QR (webhook)**, *Receiving Account* = the account of step 1.
 3. Add the method to the Point of Sale (its settings, *Payment* section).
 
 Several stores
@@ -184,8 +184,8 @@ Messages are shown as written; the cashier sees them in a dialog.
      - Cause
      - What to do
    * - *This payment method is not configured for Vietnam QR.*
-     - The method has no receiving account, or *Integrate with* is not Vietnam QR.
-     - Open the method: set *Integrate with* to Vietnam QR and pick the account.
+     - The method has no receiving account, or its provider is not Vietnam QR.
+     - Open the method: set the provider to Vietnam QR and pick the account.
    * - *Vietnam QR payments require the Point of Sale currency to be VND.*
      - The POS currency is not VND.
      - Use a VND company or journal for the POS.
