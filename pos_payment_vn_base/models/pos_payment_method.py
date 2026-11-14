@@ -37,8 +37,13 @@ class PosPaymentMethod(models.Model):
     def _get_external_qr_provider_selection(self):
         return super()._get_external_qr_provider_selection() + [('vn_qr', 'Vietnam QR (webhook)')]
 
-    @api.constrains('payment_provider', 'vn_payment_account_id')
+    @api.constrains('payment_provider', 'vn_payment_account_id', 'company_id')
     def _check_vn_payment_account(self):
         for method in self.sudo():
-            if method.payment_provider == 'vn_qr' and not method.vn_payment_account_id:
+            account = method.vn_payment_account_id
+            if method.payment_provider == 'vn_qr' and not account:
                 raise ValidationError(_("A Vietnam QR payment method needs a receiving account."))
+            # The POS reads the account with sudo(): without this, a method of one company could take its payments
+            # into the bank account of another company.
+            if account and account.company_id != method.company_id:
+                raise ValidationError(_("The receiving account must belong to the company of the payment method."))

@@ -6,6 +6,8 @@ class VnPaymentSetup(models.TransientModel):
     the account form (each adapter adds its own fields there), so the wizard is the same for every adapter."""
     _name = 'vn.payment.setup'
     _description = 'Vietnam QR Quick Setup'
+    # Account, Point of Sale and journal must belong to the company of the wizard (Odoo checks it on create/write).
+    _check_company_auto = True
 
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
     account_id = fields.Many2one(
@@ -70,7 +72,12 @@ class VnPaymentSetup(models.TransientModel):
                 'payment_method_type': 'external_qr', 'payment_provider': 'vn_qr',
                 'vn_payment_account_id': account.id,
             })
-        config = self.config_id or self.env['pos.config'].create({'name': self.name, 'company_id': self.company_id.id})
+        config = self.config_id
+        if not config:
+            config = self.env['pos.config'].create({'name': self.name, 'company_id': self.company_id.id})
+            # A new POS defaults to every non-cash method of the company: drop the QR methods of the other stores.
+            config.payment_method_ids = [
+                Command.unlink(m.id) for m in config.payment_method_ids if m.payment_provider == 'vn_qr']
         config.payment_method_ids = [Command.link(method.id)]
         # A new account has no keys yet: open it, so the next screen is where they go. Else open the POS.
         record = account if not self.account_id else config

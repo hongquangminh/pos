@@ -1,9 +1,22 @@
 # Changelog
 
-## 20.0.1.3.0
+## 20.0.1.3.2
 
 ### Changed
 - Ported to Odoo 20.0.
+
+## 19.0.1.3.2
+
+### Security
+- A QR payment method must now use a receiving account of its own company. Before, the *VN QR Quick Setup* wizard (an Administrator picking an account of another company, or changing the company after picking the account) and the payment method form (a POS manager) accepted it, and the POS then took the payments of one company into the bank account of the other. The wizard also checks that the chosen account, Point of Sale and bank journal belong to its company. Existing methods are not touched; the check applies when a method or the wizard is saved.
+
+### Tests
+- The quick setup wizard is covered for access (only Administrators get the menu and can run it, nobody else can run an Administrator's wizard record), for companies (an Administrator cannot set up a company they are not in) and for restricted accounts (adding a restricted account to another Point of Sale keeps its user list: a cashier off the list still gets an access error).
+
+## 19.0.1.3.1
+
+### Fixed
+- *VN QR Quick Setup*: a new Point of Sale created by the wizard no longer receives the QR payment methods of the other stores. Odoo gives a new Point of Sale every non-cash payment method of the company by default, so it also got the *Vietnam QR* methods (and receiving accounts) of every other store. It now has only the method set up by the wizard. A Point of Sale that already existed is not touched.
 
 ## 19.0.1.3.0
 
