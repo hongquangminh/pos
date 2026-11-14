@@ -54,11 +54,15 @@ jobs:
         run: |
           set -o pipefail
           # The official image has no browser: the POS tours need Chrome headless and the websocket client.
+          # (Ubuntu's `chromium` package is a snap stub that does not work in a container: use Google's .deb.)
           docker build -t odoo-ci - <<EOF
           FROM odoo:$ODOO_VERSION
           USER root
-          RUN apt-get update && apt-get install -y --no-install-recommends chromium python3-websocket \
-              && rm -rf /var/lib/apt/lists/*
+          RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3-websocket \
+              && curl -fsSLo /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+              && apt-get install -y --no-install-recommends /tmp/chrome.deb \
+              && google-chrome --version \
+              && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
           USER odoo
           EOF
           MODULES=$(find . -maxdepth 2 -name __manifest__.py -printf '%h\n' | xargs -n1 basename | sort | paste -sd,)
