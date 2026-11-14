@@ -51,17 +51,30 @@ jobs:
       - name: Install modules and run tests (Odoo 19.0 Community)
         run: |
           set -o pipefail
-          docker pull odoo:19.0
+          # The official image has no browser: the POS tours need Chrome headless and the websocket client.
+          # (Ubuntu's `chromium` package is a snap stub that does not work in a container: use Google's .deb.)
+          docker build -t odoo-ci - <<'EOF'
+          FROM odoo:19.0
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3-websocket \
+              && curl -fsSLo /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+              && apt-get install -y --no-install-recommends /tmp/chrome.deb \
+              && google-chrome --version \
+              && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
+          USER odoo
+          EOF
           MODULES=$(find . -maxdepth 2 -name __manifest__.py -printf '%h\n' | xargs -n1 basename | sort | paste -sd,)
           TAGS=$(echo "$MODULES" | sed 's/\([^,]*\)/\/\1/g')
           # website_sale is no dependency of the payment_vn_* apps; it is installed here only so that their checkout tests run.
           docker run --rm --network host \
             -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
             -v "$PWD":/mnt/extra-addons:ro \
-            odoo:19.0 -d ci_test -i "$MODULES,website_sale" \
+            odoo-ci -d ci_test -i "$MODULES,website_sale" \
             --test-enable --test-tags "$TAGS" --stop-after-init --log-level=test 2>&1 | tee odoo.log
           # Odoo exits 0 even when tests fail; fail on any ERROR/CRITICAL log line.
           ! grep -E ' (ERROR|CRITICAL) ' odoo.log
+          # Odoo skips a tour without a word when Chrome is missing: fail unless one really ran.
+          grep -q 'tour succeeded' odoo.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: failure()
         with:
