@@ -17,11 +17,22 @@ class PosPaymentMethod(models.Model):
     def create(self, vals_list):
         # The POS payment screen already shows the standard `image` of a method; only fill it when it is empty.
         Account = self.env['vn.payment.account']
+        # A method moves money into its account: only the users of an account restricted to users may put it on a
+        # method or take one off it. Record rules do not cover a many2one value, and POS managers can write any
+        # method of their company. (Not a constraint: it would only see the new account, not the one a write leaves.)
+        Account.browse([vals['vn_payment_account_id'] for vals in vals_list if vals.get('vn_payment_account_id')]) \
+            ._vn_check_user()
         vals_list = [
             {**vals, 'image': Account.browse(vals['vn_payment_account_id'])._vn_logo()}
             if vals.get('vn_payment_account_id') and not vals.get('image') else vals
             for vals in vals_list]
         return super().create(vals_list)
+
+    def write(self, vals):
+        if 'vn_payment_account_id' in vals:  # the account the method leaves, then the one it takes
+            self.sudo().vn_payment_account_id._vn_check_user()
+            self.env['vn.payment.account'].browse(vals['vn_payment_account_id'])._vn_check_user()
+        return super().write(vals)
 
     def _is_write_forbidden(self, fields):
         # A logo changes nothing a session depends on (core blocks every other edit while a session is open).

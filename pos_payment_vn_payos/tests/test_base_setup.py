@@ -1,6 +1,10 @@
+import base64
+import io
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tests.common import new_test_user
+from PIL import Image
 
 # Tests of the quick setup wizard of pos_payment_vn_base (see test_base_pos_rpc.py for why they live here).
 
@@ -15,6 +19,11 @@ class TestBaseSetup(TransactionCase):
         cls.journal = cls.env['account.journal'].search(
             [('company_id', '=', cls.env.company.id), ('type', '=', 'bank')], limit=1) \
             or cls.env['account.journal'].create({'name': 'Test Bank', 'type': 'bank', 'code': 'TBNK'})
+
+    def _png(self):
+        buffer = io.BytesIO()
+        Image.new('RGB', (2, 2)).save(buffer, 'PNG')
+        return base64.b64encode(buffer.getvalue())
 
     def _setup(self, **vals):
         return self.env['vn.payment.setup'].create({'provider': 'payos', 'name': 'Store A', **vals})
@@ -132,6 +141,34 @@ class TestBaseSetup(TransactionCase):
             method.vn_payment_account_id = account
         with self.assertRaises(ValidationError), self.cr.savepoint():
             method.company_id = other
+
+    def test_a_restricted_account_can_be_put_on_a_method_only_by_its_users(self):
+        Account = self.env['vn.payment.account']
+        Method = self.env['pos.payment.method']
+        manager_a = new_test_user(self.env, 'vn_setup_mgr_a', groups='base.group_user,point_of_sale.group_pos_manager')
+        manager_b = new_test_user(self.env, 'vn_setup_mgr_b', groups='base.group_user,point_of_sale.group_pos_manager')
+        store_a = Account.create({'name': 'Store A', 'provider': 'payos', 'user_ids': manager_a})
+        store_b = Account.create({'name': 'Store B', 'provider': 'payos', 'user_ids': manager_b})
+        shared = Account.create({'name': 'Shared', 'provider': 'payos'})
+        vals = {'name': 'QR', 'use_payment_terminal': 'vn_qr', 'image': self._png()}
+        method_b = Method.create({**vals, 'vn_payment_account_id': store_b.id})
+        # Not on the list: neither put the account on a method nor take a method off it.
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Method.with_user(manager_a).create({**vals, 'vn_payment_account_id': store_b.id})
+        method_a = Method.with_user(manager_a).create({**vals, 'vn_payment_account_id': store_a.id})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_a.with_user(manager_a).vn_payment_account_id = store_b
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_b.with_user(manager_a).vn_payment_account_id = store_a
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_b.with_user(manager_a).vn_payment_account_id = shared
+        self.assertEqual(method_b.vn_payment_account_id, store_b)
+        # On the list, or an account without a list, or an Administrator: allowed.
+        method_a.with_user(manager_a).vn_payment_account_id = shared
+        method_a.with_user(manager_a).vn_payment_account_id = store_a
+        method_b.with_user(manager_b).vn_payment_account_id = shared
+        method_b.vn_payment_account_id = store_b  # Administrator (the test runs as superuser)
+        method_b.with_user(manager_b).vn_payment_account_id = store_b
 
     def test_a_restricted_account_stays_restricted_on_the_pos_it_is_added_to(self):
         vnd = self.env.ref('base.VND')
