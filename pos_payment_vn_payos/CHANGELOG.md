@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.0
+
+### Added
+- Ships the PayOS logo (`static/img/logo.png`, the one the PayOS website uses; a trademark of its owner, used here only to identify the integration). With `pos_payment_vn_base` 19.0.1.2.0 or later, the POS payment screen shows it on the PayOS payment methods instead of the generic card icon. No change when the base is older.
+
 ## 19.0.1.0.7
 
 ### Added

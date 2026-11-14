@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: PayOS',
-    'version': '19.0.1.0.7',
+    'version': '19.0.1.1.0',
     'category': 'Sales/Point of Sale',
     'summary': 'PayOS adapter for POS Vietnam QR Pay',
     'author': 'M4X Solutions',

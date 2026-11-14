@@ -8,3 +8,4 @@ from . import test_base_setup
 from . import test_payos_flow
 from . import test_translations
 from . import test_demo
+from . import test_base_logo
