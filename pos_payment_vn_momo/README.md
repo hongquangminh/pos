@@ -2,7 +2,7 @@
 
 MoMo adapter for POS Vietnam QR Pay: the customer scans the QR shown by the POS (and by the customer display) with the **MoMo app** and pays from the MoMo wallet. MoMo confirms by IPN.
 
-- Version: 19.0.1.3.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.3.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
@@ -41,6 +41,7 @@ From your Odoo server: the amount in dong, a generated order id, an order text w
 - **Payment Type** of the account: `captureWallet` (default) shows the QR of the MoMo app; `payWithATM` and `payWithCC` show the QR of MoMo's web payment page, so a phone camera opens it and a test card can be used without the MoMo test app. Card types are untested here and must be enabled by MoMo for the partner code.
 - Whether the `momo://` QR of `captureWallet` is accepted by every version of the MoMo app, and by the camera of a phone without the app, is unconfirmed.
 - The answer of the query API is trusted without a signature check (like the PayOS status call).
+- A refund that MoMo answers with `resultCode` 7000 / 7002 (in progress) stays **pending** for good: the refund query API is not polled, so someone has to check the MoMo portal and close it by hand. It waits for a real MoMo account to confirm the query API (issue #131).
 
 ## Disclaimer
 

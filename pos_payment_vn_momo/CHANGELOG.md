@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.2
+
+### Changed
+- Known issues: a MoMo refund still in progress (`resultCode` 7000 / 7002) stays pending until someone closes it by hand, because the refund query API is not polled yet (issue #131). Documentation only, no code change.
+
 ## 19.0.1.3.1
 
 ### Changed
