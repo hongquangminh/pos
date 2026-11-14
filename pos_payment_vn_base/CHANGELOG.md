@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.3.3
+
+### Security
+- A receiving account restricted to users (*Restricted to Users*) can now be put on a payment method, or taken off one, only by those users and by Administrators. Before, any POS manager could set it on a method of their own company, or repoint a method of that store to another account (record rules do not guard a many2one value, and POS managers can edit every payment method of the company), which could send a store's QR payments to the wrong bank account. An account without a user list behaves as before.
+
 ## 20.0.1.3.2
 
 ### Changed
