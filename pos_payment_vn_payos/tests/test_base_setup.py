@@ -23,7 +23,7 @@ class TestBaseSetup(TransactionCase):
     def _png(self):
         buffer = io.BytesIO()
         Image.new('RGB', (2, 2)).save(buffer, 'PNG')
-        return base64.b64encode(buffer.getvalue())
+        return base64.b64encode(buffer.getvalue()).decode()
 
     def _setup(self, **vals):
         return self.env['vn.payment.setup'].create({'provider': 'payos', 'name': 'Store A', **vals})
@@ -150,7 +150,9 @@ class TestBaseSetup(TransactionCase):
         store_a = Account.create({'name': 'Store A', 'provider': 'payos', 'user_ids': manager_a})
         store_b = Account.create({'name': 'Store B', 'provider': 'payos', 'user_ids': manager_b})
         shared = Account.create({'name': 'Shared', 'provider': 'payos'})
-        vals = {'name': 'QR', 'use_payment_terminal': 'vn_qr', 'image': self._png()}
+        vals = {
+            'name': 'QR', 'payment_provider': 'vn_qr', 'payment_method_type': 'external_qr', 'type': 'bank',
+            'custom_image': self._png()}
         method_b = Method.create({**vals, 'vn_payment_account_id': store_b.id})
         # Not on the list: neither put the account on a method nor take a method off it.
         with self.assertRaises(AccessError), self.cr.savepoint():
