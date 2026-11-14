@@ -1,9 +1,9 @@
 # Changelog
 
-## 20.0.1.1.0
+## 20.0.1.1.1
 
-### Changed
-- Ported to Odoo 20.0.
+### Added
+- Browser tours (and their `HttpCase` tests) for the POS QR flow of `pos_payment_vn_base`: QR dialog, QR on the customer display, payment by webhook, *Check payment status*, cancel and retry, closing the dialog, a cancel that loses the race to the customer, and an amount mismatch. The provider is mocked, so they run offline. They add nothing to a production page: the tour script is only in the test bundle. No data migration.
 
 ## 19.0.1.1.0
 
