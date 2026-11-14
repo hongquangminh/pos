@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: ZaloPay',
-    'version': '20.0.1.2.1',
+    'version': '20.0.1.2.2',
     'category': 'Sales/Point of Sale',
     'summary': 'ZaloPay adapter for POS Vietnam QR Pay: the customer scans the QR with ZaloPay or any banking app',
     'author': 'M4X Solutions',
