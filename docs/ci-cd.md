@@ -59,7 +59,7 @@ Sau đó thêm thư mục vào `addons_path` và restart Odoo. Lần deploy đ�
 
 - Coverage: image chính thức không có `coverage`; thêm khi cần ngưỡng.
 - pylint-odoo / eslint cho OWL: thêm khi codebase lớn hơn; ruff đủ cho giai đoạn này.
-- Tour/JS test của POS (cần Chrome headless): chưa có tour nào.
+- Tour POS chạy trong job `test` (image `odoo-ci` = `odoo:19.0` + `chromium` + `python3-websocket`, dựng ngay trong job). Odoo bỏ qua tour mà không báo lỗi khi thiếu Chrome nên job fail nếu log không có `tour succeeded`. Tour hiện có: `pos_payment_vn_payos/static/tests/tours/vn_qr_tour.js` (luồng QR của `pos_payment_vn_base`, nhà cung cấp được mock).
 - Backup DB trước `-u` trên production: nên làm trong `UPDATE_CMD` (`pg_dump`), tùy hạ tầng VPS.
 - Script cài mọi module mới của repo, cả trên production; nếu muốn bỏ module nào thì thêm danh sách loại trừ vào script.
 - Deploy dùng `-u` nên migration lỗi giữa chừng có thể để DB nửa vời; rollback của script chỉ hoàn code, không hoàn DB. Vì vậy cần backup ở trên.
