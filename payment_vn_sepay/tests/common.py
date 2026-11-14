@@ -9,6 +9,8 @@ class SepayCommon(PaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Test the real processing: PaymentCommon mocks `_process` and `_post_process` by default.
+        cls.enable_process_patcher = cls.enable_post_process_patcher = False
         cls.sepay = cls._prepare_provider('sepay', update_values={
             'sepay_bank_id': cls.env.ref('l10n_vn_bank_list.bank_970436').id,
             'sepay_account_number': NUMBER, 'sepay_code_prefix': 'WEB',
@@ -19,6 +21,16 @@ class SepayCommon(PaymentCommon):
         cls.payment_method_code = 'vietqr_sepay'
         cls.amount = 20000
         cls.currency = cls._enable_currency('VND')
+
+    def url_open(self, *args, **kwargs):
+        # The controllers only record the payment data; the cron processes it a minute later in production.
+        response = super().url_open(*args, **kwargs)
+        self._run_processing()
+        return response
+
+    def _create_transaction(self, *args, **kwargs):
+        # Production reaches a transaction through `_get_processing_values` or the processing cron: writes are allowed.
+        return super()._create_transaction(*args, **kwargs).with_context(payment_safe_write=True)
 
     def _create_sepay_tx(self, code='WEBABCD2345', **values):
         tx = self._create_transaction('redirect', **values)

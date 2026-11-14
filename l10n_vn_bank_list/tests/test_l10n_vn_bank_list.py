@@ -1,6 +1,9 @@
 import re
 
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 
 @tagged('post_install', '-at_install')
@@ -8,10 +11,10 @@ class TestVnBankList(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.banks = self.env['res.bank'].search([('country.code', '=', 'VN'), ('bic', '!=', False)])
+        self.banks = self.env['vn.bank'].search([])
 
     def test_every_bank_has_a_unique_six_digit_bin(self):
-        # Odoo's l10n_vn puts res.bank.bic in the NAPAS slot of the VietQR payload, so it must be the BIN.
+        # The BIN goes in the NAPAS slot of the VietQR payload.
         bins = self.banks.mapped('bic')
         self.assertGreaterEqual(len(bins), 50)
         self.assertEqual(len(bins), len(set(bins)))
@@ -20,15 +23,12 @@ class TestVnBankList(TransactionCase):
 
     def test_main_banks(self):
         for xmlid, bin_ in (('bank_970436', '970436'), ('bank_970415', '970415'), ('bank_970422', '970422')):
-            bank = self.env.ref(f'l10n_vn_bank_list.{xmlid}')
-            self.assertEqual((bank.bic, bank.country.code), (bin_, 'VN'))
+            self.assertEqual(self.env.ref(f'l10n_vn_bank_list.{xmlid}').bic, bin_)
         self.assertEqual(self.env.ref('l10n_vn_bank_list.bank_970436').name, 'Vietcombank')
 
-    def test_bank_account_exposes_bin_as_bic(self):
-        # What account_qr_code_emv / l10n_vn read when building the QR.
-        acc = self.env['res.partner.bank'].create({
-            'acc_number': '0123456789',
-            'partner_id': self.env.company.partner_id.id,
-            'bank_id': self.env.ref('l10n_vn_bank_list.bank_970436').id,
-        })
-        self.assertEqual(acc.bank_bic, '970436')
+    @mute_logger('odoo.sql_db')
+    def test_a_bank_needs_a_six_digit_unique_bin(self):
+        with self.assertRaises(ValidationError):
+            self.env['vn.bank'].create({'name': 'Foreign', 'bic': 'VCBVVNVX'})
+        with self.assertRaises(IntegrityError), self.cr.savepoint():
+            self.env['vn.bank'].create({'name': 'Duplicate', 'bic': '970436'})

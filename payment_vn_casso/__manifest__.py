@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: Casso',
-    'version': '19.0.1.0.7',
+    'version': '20.0.1.0.7',
     'category': 'Accounting/Payment Providers',
     'sequence': 352,
     'summary': 'Pay website, customer portal and invoice links by VietQR bank transfer, confirmed by Casso (Vietnam)',
@@ -12,8 +12,8 @@
     'data': [
         'views/payment_casso_templates.xml',
         'views/payment_provider_views.xml',
-        'data/payment_method_data.xml',
         'data/payment_provider_data.xml',
+        'data/payment_method_data.xml',
         'data/ir_cron.xml',
     ],
     'images': ['static/description/banner.png'],

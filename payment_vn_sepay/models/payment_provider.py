@@ -14,7 +14,7 @@ class PaymentProvider(models.Model):
 
     code = fields.Selection(selection_add=[('sepay', 'SePay')], ondelete={'sepay': 'set default'})
     sepay_bank_id = fields.Many2one(
-        'res.bank', string="SePay Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'vn.bank', string="SePay Bank", copy=False,
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     sepay_account_number = fields.Char(
         string="SePay Account Number", copy=False,
@@ -63,9 +63,6 @@ class PaymentProvider(models.Model):
         for provider in self.filtered(lambda p: p.code == 'sepay'):
             if not re.fullmatch('[A-Z]{2,5}', provider.sepay_code_prefix or ''):
                 raise ValidationError(_("The payment code prefix must be 2 to 5 upper-case letters (A-Z)."))
-            if provider.sepay_bank_id and not re.fullmatch('[0-9]{6}', provider.sepay_bank_id.bic or ''):
-                raise ValidationError(_(
-                    "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."))
             if provider.sepay_account_number and not re.fullmatch('[0-9A-Za-z]+', provider.sepay_account_number):
                 raise ValidationError(_("The account number must contain only letters and digits."))
 

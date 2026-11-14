@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+vn_payment_account_admin_rule,Receiving account: Administrators see every store,vn.payment.account,base.group_system,crud,
+vn_payment_account_user_rule,Receiving account: restricted to users,vn.payment.account,point_of_sale.group_pos_manager,r,"['|', ('user_ids', '=', False), ('user_ids', 'in', [user.id])]"
+vn_payment_account_company_rule,Receiving account: multi-company,vn.payment.account,,crud,"[('company_id', 'in', company_ids)]"
+vn_payment_intent_admin_rule,QR payment: Administrators see every store,vn.payment.intent,base.group_system,crud,
+vn_payment_intent_user_rule,QR payment: restricted to users,vn.payment.intent,point_of_sale.group_pos_manager,r,"['|', ('account_id.user_ids', '=', False), ('account_id.user_ids', 'in', [user.id])]"
+vn_payment_intent_company_rule,QR payment: multi-company,vn.payment.intent,,crud,"[('account_id.company_id', 'in', company_ids)]"
+vn_payment_refund_admin_rule,QR refund: Administrators see every store,vn.payment.refund,base.group_system,crud,
+vn_payment_refund_user_rule,QR refund: restricted to users,vn.payment.refund,point_of_sale.group_pos_manager,r,"['|', ('account_id.user_ids', '=', False), ('account_id.user_ids', 'in', [user.id])]"
+vn_payment_refund_company_rule,QR refund: multi-company,vn.payment.refund,,crud,"[('account_id.company_id', 'in', company_ids)]"
+access_vn_payment_setup_system,vn.payment.setup.system,vn.payment.setup,base.group_system,crud,

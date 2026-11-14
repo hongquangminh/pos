@@ -24,15 +24,9 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
 
     def test_compatible_with_a_vnd_checkout_only(self):
         for currency, expected in ((self.currency, True), (self.currency_euro, False)):
-            providers = self.env['payment.provider']._get_compatible_providers(
+            providers = self.env['payment.provider']._find_available_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.casso in providers, expected, currency.name)
-
-    def test_bank_must_have_a_napas_bin(self):
-        swift = self.env['res.bank'].create(
-            {'name': 'Foreign', 'bic': 'VCBVVNVX', 'country': self.env.ref('base.vn').id})
-        with self.assertRaises(ValidationError):
-            self.casso.casso_bank_id = swift
 
     def test_code_prefix_and_account_number_are_checked(self):
         with self.assertRaises(ValidationError):
@@ -302,6 +296,7 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
 
         with patch(SEND, autospec=True, return_value=self._api_page(self._api_transfer(code='WEBPAYD2222'))) as send:
             self.env['payment.transaction']._cron_casso_sync_pending()
+            self._run_processing()
         self.assertEqual(send.call_count, 1)  # not one call per pending payment
         self.assertEqual(paid.state, 'done')
         self.assertEqual(other.state, 'pending')
@@ -321,6 +316,7 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
 
         with patch(SEND, autospec=True, return_value=page):
             self.env['payment.transaction']._cron_casso_sync_pending()
+            self._run_processing()
         self.assertEqual((first.state, last.state), ('done', 'done'))
 
     def test_cron_survives_the_provider_being_down(self):
@@ -333,5 +329,6 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         with patch(SEND, autospec=True, side_effect=ValidationError("down")), \
                 mute_logger('odoo.addons.payment_vn_casso.models.payment_transaction'):
             self.env['payment.transaction']._cron_casso_sync_pending()
+            self._run_processing()
         self.assertEqual(waiting.state, 'pending')
         self.assertEqual(stale.state, 'cancel')

@@ -19,8 +19,7 @@ class VnPaymentSetup(models.TransientModel):
         help="Name of the new receiving account and of the new Point of Sale.")
     config_id = fields.Many2one(
         'pos.config', string="Point of Sale", check_company=True,
-        help="Leave empty to create a new Point of Sale named after the store. A Point of Sale with an open "
-             "session cannot get a new payment method.")
+        help="Leave empty to create a new Point of Sale named after the store.")
     journal_id = fields.Many2one(
         'account.journal', string="Bank Journal", required=True, check_company=True, domain="[('type', '=', 'bank')]",
         compute='_compute_journal_id', store=True, readonly=False, precompute=True,
@@ -58,7 +57,7 @@ class VnPaymentSetup(models.TransientModel):
         account = self.account_id or self.env['vn.payment.account'].create(
             {'name': self.name, 'provider': self.provider, 'company_id': self.company_id.id})
         method = self.env['pos.payment.method'].search(
-            [('vn_payment_account_id', '=', account.id), ('use_payment_terminal', '=', 'vn_qr')], limit=1)
+            [('vn_payment_account_id', '=', account.id), ('payment_provider', '=', 'vn_qr')], limit=1)
         if not method:
             # The form fills the outstanding account when a bank journal is picked; create() does not.
             draft = self.env['pos.payment.method'].new(
@@ -67,7 +66,8 @@ class VnPaymentSetup(models.TransientModel):
             method = self.env['pos.payment.method'].create({
                 'name': self.method_name, 'company_id': self.company_id.id, 'journal_id': self.journal_id.id,
                 'outstanding_account_id': draft.outstanding_account_id.id,
-                'payment_method_type': 'terminal', 'use_payment_terminal': 'vn_qr',
+                'type': 'bank' if self.journal_id else 'pay_later',
+                'payment_method_type': 'external_qr', 'payment_provider': 'vn_qr',
                 'vn_payment_account_id': account.id,
             })
         config = self.config_id or self.env['pos.config'].create({'name': self.name, 'company_id': self.company_id.id})

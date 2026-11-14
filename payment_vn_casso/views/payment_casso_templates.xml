@@ -15,8 +15,7 @@
             - qr_url: URL of the QR image.
             - state_url: URL polled for the state of the transaction.
         -->
-        <t t-call="portal.frontend_layout">
-            <t t-set="page_title">Bank Transfer</t>
+        <t t-call="portal.frontend_layout" page_title.translate="Bank Transfer">
             <div class="wrap">
                 <div class="container">
                     <div class="row justify-content-center my-4">
@@ -71,7 +70,7 @@
                         }
                     }
                     setInterval(poll, 3000);
-                    document.getElementById('o_casso_check').addEventListener('click', () => poll(true));
+                    document.getElementById('o_casso_check').addEventListener('click', () =&gt; poll(true));
                 })();
             </script>
         </t>

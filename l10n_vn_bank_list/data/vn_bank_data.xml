@@ -1,270 +1,217 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
 
-    <record id="bank_422589" model="res.bank">
+    <record id="bank_422589" model="vn.bank">
         <field name="name">CIMB</field>
         <field name="bic">422589</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_458761" model="res.bank">
+    <record id="bank_458761" model="vn.bank">
         <field name="name">HSBC</field>
         <field name="bic">458761</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_546034" model="res.bank">
+    <record id="bank_546034" model="vn.bank">
         <field name="name">CAKE</field>
         <field name="bic">546034</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_546035" model="res.bank">
+    <record id="bank_546035" model="vn.bank">
         <field name="name">Ubank</field>
         <field name="bic">546035</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_668888" model="res.bank">
+    <record id="bank_668888" model="vn.bank">
         <field name="name">KBank</field>
         <field name="bic">668888</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_963388" model="res.bank">
+    <record id="bank_963388" model="vn.bank">
         <field name="name">Timo</field>
         <field name="bic">963388</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970400" model="res.bank">
+    <record id="bank_970400" model="vn.bank">
         <field name="name">SaigonBank</field>
         <field name="bic">970400</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970403" model="res.bank">
+    <record id="bank_970403" model="vn.bank">
         <field name="name">Sacombank</field>
         <field name="bic">970403</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970405" model="res.bank">
+    <record id="bank_970405" model="vn.bank">
         <field name="name">Agribank</field>
         <field name="bic">970405</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970406" model="res.bank">
+    <record id="bank_970406" model="vn.bank">
         <field name="name">Vikki</field>
         <field name="bic">970406</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970407" model="res.bank">
+    <record id="bank_970407" model="vn.bank">
         <field name="name">Techcombank</field>
         <field name="bic">970407</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970408" model="res.bank">
+    <record id="bank_970408" model="vn.bank">
         <field name="name">GPBank</field>
         <field name="bic">970408</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970409" model="res.bank">
+    <record id="bank_970409" model="vn.bank">
         <field name="name">BacABank</field>
         <field name="bic">970409</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970410" model="res.bank">
+    <record id="bank_970410" model="vn.bank">
         <field name="name">StandardChartered</field>
         <field name="bic">970410</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970412" model="res.bank">
+    <record id="bank_970412" model="vn.bank">
         <field name="name">PVcomBank</field>
         <field name="bic">970412</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970414" model="res.bank">
+    <record id="bank_970414" model="vn.bank">
         <field name="name">MBV</field>
         <field name="bic">970414</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970415" model="res.bank">
+    <record id="bank_970415" model="vn.bank">
         <field name="name">VietinBank</field>
         <field name="bic">970415</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970416" model="res.bank">
+    <record id="bank_970416" model="vn.bank">
         <field name="name">ACB</field>
         <field name="bic">970416</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970418" model="res.bank">
+    <record id="bank_970418" model="vn.bank">
         <field name="name">BIDV</field>
         <field name="bic">970418</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970419" model="res.bank">
+    <record id="bank_970419" model="vn.bank">
         <field name="name">NCB</field>
         <field name="bic">970419</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970421" model="res.bank">
+    <record id="bank_970421" model="vn.bank">
         <field name="name">VRB</field>
         <field name="bic">970421</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970422" model="res.bank">
+    <record id="bank_970422" model="vn.bank">
         <field name="name">MBBank</field>
         <field name="bic">970422</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970423" model="res.bank">
+    <record id="bank_970423" model="vn.bank">
         <field name="name">TPBank</field>
         <field name="bic">970423</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970424" model="res.bank">
+    <record id="bank_970424" model="vn.bank">
         <field name="name">ShinhanBank</field>
         <field name="bic">970424</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970425" model="res.bank">
+    <record id="bank_970425" model="vn.bank">
         <field name="name">ABBANK</field>
         <field name="bic">970425</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970426" model="res.bank">
+    <record id="bank_970426" model="vn.bank">
         <field name="name">MSB</field>
         <field name="bic">970426</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970427" model="res.bank">
+    <record id="bank_970427" model="vn.bank">
         <field name="name">VietABank</field>
         <field name="bic">970427</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970428" model="res.bank">
+    <record id="bank_970428" model="vn.bank">
         <field name="name">NamABank</field>
         <field name="bic">970428</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970429" model="res.bank">
+    <record id="bank_970429" model="vn.bank">
         <field name="name">SCB</field>
         <field name="bic">970429</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970430" model="res.bank">
+    <record id="bank_970430" model="vn.bank">
         <field name="name">PGBank</field>
         <field name="bic">970430</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970431" model="res.bank">
+    <record id="bank_970431" model="vn.bank">
         <field name="name">Eximbank</field>
         <field name="bic">970431</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970432" model="res.bank">
+    <record id="bank_970432" model="vn.bank">
         <field name="name">VPBank</field>
         <field name="bic">970432</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970433" model="res.bank">
+    <record id="bank_970433" model="vn.bank">
         <field name="name">VietBank</field>
         <field name="bic">970433</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970434" model="res.bank">
+    <record id="bank_970434" model="vn.bank">
         <field name="name">IndovinaBank</field>
         <field name="bic">970434</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970436" model="res.bank">
+    <record id="bank_970436" model="vn.bank">
         <field name="name">Vietcombank</field>
         <field name="bic">970436</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970437" model="res.bank">
+    <record id="bank_970437" model="vn.bank">
         <field name="name">HDBank</field>
         <field name="bic">970437</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970438" model="res.bank">
+    <record id="bank_970438" model="vn.bank">
         <field name="name">BaoVietBank</field>
         <field name="bic">970438</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970439" model="res.bank">
+    <record id="bank_970439" model="vn.bank">
         <field name="name">PublicBank</field>
         <field name="bic">970439</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970440" model="res.bank">
+    <record id="bank_970440" model="vn.bank">
         <field name="name">SeABank</field>
         <field name="bic">970440</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970441" model="res.bank">
+    <record id="bank_970441" model="vn.bank">
         <field name="name">VIB</field>
         <field name="bic">970441</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970442" model="res.bank">
+    <record id="bank_970442" model="vn.bank">
         <field name="name">HongLeong</field>
         <field name="bic">970442</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970443" model="res.bank">
+    <record id="bank_970443" model="vn.bank">
         <field name="name">SHB</field>
         <field name="bic">970443</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970444" model="res.bank">
+    <record id="bank_970444" model="vn.bank">
         <field name="name">CBBank</field>
         <field name="bic">970444</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970446" model="res.bank">
+    <record id="bank_970446" model="vn.bank">
         <field name="name">COOPBANK</field>
         <field name="bic">970446</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970448" model="res.bank">
+    <record id="bank_970448" model="vn.bank">
         <field name="name">OCB</field>
         <field name="bic">970448</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970449" model="res.bank">
+    <record id="bank_970449" model="vn.bank">
         <field name="name">LPBank</field>
         <field name="bic">970449</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970452" model="res.bank">
+    <record id="bank_970452" model="vn.bank">
         <field name="name">KienLongBank</field>
         <field name="bic">970452</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970454" model="res.bank">
+    <record id="bank_970454" model="vn.bank">
         <field name="name">VietCapitalBank</field>
         <field name="bic">970454</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970457" model="res.bank">
+    <record id="bank_970457" model="vn.bank">
         <field name="name">Woori</field>
         <field name="bic">970457</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970458" model="res.bank">
+    <record id="bank_970458" model="vn.bank">
         <field name="name">UnitedOverseas</field>
         <field name="bic">970458</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970462" model="res.bank">
+    <record id="bank_970462" model="vn.bank">
         <field name="name">KookminHN</field>
         <field name="bic">970462</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_970463" model="res.bank">
+    <record id="bank_970463" model="vn.bank">
         <field name="name">KookminHCM</field>
         <field name="bic">970463</field>
-        <field name="country" ref="base.vn"/>
     </record>
-    <record id="bank_971133" model="res.bank">
+    <record id="bank_971133" model="vn.bank">
         <field name="name">PVcomBank Pay</field>
         <field name="bic">971133</field>
-        <field name="country" ref="base.vn"/>
     </record>
 
 </odoo>

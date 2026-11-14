@@ -2,12 +2,12 @@
 
 53 Vietnamese banks as `res.bank` records, each with its **NAPAS BIN** (6 digits) in the *Bank Identifier Code* field, country Vietnam.
 
-- Version: 19.0.1.0.1 · License: LGPL-3 · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.0.1 · License: LGPL-3 · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 
 ## Why
 
-Odoo 19 builds the Vietnamese VietQR (`l10n_vn` + `account_qr_code_emv`) from the bank account's `bank_bic`, and refuses to generate the QR when it is empty. For Vietnam that field must hold the bank's **NAPAS BIN** (e.g. `970436` for Vietcombank), not the SWIFT code. A fresh database has no bank at all, so every account needs the BIN typed by hand. Install this module, then pick the bank on the account: invoice QR codes, the POS *Bank App (QR Code)* method and the bank selectors of your own modules work out of the box.
+Odoo 20 builds the Vietnamese VietQR (`l10n_vn` + `account_qr_code_emv`) from the bank account's `bank_bic`, and refuses to generate the QR when it is empty. For Vietnam that field must hold the bank's **NAPAS BIN** (e.g. `970436` for Vietcombank), not the SWIFT code. A fresh database has no bank at all, so every account needs the BIN typed by hand. Install this module, then pick the bank on the account: invoice QR codes, the POS *Bank App (QR Code)* method and the bank selectors of your own modules work out of the box.
 
 ## Install
 

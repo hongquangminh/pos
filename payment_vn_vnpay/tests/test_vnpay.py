@@ -26,15 +26,15 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
 
     def test_compatible_with_a_vnd_checkout_only(self):
         for currency, expected in ((self.currency, True), (self.currency_euro, False)):
-            providers = self.env['payment.provider']._get_compatible_providers(
+            providers = self.env['payment.provider']._find_available_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.vnpay in providers, expected, currency.name)
 
     def test_urls_follow_the_provider_state_unless_overridden(self):
-        self.vnpay.state = 'test'
+        self.vnpay.is_live = False
         self.assertEqual(self.vnpay._vnpay_get_payment_url(), const.SANDBOX_PAYMENT_URL)
         self.assertEqual(self.vnpay._vnpay_get_api_url(), const.SANDBOX_API_URL)
-        self.vnpay.state = 'enabled'
+        self.vnpay.is_live = True
         self.assertEqual(self.vnpay._vnpay_get_payment_url(), const.PRODUCTION_PAYMENT_URL)
         self.vnpay.vnpay_payment_url = 'https://example.test/pay'
         self.assertEqual(self.vnpay._vnpay_get_payment_url(), 'https://example.test/pay')
@@ -90,31 +90,37 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
     def test_customer_cancel_and_expiry_cancel_the_transaction(self):
         for code in ('24', '11'):
             tx = self._create_vnpay_tx(reference=f'c{code}')
-            tx._process('vnpay', self._return_data(response_code=code, status='02'))
+            tx._record(self._return_data(response_code=code, status='02'))
+            self._run_processing()
             self.assertEqual(tx.state, 'cancel', code)
 
     @mute_logger(PAYMENT_TX, VNPAY_TX)
     def test_a_failed_payment_is_an_error(self):
         tx = self._create_vnpay_tx()
-        tx._process('vnpay', self._return_data(response_code='51', status='02'))
+        tx._record(self._return_data(response_code='51', status='02'))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     @mute_logger(PAYMENT_TX)
     def test_wrong_amount_is_an_error_not_a_payment(self):
         tx = self._create_vnpay_tx()
-        tx._process('vnpay', self._return_data(vnp_Amount='1000000'))
-        tx._process('vnpay', self._return_data(vnp_Amount='1000000'))
+        tx._record(self._return_data(vnp_Amount='1000000'))
+        self._run_processing()
+        tx._record(self._return_data(vnp_Amount='1000000'))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     def test_payment_after_cancel_still_counts(self):
         tx = self._create_vnpay_tx()
         tx._set_canceled()
-        tx._process('vnpay', self._return_data())
+        tx._record(self._return_data())
+        self._run_processing()
         self.assertEqual(tx.state, 'done')
 
     def test_suspected_transaction_stays_pending(self):
         tx = self._create_vnpay_tx()
-        tx._process('vnpay', self._return_data(response_code='07', status='07'))
+        tx._record(self._return_data(response_code='07', status='07'))
+        self._run_processing()
         self.assertEqual(tx.state, 'pending')
 
     # --- IPN ------------------------------------------------------------------
@@ -175,6 +181,7 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         tx = self._create_vnpay_tx()
         with patch(SEND, return_value=self._query_response()) as send:
             tx._vnpay_sync()
+            self._run_processing()
         body = send.call_args.kwargs['json']
         self.assertEqual(body['vnp_TxnRef'], self.txn_ref)
         self.assertEqual(body['vnp_TransactionDate'], utils.vn_date(tx.create_date))
@@ -188,12 +195,14 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         tx = self._create_vnpay_tx()
         with patch(SEND, return_value=self._query_response(status='01')):
             tx._vnpay_sync()
+            self._run_processing()
         self.assertEqual(tx.state, 'pending')
 
     def test_sync_of_a_payment_vnpay_never_saw_changes_nothing(self):
         tx = self._create_vnpay_tx()
         with patch(SEND, return_value=self._query_response(response_code='91')):
             tx._vnpay_sync()
+            self._run_processing()
         self.assertEqual(tx.state, 'draft')
 
     def test_sync_refuses_an_unsigned_answer(self):
@@ -201,6 +210,7 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         answer = {**self._query_response(), 'vnp_Amount': '1'}
         with patch(SEND, return_value=answer), self.assertRaises(ValidationError):
             tx._vnpay_sync()
+            self._run_processing()
         self.assertEqual(tx.state, 'draft')
 
     # --- cron -----------------------------------------------------------------
@@ -228,6 +238,7 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
 
         with patch(SEND, autospec=True, side_effect=send), mute_logger(VNPAY_TX):
             self.env['payment.transaction']._cron_vnpay_sync_pending()
+            self._run_processing()
         self.assertEqual(paid.state, 'done')
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')
@@ -303,5 +314,6 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         self._age(refund, 600)
         with patch(SEND) as send:
             self.env['payment.transaction']._cron_vnpay_sync_pending()
+            self._run_processing()
         send.assert_not_called()
         self.assertEqual(refund.state, 'pending')

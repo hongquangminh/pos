@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: MoMo (Beta)',
-    'version': '19.0.1.2.4',
+    'version': '20.0.1.2.4',
     'category': 'Accounting/Payment Providers',
     'sequence': 354,
     'summary': 'Pay website, customer portal and invoice links with the MoMo e-wallet (Vietnam)',
@@ -12,8 +12,8 @@
     'data': [
         'views/payment_momo_templates.xml',
         'views/payment_provider_views.xml',
-        'data/payment_method_data.xml',
         'data/payment_provider_data.xml',
+        'data/payment_method_data.xml',
         'data/ir_cron.xml',
     ],
     'images': ['static/description/banner.png'],

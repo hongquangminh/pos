@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tests.common import new_test_user
 
@@ -28,7 +28,7 @@ class TestBaseSetup(TransactionCase):
         method = self.env['pos.payment.method'].search([('vn_payment_account_id', '=', account.id)])
         config = self.env['pos.config'].search([('name', '=', 'Store A')])
         self.assertEqual(account.provider, 'payos')
-        self.assertEqual((method.use_payment_terminal, method.payment_method_type), ('vn_qr', 'terminal'))
+        self.assertEqual((method.payment_provider, method.payment_method_type), ('vn_qr', 'external_qr'))
         self.assertEqual(method.journal_id, self.journal)
         self.assertTrue(method.outstanding_account_id)
         self.assertIn(method, config.payment_method_ids)
@@ -54,14 +54,14 @@ class TestBaseSetup(TransactionCase):
         config = self.env['pos.config'].create({'name': 'Old POS'})
         self._setup(config_id=config.id).action_setup()
         self.assertEqual(self.env['pos.config'].search_count([('name', '=', 'Old POS')]), 1)
-        self.assertTrue(config.payment_method_ids.filtered(lambda m: m.use_payment_terminal == 'vn_qr'))
+        self.assertTrue(config.payment_method_ids.filtered(lambda m: m.payment_provider == 'vn_qr'))
 
-    def test_open_session_blocks_and_rolls_back(self):
+    def test_open_session_still_gets_the_method(self):
+        # Odoo 20 lets a POS with an open session gain a payment method (only removing one is blocked).
         config = self.env['pos.config'].create({'name': 'Busy POS'})
         self.env['pos.session'].create({'config_id': config.id})
-        with self.assertRaises(UserError), self.cr.savepoint():
-            self._setup(config_id=config.id).action_setup()
-        self.assertFalse(self.env['vn.payment.account'].search([('name', '=', 'Store A')]))
+        self._setup(config_id=config.id).action_setup()
+        self.assertTrue(config.payment_method_ids.filtered(lambda m: m.payment_provider == 'vn_qr'))
 
     def test_needs_the_rights_to_create_accounts(self):
         manager = new_test_user(self.env, 'vn_setup_manager', groups='point_of_sale.group_pos_manager')

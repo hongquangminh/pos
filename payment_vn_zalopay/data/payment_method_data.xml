@@ -2,11 +2,12 @@
 <odoo noupdate="1">
 
     <record id="payment_method_zalopay" model="payment.method">
+        <field name="provider_id" ref="payment_provider_zalopay"/>
         <field name="name">ZaloPay</field>
         <field name="code">zalopay</field>
         <field name="sequence">4</field>
         <field name="active">False</field>
-        <field name="image" type="base64" file="payment_vn_zalopay/static/img/zalopay.png"/>
+        <field name="image" type="bytes" file="payment_vn_zalopay/static/img/zalopay.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">none</field>

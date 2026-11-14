@@ -62,12 +62,12 @@ class PaymentProvider(models.Model):
 
     def _vnpay_get_payment_url(self):
         self.ensure_one()
-        sandbox = self.state == 'test'
+        sandbox = not self.is_live
         return self.vnpay_payment_url or (const.SANDBOX_PAYMENT_URL if sandbox else const.PRODUCTION_PAYMENT_URL)
 
     def _vnpay_get_api_url(self):
         self.ensure_one()
-        sandbox = self.state == 'test'
+        sandbox = not self.is_live
         return self.vnpay_api_url or (const.SANDBOX_API_URL if sandbox else const.PRODUCTION_API_URL)
 
     def _build_request_url(self, endpoint, **kwargs):

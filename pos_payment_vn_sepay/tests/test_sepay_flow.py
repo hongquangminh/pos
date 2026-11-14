@@ -96,15 +96,9 @@ class TestSepayFlow(HttpCase):
 
     def test_migration_recreates_a_bank_deleted_from_the_list(self):
         record = self.account
-        self.env['res.bank'].search([('bic', '=', '970415')]).unlink()
+        self.env['vn.bank'].search([('bic', '=', '970415')]).unlink()
         self._run_bank_migration(record, '970415')
         self.assertEqual(record.sepay_bank_id.bic, '970415')
-
-    def test_bank_must_have_a_napas_bin(self):
-        swift = self.env['res.bank'].create(
-            {'name': 'Foreign', 'bic': 'VCBVVNVX', 'country': self.env.ref('base.vn').id})
-        with self.assertRaises(ValidationError):
-            self.account.sepay_bank_id = swift
 
     def test_prefix_must_be_2_to_5_capital_letters(self):
         for prefix in ('P', 'POSTAL', 'pos', 'P0S', False):

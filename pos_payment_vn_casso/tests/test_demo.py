@@ -17,7 +17,7 @@ class TestDemoData(TransactionCase):
         method = self.env.ref('pos_payment_vn_casso.demo_payment_method')
         config = self.env.ref('pos_payment_vn_casso.demo_pos_config')
         self.assertEqual(account.provider, 'casso')
-        self.assertEqual((method.use_payment_terminal, method.vn_payment_account_id), ('vn_qr', account))
+        self.assertEqual((method.payment_provider, method.vn_payment_account_id), ('vn_qr', account))
         self.assertEqual(config.payment_method_ids, method)
         account.name = 'My store'
         self._load()

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+vn_bank_user,vn.bank.user,vn.bank,base.group_user,r,
+vn_bank_system,vn.bank.system,vn.bank,base.group_system,crud,

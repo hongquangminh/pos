@@ -62,9 +62,10 @@ class WebsiteCheckoutMixin(PaymentHttpCommon):
         return tx, processing_values
 
     def _confirm_in_the_browser(self, tx):
-        """The status page polls until the transaction is final, then sends the customer to the shop."""
-        poll = self.make_jsonrpc_request(self._build_url('/payment/status/poll'), {})
-        self.assertEqual(poll['state'], tx.state)
-        response = self.url_open(poll['landing_route'])
+        """The status page asks for the processing, the crons confirm the order, the customer lands in the shop."""
+        self.make_jsonrpc_request(self._build_url('/payment/process'), {})
+        self._run_processing()  # the crons do it by themselves, a minute later
+        self._run_post_processing()  # confirms the order
+        response = self.url_open(tx.landing_route)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.url.endswith('/shop/confirmation'), response.url)

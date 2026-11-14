@@ -24,7 +24,8 @@ class TestReconcile(TransactionCase):
         cls.journal = cls.env['account.journal'].search([
             ('type', '=', 'bank'), ('company_id', '=', cls.env.company.id)], limit=1)
         cls.method = cls.env['pos.payment.method'].create({
-            'name': 'QR', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': cls.account.id,
+            'name': 'QR', 'payment_provider': 'vn_qr', 'payment_method_type': 'external_qr', 'type': 'bank',
+            'vn_payment_account_id': cls.account.id,
             'journal_id': cls.journal.id,
         })
         cls.config = cls.env['pos.config'].create({'name': 'Store A POS', 'payment_method_ids': [(4, cls.method.id)]})

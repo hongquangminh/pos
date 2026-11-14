@@ -1,8 +1,8 @@
 # POS Vietnam QR Pay (`pos_payment_vn_base`)
 
-Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
+Bank QR payments in the Odoo 20 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
 
-- Version: 19.0.1.3.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.3.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 
 ## Install
@@ -10,7 +10,7 @@ Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider
 1. Install the Python dependency in the Odoo environment: `pip install qrcode` (the QR image is built on the server as an inline SVG).
 2. Put the module in your addons path, update the apps list, install **POS Vietnam QR Pay** (and the provider adapter).
 
-Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `web.base.url` so the provider can reach the webhook. With several databases on one Odoo, set `--db-filter`: the webhook route is public and cannot choose a database. Not usable on Odoo Online (third-party apps are not allowed).
+Requirements: Odoo 20.0 with Point of Sale, POS currency VND, a public HTTPS `web.base.url` so the provider can reach the webhook. With several databases on one Odoo, set `--db-filter`: the webhook route is public and cannot choose a database. Not usable on Odoo Online (third-party apps are not allowed).
 
 ## Configure (per store)
 

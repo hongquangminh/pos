@@ -5,7 +5,7 @@ patch(PosPayment.prototype, {
     //@override
     isForceDoneAllowed() {
         // The webhook (or the provider query) is the only thing allowed to complete a QR line.
-        if (this.payment_method_id.use_payment_terminal === "vn_qr") {
+        if (this.payment_provider === "vn_qr") {
             return false;
         }
         return super.isForceDoneAllowed(...arguments);

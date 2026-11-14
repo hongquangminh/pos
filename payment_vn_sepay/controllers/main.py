@@ -56,6 +56,9 @@ class SepayController(http.Controller):
                 tx_sudo._sepay_sync_throttled()
             except ValidationError:
                 _logger.warning("Unable to fetch the SePay transfers for %s.", tx_sudo.reference)
+        if tx_sudo.payment_data_ids:  # the data a webhook or the check just recorded: do not wait for the cron
+            request.env['payment.transaction']._run_processing()
+            tx_sudo.invalidate_recordset(['state'])
         return request.make_json_response({'state': tx_sudo.state, 'final': tx_sudo.state in FINAL_STATES})
 
     @http.route(f'{_webhook_url}/<int:provider_id>', type='http', auth='public', methods=['POST'], csrf=False,
@@ -90,14 +93,14 @@ class SepayController(http.Controller):
                     amount = int(round(float(payload.get('transferAmount') or 0)))
                     txn_id = str(payload['id'])
                     if tx_sudo.state != 'done':
-                        tx_sudo.sepay_txn_id = txn_id
-                        tx_sudo._process('sepay', {'code': code, 'amount': amount})
+                        tx_sudo.with_context(payment_safe_write=True).sepay_txn_id = txn_id
+                        tx_sudo._record({'code': code, 'amount': amount})
                     elif not tx_sudo.sepay_txn_id:
                         # Confirmed by the polling fallback, whose transfers carry other ids: this webhook names that
                         # transfer. shortcut: a second transfer whose webhook comes first is taken for it, as is the
                         # first webhook of a payment confirmed before this field existed; compare amounts and times if
                         # that happens.
-                        tx_sudo.sepay_txn_id = txn_id
+                        tx_sudo.with_context(payment_safe_write=True).sepay_txn_id = txn_id
                     elif tx_sudo.sepay_txn_id != txn_id:
                         tx_sudo._log_message_on_linked_documents(_(
                             "SePay reports a second transfer of %(amount)s with the code %(code)s (bank transaction "

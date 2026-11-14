@@ -27,15 +27,15 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     def test_compatible_with_a_vnd_checkout_only(self):
         for currency, expected in ((self.currency, True), (self.currency_euro, False)):
-            providers = self.env['payment.provider']._get_compatible_providers(
+            providers = self.env['payment.provider']._find_available_providers(
                 self.company_id, self.partner.id, self.amount, currency_id=currency.id)
             self.assertEqual(self.momo in providers, expected, currency.name)
 
     def test_api_url_follows_the_provider_state_unless_overridden(self):
-        self.momo.state = 'test'
+        self.momo.is_live = False
         self.assertEqual(self.momo._build_request_url(const.CREATE_ENDPOINT),
                          'https://test-payment.momo.vn/v2/gateway/api/create')
-        self.momo.state = 'enabled'
+        self.momo.is_live = True
         self.assertEqual(self.momo._build_request_url(const.QUERY_ENDPOINT),
                          'https://payment.momo.vn/v2/gateway/api/query')
         self.momo.momo_api_url = 'https://example.test'
@@ -121,31 +121,37 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
     def test_customer_refusal_and_expiry_cancel_the_transaction(self):
         for code in (1005, 1006):
             tx = self._create_momo_tx(reference=f'c{code}')
-            tx._process('momo', self._result(code=code))
+            tx._record(self._result(code=code))
+            self._run_processing()
             self.assertEqual(tx.state, 'cancel', code)
 
     @mute_logger(PAYMENT_TX, MOMO_TX)
     def test_a_failed_payment_is_an_error(self):
         tx = self._create_momo_tx()
-        tx._process('momo', self._result(code=1001))
+        tx._record(self._result(code=1001))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     @mute_logger(PAYMENT_TX)
     def test_wrong_amount_is_an_error_not_a_payment(self):
         tx = self._create_momo_tx()
-        tx._process('momo', self._result(amount=1000))
-        tx._process('momo', self._result(amount=1000))
+        tx._record(self._result(amount=1000))
+        self._run_processing()
+        tx._record(self._result(amount=1000))
+        self._run_processing()
         self.assertEqual(tx.state, 'error')
 
     def test_payment_after_cancel_still_counts(self):
         tx = self._create_momo_tx()
         tx._set_canceled()
-        tx._process('momo', self._result())
+        tx._record(self._result())
+        self._run_processing()
         self.assertEqual(tx.state, 'done')
 
     def test_payment_in_progress_stays_pending(self):
         tx = self._create_momo_tx()
-        tx._process('momo', self._result(code=7000))
+        tx._record(self._result(code=7000))
+        self._run_processing()
         self.assertEqual(tx.state, 'pending')
 
     # --- IPN ------------------------------------------------------------------
@@ -215,6 +221,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         tx = self._create_momo_tx()
         with patch(SEND, return_value={'resultCode': 0, 'amount': 20000, 'transId': 4088878653}) as send:
             tx._momo_sync()
+            self._run_processing()
         self.assertEqual(send.call_args.args, ('POST', const.QUERY_ENDPOINT))
         body = send.call_args.kwargs['json']
         self.assertEqual(body['orderId'], self.order_id)
@@ -226,18 +233,21 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
             tx = self._create_momo_tx(reference=f's{code}')
             with patch(SEND, return_value={'resultCode': code, 'amount': 20000}):
                 tx._momo_sync()
+                self._run_processing()
             self.assertEqual(tx.state, state, code)
 
     def test_sync_of_an_unknown_result_changes_nothing(self):
         tx = self._create_momo_tx()
         with patch(SEND, return_value={'resultCode': 42, 'message': 'Order not found'}):
             tx._momo_sync()
+            self._run_processing()
         self.assertEqual(tx.state, 'draft')
 
     def test_sync_refuses_an_unusable_answer(self):
         tx = self._create_momo_tx()
         with patch(SEND, return_value={'message': 'oops'}), self.assertRaises(ValidationError):
             tx._momo_sync()
+            self._run_processing()
 
     # --- cron -----------------------------------------------------------------
 
@@ -264,6 +274,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
         with patch(SEND, autospec=True, side_effect=send), mute_logger(MOMO_TX):
             self.env['payment.transaction']._cron_momo_sync_pending()
+            self._run_processing()
         self.assertEqual(paid.state, 'done')
         self.assertEqual(broken.state, 'draft')
         self.assertEqual(young.state, 'draft')
@@ -324,5 +335,6 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         self._age(refund, 120)
         with patch(SEND) as send:
             self.env['payment.transaction']._cron_momo_sync_pending()
+            self._run_processing()
         send.assert_not_called()
         self.assertEqual(refund.state, 'pending')
