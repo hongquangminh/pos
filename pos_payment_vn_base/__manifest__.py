@@ -1,6 +1,6 @@
 {
     'name': 'POS Vietnam QR Pay',
-    'version': '19.0.1.3.3',
+    'version': '19.0.1.3.4',
     'category': 'Sales/Point of Sale',
     'summary': 'Bank QR payments in POS, confirmed by provider webhook (Vietnam)',
     'author': 'M4X Solutions',

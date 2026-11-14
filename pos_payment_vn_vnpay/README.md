@@ -2,9 +2,10 @@
 
 VNPay adapter for POS Vietnam QR Pay: the customer scans the QR shown by the POS (and by the customer display), lands on the VNPay payment page and pays there with VNPAY-QR in a banking app, a domestic or international card, or the VNPay app. VNPay confirms by IPN.
 
-- Version: 19.0.1.2.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.3 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
+- User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
 **Test status:** a real 2,000 VND payment went through this app on a production VNPay terminal (2026-11-13). The IPN call from VNPay's servers has not been confirmed yet: until it is, the payment is recorded by the customer's signed return or by the `querydr` poll, so check the first live payments on your terminal.
 

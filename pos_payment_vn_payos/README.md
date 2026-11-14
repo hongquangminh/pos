@@ -2,9 +2,10 @@
 
 PayOS adapter for POS Vietnam QR Pay: the customer scans a QR in the POS, PayOS confirms the transfer by webhook.
 
-- Version: 19.0.1.1.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.2 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
+- User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
 ## Install
 
