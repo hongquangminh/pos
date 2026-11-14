@@ -115,6 +115,12 @@ msgstr "Phương thức thanh toán QR Việt Nam cần có tài khoản nhận 
 
 #. module: pos_payment_vn_base
 #. odoo-python
+#: code:addons/pos_payment_vn_base/models/pos_payment_method.py:0
+msgid "The receiving account must belong to the company of the payment method."
+msgstr "Tài khoản nhận tiền phải thuộc cùng công ty với phương thức thanh toán."
+
+#. module: pos_payment_vn_base
+#. odoo-python
 #: code:addons/pos_payment_vn_base/models/pos_order.py:0
 msgid "Order %(order)s: the QR payment of %(amount)s has no confirmed transfer. Use another payment method or wait for the confirmation."
 msgstr "Đơn %(order)s: khoản thanh toán QR %(amount)s chưa có chuyển khoản được xác nhận. Hãy dùng phương thức khác hoặc chờ xác nhận."
