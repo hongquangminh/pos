@@ -2,7 +2,7 @@
 
 VNPay adapter for POS Vietnam QR Pay: the customer scans the QR shown by the POS (and by the customer display), lands on the VNPay payment page and pays there with VNPAY-QR in a banking app, a domestic or international card, or the VNPay app. VNPay confirms by IPN.
 
-- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`)
 - Support: minhhong.erp@gmail.com
 
@@ -17,7 +17,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 ## Configure
 
 1. Get a terminal from VNPay: **TmnCode** and **HashSecret**. For tests, register on the sandbox (https://sandbox.vnpayment.vn/devreg): the activation email carries both and a test card (bank NCB, card 9704198526191432198, name NGUYEN VAN A, issued 07/15, OTP 123456).
-2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **VNPay**, fill in the two values and keep **Sandbox** ticked until VNPay gives you the production terminal.
+2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **VNPay**, fill in the two values and keep **VNPay Sandbox** ticked until VNPay gives you the production terminal.
 3. Give VNPay the **Webhook URL** shown on the account: it is the IPN URL (`<web.base.url>/vn_pay/vnpay/ipn`, public HTTPS; sandbox: merchant portal > Account information > edit the terminal; production: ask VNPay). One IPN URL serves every store that uses this terminal; a store with its own terminal has its own account.
 4. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 

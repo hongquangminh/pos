@@ -13,8 +13,8 @@ msgstr ""
 
 #. module: payment_vn_vnpay
 #: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_api_url
-msgid "API URL"
-msgstr "URL API"
+msgid "VNPay API URL"
+msgstr "URL API (VNPay)"
 
 #. module: payment_vn_vnpay
 #. odoo-python
@@ -34,8 +34,8 @@ msgstr "Hash Secret"
 
 #. module: payment_vn_vnpay
 #: model:ir.model.fields,field_description:payment_vn_vnpay.field_payment_provider__vnpay_ipn_url
-msgid "IPN URL"
-msgstr "URL IPN"
+msgid "VNPay IPN URL"
+msgstr "URL IPN (VNPay)"
 
 #. module: payment_vn_vnpay
 #: model:ir.model.fields,help:payment_vn_vnpay.field_payment_provider__vnpay_payment_url

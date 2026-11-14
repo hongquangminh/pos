@@ -24,12 +24,12 @@ class VnPaymentAccount(models.Model):
 
     provider = fields.Selection(selection_add=[('sepay', 'SePay')], ondelete={'sepay': 'cascade'})
     sepay_bank_id = fields.Many2one(
-        'res.bank', string="Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'res.bank', string="SePay Bank", domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     sepay_account_number = fields.Char(
-        string="Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
+        string="SePay Account Number", help="The number printed in the QR: the bank account, or its virtual account.")
     sepay_code_prefix = fields.Char(
-        string="Payment Code Prefix", default='POS',
+        string="SePay Payment Code Prefix", default='POS',
         help="2 to 5 letters. The same prefix must be set in SePay under Company > General Settings > "
              "Payment code structure.")
     sepay_sevqr = fields.Boolean(

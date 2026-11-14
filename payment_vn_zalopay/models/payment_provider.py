@@ -18,7 +18,7 @@ class PaymentProvider(models.Model):
         string="Key 2", required_if_provider='zalopay', copy=False, groups='base.group_system',
         help="Checks the callbacks ZaloPay sends to Odoo.")
     zalopay_api_url = fields.Char(
-        string="API URL", copy=False, groups='base.group_system',
+        string="ZaloPay API URL", copy=False, groups='base.group_system',
         help="Leave empty to use the ZaloPay address of the provider state (sandbox for Test).")
 
     zalopay_callback_url = fields.Char(string="Callback URL", compute='_compute_zalopay_callback_url')

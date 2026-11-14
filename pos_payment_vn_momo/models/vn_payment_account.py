@@ -34,8 +34,8 @@ class VnPaymentAccount(models.Model):
              "its QR is read by the MoMo app. "
              "The card types show the QR of the MoMo web payment page, which any phone camera opens; they need to be "
              "enabled by MoMo for your partner code and are meant for tests without the MoMo test app.")
-    momo_sandbox = fields.Boolean(string="Sandbox", default=True, groups='base.group_system')
-    momo_api_url = fields.Char(string="API URL", groups='base.group_system')
+    momo_sandbox = fields.Boolean(string="MoMo Sandbox", default=True, groups='base.group_system')
+    momo_api_url = fields.Char(string="MoMo API URL", groups='base.group_system')
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()

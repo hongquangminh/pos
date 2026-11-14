@@ -39,7 +39,7 @@
         <ol>
             <li>Get your Partner Code, Access Key and Secret Key from MoMo for Business. For tests, MoMo's sample code carries shared sandbox credentials, and payments are made with the MoMo test app.</li>
             <li>In Odoo: <i>Accounting &gt; Configuration &gt; Payment Providers &gt; MoMo</i>. Fill in the three values, set the state (Test or Enabled) and publish the provider. Enable the currency VND.</li>
-            <li>Nothing to register at MoMo: the <b>IPN URL</b> shown on the provider is sent with every payment (public HTTPS <code>web.base.url</code> required).</li>
+            <li>Nothing to register at MoMo: the <b>MoMo IPN URL</b> shown on the provider is sent with every payment (public HTTPS <code>web.base.url</code> required).</li>
             <li>Choose the bank journal in the provider's Configuration tab, as for any provider.</li>
         </ol>
         <p>At the payment step of the website checkout (and on invoice and sales order payment links) the customer chooses MoMo and is sent to the MoMo payment page; the order is confirmed when MoMo reports the result. (Screenshot of a test database: the warning icons mark providers in Test mode.)</p>

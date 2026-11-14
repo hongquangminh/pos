@@ -2,7 +2,7 @@
 
 VNPay as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the VNPay payment page and chooses there: VNPAY-QR from a banking app, domestic card / bank account, international card or the VNPay app.
 
-- Version: 19.0.1.1.5 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.6 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
@@ -10,7 +10,7 @@ VNPay as a standard Odoo payment provider: website checkout (`website_sale`), cu
 
 1. Get a terminal from VNPay: the **TmnCode** and the **HashSecret**. For tests, register on the VNPay sandbox (https://sandbox.vnpayment.vn/devreg): the activation email carries both, the merchant portal address (https://sandbox.vnpayment.vn/merchantv2) and a test card.
 2. In Odoo: *Accounting > Configuration > Payment Providers > VNPay*, fill in the two values, set the state to **Test** (sandbox) or **Enabled** (production) and **Published**. Enable the currency VND.
-3. Give VNPay the **IPN URL** shown on the provider (`<web.base.url>/payment/vnpay/ipn`; sandbox: merchant portal > Account information > edit the terminal; production: ask VNPay). It must be public HTTPS.
+3. Give VNPay the **VNPay IPN URL** shown on the provider (`<web.base.url>/payment/vnpay/ipn`; sandbox: merchant portal > Account information > edit the terminal; production: ask VNPay). It must be public HTTPS.
 4. Accounting: pick the bank journal on the provider (*Configuration* tab) as for any provider.
 
 VNPay keeps **one** IPN URL per terminal: use a terminal of its own, not the one registered for the POS app. Even if the IPN never reaches Odoo, orders are confirmed when the customer comes back from VNPay (the return URL is signed), and by a cron (every 5 minutes) that asks VNPay about payments still pending.

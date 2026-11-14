@@ -2,7 +2,7 @@
 
 Casso as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer sees a VietQR page, pays by bank transfer from any Vietnamese banking app, and Casso tells Odoo when the money is in.
 
-- Version: 19.0.1.0.6 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.0.7 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `payment` and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN). Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 
@@ -18,9 +18,9 @@ Casso does not create payments. It watches your bank account and reports every t
 ## Configure
 
 1. In Casso (my.casso.vn), link your bank account. The module works with the account itself or with a virtual account: enter in Odoo the number you want in the QR.
-2. In Odoo: *Accounting > Configuration > Payment Providers > Casso*: bank, account number, payment code prefix (default `WEB`; use another prefix than the POS app if you run both), state **Enabled** (or **Test**) and **Published**. Enable the currency VND and pick the bank journal in the *Configuration* tab. Save, then copy the **Webhook URL** (`/payment/casso/webhook/<provider id>`, public HTTPS).
+2. In Odoo: *Accounting > Configuration > Payment Providers > Casso*: bank, account number, payment code prefix (default `WEB`; use another prefix than the POS app if you run both), state **Enabled** (or **Test**) and **Published**. Enable the currency VND and pick the bank journal in the *Configuration* tab. Save, then copy the **Casso Webhook URL** (`/payment/casso/webhook/<provider id>`, public HTTPS).
 3. In Casso > *Kết nối > Tích hợp > Thêm tích hợp*, choose **Webhook V2** (not the old "Webhook": it uses another authentication and is not supported). URL = the Webhook URL, pick the bank account. Casso generates the **Key bảo mật**: paste it into **Webhook Secret Key** in Odoo. Turn on *Strict mode*: the module answers `{"success": true}`. Press **Gọi thử** in Casso: the sample transaction is ignored and answered `200`.
-4. Optional: create an API key in Casso > *Thiết lập > Api Keys*, paste it in **API Key** and press **Check API Key**. Without it a lost webhook is never recovered; with it a cron (every 5 min) and the *check now* button ask Casso for the transactions.
+4. Optional: create an API key in Casso > *Thiết lập > Api Keys*, paste it in **Casso API Key** and press **Check API Key**. Without it a lost webhook is never recovered; with it a cron (every 5 min) and the *check now* button ask Casso for the transactions.
 
 Casso allows several integrations on the same bank account: give the website its own Webhook V2 (own URL, own key) and keep the POS app on its own.
 

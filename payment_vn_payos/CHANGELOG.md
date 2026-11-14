@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.7
+
+### Changed
+- Field labels carry the provider name (PayOS API Key), so installing several provider apps together no longer logs "Two fields have the same label" warnings. Vietnamese translations updated. No behaviour change.
+
 ## 19.0.1.0.6
 
 ### Fixed

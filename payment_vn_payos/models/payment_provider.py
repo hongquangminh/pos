@@ -11,7 +11,7 @@ class PaymentProvider(models.Model):
     payos_client_id = fields.Char(
         string="Client ID", required_if_provider='payos', copy=False, groups='base.group_system')
     payos_api_key = fields.Char(
-        string="API Key", required_if_provider='payos', copy=False, groups='base.group_system')
+        string="PayOS API Key", required_if_provider='payos', copy=False, groups='base.group_system')
     payos_checksum_key = fields.Char(
         string="Checksum Key", required_if_provider='payos', copy=False, groups='base.group_system')
 

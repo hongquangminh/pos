@@ -55,8 +55,8 @@ msgstr "API Token"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_account_number
-msgid "Account Number"
-msgstr "Số tài khoản"
+msgid "SePay Account Number"
+msgstr "Số tài khoản (SePay)"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_sevqr
@@ -65,8 +65,8 @@ msgstr "Thêm SEVQR vào nội dung"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_bank_id
-msgid "Bank"
-msgstr "Ngân hàng"
+msgid "SePay Bank"
+msgstr "Ngân hàng (SePay)"
 
 #. module: payment_vn_sepay
 #: model_terms:ir.ui.view,arch_db:payment_vn_sepay.pay_page
@@ -129,8 +129,8 @@ msgstr "Dán vào webhook SePay (xác thực: API Key)."
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_code_prefix
-msgid "Payment Code Prefix"
-msgstr "Tiền tố mã thanh toán"
+msgid "SePay Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán (SePay)"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_sevqr
@@ -239,8 +239,8 @@ msgstr "Webhook API Key"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,field_description:payment_vn_sepay.field_payment_provider__sepay_webhook_url
-msgid "Webhook URL"
-msgstr "Webhook URL"
+msgid "SePay Webhook URL"
+msgstr "SePay Webhook URL"
 
 #. module: payment_vn_sepay
 #: model:ir.model.fields,help:payment_vn_sepay.field_payment_provider__sepay_environment

@@ -13,8 +13,8 @@ msgstr ""
 
 #. module: payment_vn_momo
 #: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_api_url
-msgid "API URL"
-msgstr "URL API"
+msgid "MoMo API URL"
+msgstr "URL API (MoMo)"
 
 #. module: payment_vn_momo
 #: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_access_key
@@ -61,8 +61,8 @@ msgstr "Khách thanh toán bằng gì trên trang MoMo (`requestType` của yêu
 
 #. module: payment_vn_momo
 #: model:ir.model.fields,field_description:payment_vn_momo.field_payment_provider__momo_ipn_url
-msgid "IPN URL"
-msgstr "URL IPN"
+msgid "MoMo IPN URL"
+msgstr "URL IPN (MoMo)"
 
 #. module: payment_vn_momo
 #: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_api_url

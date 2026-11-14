@@ -27,9 +27,9 @@ class VnPaymentAccount(models.Model):
     provider = fields.Selection(selection_add=[('vnpay', 'VNPay')], ondelete={'vnpay': 'cascade'})
     vnpay_tmn_code = fields.Char(string="Terminal Code (TmnCode)", groups='base.group_system')
     vnpay_hash_secret = fields.Char(string="Hash Secret", groups='base.group_system')
-    vnpay_sandbox = fields.Boolean(string="Sandbox", default=True, groups='base.group_system')
+    vnpay_sandbox = fields.Boolean(string="VNPay Sandbox", default=True, groups='base.group_system')
     vnpay_payment_url = fields.Char(string="Payment URL", groups='base.group_system')
-    vnpay_api_url = fields.Char(string="API URL", groups='base.group_system')
+    vnpay_api_url = fields.Char(string="VNPay API URL", groups='base.group_system')
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()

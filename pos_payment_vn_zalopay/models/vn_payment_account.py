@@ -21,8 +21,8 @@ class VnPaymentAccount(models.Model):
     zalopay_app_id = fields.Char(string="App ID", groups='base.group_system')
     zalopay_key1 = fields.Char(string="Key 1", groups='base.group_system')
     zalopay_key2 = fields.Char(string="Key 2", groups='base.group_system')
-    zalopay_sandbox = fields.Boolean(string="Sandbox", default=True, groups='base.group_system')
-    zalopay_api_url = fields.Char(string="API URL", groups='base.group_system')
+    zalopay_sandbox = fields.Boolean(string="ZaloPay Sandbox", default=True, groups='base.group_system')
+    zalopay_api_url = fields.Char(string="ZaloPay API URL", groups='base.group_system')
 
     def _compute_webhook_url(self):
         super()._compute_webhook_url()

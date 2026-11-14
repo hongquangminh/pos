@@ -45,13 +45,13 @@ msgstr "<span class=\"text-muted\">Mã tham chiếu</span>"
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_account_number
-msgid "Account Number"
-msgstr "Số tài khoản"
+msgid "Casso Account Number"
+msgstr "Số tài khoản (Casso)"
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_bank_id
-msgid "Bank"
-msgstr "Ngân hàng"
+msgid "Casso Bank"
+msgstr "Ngân hàng (Casso)"
 
 #. module: payment_vn_casso
 #: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
@@ -74,8 +74,8 @@ msgstr ""
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_code_prefix
-msgid "Payment Code Prefix"
-msgstr "Tiền tố mã thanh toán"
+msgid "Casso Payment Code Prefix"
+msgstr "Tiền tố mã thanh toán (Casso)"
 
 #. module: payment_vn_casso
 #: model_terms:ir.ui.view,arch_db:payment_vn_casso.pay_page
@@ -142,8 +142,8 @@ msgstr ""
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_webhook_url
-msgid "Webhook URL"
-msgstr "Webhook URL"
+msgid "Casso Webhook URL"
+msgstr "Casso Webhook URL"
 
 #. module: payment_vn_casso
 #: model_terms:payment.provider,pending_msg:payment_vn_casso.payment_provider_casso
@@ -156,8 +156,8 @@ msgstr ""
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,field_description:payment_vn_casso.field_payment_provider__casso_api_key
-msgid "API Key"
-msgstr "API Key"
+msgid "Casso API Key"
+msgstr "Casso API Key"
 
 #. module: payment_vn_casso
 #: model:ir.model.fields,help:payment_vn_casso.field_payment_provider__casso_api_key

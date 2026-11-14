@@ -14,13 +14,13 @@ class PaymentProvider(models.Model):
 
     code = fields.Selection(selection_add=[('sepay', 'SePay')], ondelete={'sepay': 'set default'})
     sepay_bank_id = fields.Many2one(
-        'res.bank', string="Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
+        'res.bank', string="SePay Bank", copy=False, domain="[('country.code', '=', 'VN'), ('bic', '!=', False)]",
         help="From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR.")
     sepay_account_number = fields.Char(
-        string="Account Number", copy=False,
+        string="SePay Account Number", copy=False,
         help="The number printed in the QR: the bank account, or its virtual account.")
     sepay_code_prefix = fields.Char(
-        string="Payment Code Prefix", default='WEB', copy=False,
+        string="SePay Payment Code Prefix", default='WEB', copy=False,
         help="2 to 5 letters, put before the random code the customer sends as the transfer memo. "
              "If you also use the POS app, give the website a different prefix.")
     sepay_sevqr = fields.Boolean(
@@ -30,7 +30,7 @@ class PaymentProvider(models.Model):
     sepay_webhook_key = fields.Char(
         string="Webhook API Key", copy=False, groups='base.group_system',
         help="Paste it into the SePay webhook (authentication: API Key).")
-    sepay_webhook_url = fields.Char(string="Webhook URL", compute='_compute_sepay_webhook_url')
+    sepay_webhook_url = fields.Char(string="SePay Webhook URL", compute='_compute_sepay_webhook_url')
     sepay_environment = fields.Selection(
         [('live', 'Live'), ('test', 'Test Mode (sandbox)')], string="API Environment", default='live',
         help="Which SePay API the API token belongs to. Tokens do not work across environments. "

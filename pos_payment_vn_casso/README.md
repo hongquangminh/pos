@@ -2,7 +2,7 @@
 
 Casso adapter for POS Vietnam QR Pay: the customer scans a VietQR in the POS, Casso reports the incoming transfer by webhook and the payment is matched by the transfer memo.
 
-- Version: 19.0.1.2.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`) and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN)
 - Support: minhhong.erp@gmail.com
 
