@@ -7,11 +7,14 @@ import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
-import * as ReceiptScreen from "@point_of_sale/../tests/pos/tours/utils/receipt_screen_util";
 import { registry } from "@web/core/registry";
 
 const METHOD = "QR Pay";
 const QR_DIALOG = ".o_vn_qr_dialog";
+// The payment line changed in Odoo 20: each selector is "Odoo 19, Odoo 20".
+const SEND_BUTTON = ".paymentline .send_payment_request:contains(Send), .paymentline_status_actions_button_send";
+const RETRY_BUTTON = ".paymentline .send_payment_request:contains(Retry), .paymentline_status_actions_button_retry";
+const STATUS = ".paymentline .electronic_status, .paymentline_status_title";
 
 const startOrder = () => [
     Chrome.startPoS(),
@@ -31,23 +34,27 @@ const qrIsGone = () => ({
 });
 
 /**
- * What the customer display reads: the selected payment line carries the same QR as the cashier's dialog.
- * (Core already tests that the display draws it; this checks that our code feeds it and takes it back.)
+ * What the customer display reads: the selected payment line carries the same QR as the cashier's dialog
+ * (`qrPaymentData` in Odoo 19, `qr_code` in Odoo 20). Core already tests that the display draws it; this
+ * checks that our code feeds it and takes it back.
  */
 const customerDisplayShowsQr = (shown) => ({
     content: shown ? "the customer display gets the QR" : "the customer display is back to normal",
     trigger: shown ? QR_DIALOG : "body", // a tour only sees the open dialog while there is one
     run() {
-        const lines = posmodel.models["pos.payment"].getAll().filter((line) => line.qrPaymentData);
+        const qrs = posmodel.models["pos.payment"]
+            .getAll()
+            .map((line) => ({ qr: line.qrPaymentData?.qrCode || line.qr_code, data: line.qrPaymentData }))
+            .filter(({ qr }) => qr);
         if (!shown) {
-            if (lines.length) {
-                throw new Error(`The customer display still shows a QR: ${JSON.stringify(lines[0].qrPaymentData)}`);
+            if (qrs.length) {
+                throw new Error("The customer display still shows a QR");
             }
             return;
         }
-        const data = lines[0]?.qrPaymentData;
-        if (data?.name !== METHOD || !data.qrCode?.startsWith("data:image/svg+xml") || !data.amount.includes("2,000")) {
-            throw new Error(`Unexpected customer display QR data: ${JSON.stringify(data)}`);
+        const { qr, data } = qrs[0] || {};
+        if (!qr?.startsWith("data:image/svg+xml") || (data && (data.name !== METHOD || !data.amount.includes("2,000")))) {
+            throw new Error(`Unexpected customer display QR: ${JSON.stringify(qrs[0])}`);
         }
     },
 });
@@ -60,19 +67,34 @@ const clickDialog = (label) => ({
 
 const lineStatusIs = (text) => ({
     content: `the payment line says "${text}"`,
-    trigger: `.paymentline.electronic_payment .electronic_status:contains("${text}")`,
+    trigger: STATUS.split(", ").map((selector) => `${selector}:contains("${text}")`).join(", "),
 });
 
 const clickRetry = () => ({
     content: "click Retry on the payment line",
-    trigger: ".paymentline.electronic_payment .send_payment_request:contains(Retry)",
+    trigger: RETRY_BUTTON,
     run: "click",
 });
 
 // A fully paid electronic payment validates the order by itself. A late alert or a stray dialog would show up
 // a moment after the receipt screen, so wait a little before checking that none is open.
+// Odoo 19 asks for the QR as soon as the method is clicked; Odoo 20 adds a line with a "Send" button.
+const payWithQr = () => [
+    PaymentScreen.clickPaymentMethod(METHOD),
+    {
+        content: "ask for the QR (Odoo 20 needs a click on Send)",
+        trigger: `${QR_DIALOG}, ${SEND_BUTTON}`,
+        run({ anchor }) {
+            if (!anchor.matches(QR_DIALOG)) {
+                anchor.click();
+            }
+        },
+    },
+];
+
 const finish = () => [
-    ReceiptScreen.isShown(),
+    // Called "receipt screen" in Odoo 19 and "feedback screen" in Odoo 20.
+    { content: "the order is done", trigger: ".pos .receipt-screen, .pos .feedback-screen" },
     {
         content: "give a late dialog time to show",
         trigger: "body",
@@ -110,7 +132,7 @@ registry.category("web_tour.tours").add("vn_qr_paid_by_webhook", {
     steps: () =>
         [
             startOrder(),
-            PaymentScreen.clickPaymentMethod(METHOD),
+            payWithQr(),
             qrIsShown(),
             customerDisplayShowsQr(true),
             {
@@ -128,7 +150,7 @@ registry.category("web_tour.tours").add("vn_qr_check_status", {
     steps: () =>
         [
             startOrder(),
-            PaymentScreen.clickPaymentMethod(METHOD),
+            payWithQr(),
             qrIsShown(),
             clickDialog("Check payment status"),
             qrIsGone(),
@@ -141,7 +163,7 @@ registry.category("web_tour.tours").add("vn_qr_cancel_and_retry", {
     steps: () =>
         [
             startOrder(),
-            PaymentScreen.clickPaymentMethod(METHOD),
+            payWithQr(),
             qrIsShown(),
             clickDialog("Cancel payment"),
             qrIsGone(),
@@ -166,7 +188,7 @@ registry.category("web_tour.tours").add("vn_qr_cancel_after_customer_paid", {
     steps: () =>
         [
             startOrder(),
-            PaymentScreen.clickPaymentMethod(METHOD),
+            payWithQr(),
             qrIsShown(),
             // The provider refuses the cancel and says "paid": the cashier must keep the payment.
             clickDialog("Cancel payment"),
@@ -179,7 +201,7 @@ registry.category("web_tour.tours").add("vn_qr_amount_mismatch", {
     steps: () =>
         [
             startOrder(),
-            PaymentScreen.clickPaymentMethod(METHOD),
+            payWithQr(),
             qrIsShown(),
             clickDialog("Check payment status"),
             qrIsGone(),

@@ -23,7 +23,9 @@ class TestBaseQrTours(TestPointOfSaleHttpCommon):
             'payos_client_id': 'id', 'payos_api_key': 'key', 'payos_checksum_key': CHECKSUM_KEY,
         })
         method = cls.env['pos.payment.method'].create({
-            'name': 'QR Pay', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': cls.account.id,
+            'name': 'QR Pay', 'payment_provider': 'vn_qr', 'payment_method_type': 'external_qr', 'type': 'bank',
+            'journal_id': cls.env['account.journal'].create({'name': 'VN Bank', 'type': 'bank', 'code': 'VNQB'}).id,
+            'vn_payment_account_id': cls.account.id,
         })
         cls.main_pos_config.write({'payment_method_ids': [(4, method.id)]})
         # The shop is in dong while the test company is not: no pricelist, so core does not compare currencies.
