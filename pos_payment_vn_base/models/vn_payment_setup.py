@@ -6,6 +6,8 @@ class VnPaymentSetup(models.TransientModel):
     the account form (each adapter adds its own fields there), so the wizard is the same for every adapter."""
     _name = 'vn.payment.setup'
     _description = 'Vietnam QR Quick Setup'
+    # Account, Point of Sale and journal must belong to the company of the wizard (Odoo checks it on create/write).
+    _check_company_auto = True
 
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
     account_id = fields.Many2one(

@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tests.common import new_test_user
 
@@ -68,6 +68,82 @@ class TestBaseSetup(TransactionCase):
         with self.assertRaises(AccessError):
             self.env['vn.payment.setup'].with_user(manager).create(
                 {'provider': 'payos', 'name': 'Store B'}).action_setup()
+
+    # --- who can use the wizard and what it can reach ------------------------------
+    # It works with the caller's own rights (no sudo()): only Administrators open it, and what an Administrator
+    # cannot see (another company) it cannot touch either.
+
+    def test_only_administrators_get_the_menu_and_the_wizard(self):
+        menu = self.env.ref('pos_payment_vn_base.menu_vn_payment_setup')
+        admin = new_test_user(self.env, 'vn_setup_admin', groups='base.group_system,point_of_sale.group_pos_manager')
+        users = {
+            name: new_test_user(self.env, f'vn_setup_{name}', groups=f'base.group_user,{group}')
+            for name, group in (
+                ('manager', 'point_of_sale.group_pos_manager'), ('cashier', 'point_of_sale.group_pos_user'))}
+        self.assertIn(menu.id, self.env['ir.ui.menu'].with_user(admin)._visible_menu_ids())
+        wizard = self.env['vn.payment.setup'].with_user(admin).create({'provider': 'payos', 'name': 'Store B'})
+        for name, user in users.items():
+            with self.subTest(user=name):
+                self.assertNotIn(menu.id, self.env['ir.ui.menu'].with_user(user)._visible_menu_ids())
+                with self.assertRaises(AccessError):
+                    self.env['vn.payment.setup'].with_user(user).create({'provider': 'payos', 'name': 'Store B'})
+                with self.assertRaises(AccessError):  # a wizard record of the Administrator is not theirs to run
+                    wizard.with_user(user).action_setup()
+        self.assertFalse(self.env['vn.payment.account'].search([('name', '=', 'Store B')]))
+
+    def test_an_administrator_cannot_set_up_a_company_they_are_not_in(self):
+        other = self.env['res.company'].create({'name': 'Other Co'})
+        admin = new_test_user(
+            self.env, 'vn_setup_admin_a', groups='base.group_system', company_id=self.env.company.id,
+            company_ids=[(6, 0, [self.env.company.id])])
+        Setup = self.env['vn.payment.setup'].with_user(admin)
+        vals = {'provider': 'payos', 'name': 'Store B', 'company_id': other.id, 'journal_id': self.journal.id}
+        with self.assertRaises(UserError), self.cr.savepoint():  # refused at create or at set up
+            Setup.create(vals).action_setup()
+        self.assertFalse(self.env['vn.payment.account'].search([('name', '=', 'Store B')]))
+
+    def test_the_account_and_the_pos_must_belong_to_the_company_of_the_wizard(self):
+        other = self.env['res.company'].create({'name': 'Other Co'})
+        account = self.env['vn.payment.account'].create({'name': 'Theirs', 'provider': 'payos', 'company_id': other.id})
+        with self.assertRaises(UserError), self.cr.savepoint():
+            self._setup(account_id=account.id).action_setup()
+        config = self.env['pos.config'].create({'name': 'Their POS'})
+        self.env.cr.execute("UPDATE pos_config SET company_id = %s WHERE id = %s", (other.id, config.id))
+        config.invalidate_recordset()
+        with self.assertRaises(UserError), self.cr.savepoint():
+            self._setup(config_id=config.id).action_setup()
+        self.assertFalse(config.payment_method_ids.filtered('vn_payment_account_id'))
+
+    def test_a_payment_method_cannot_use_an_account_of_another_company(self):
+        other = self.env['res.company'].create({'name': 'Other Co'})
+        account = self.env['vn.payment.account'].create({'name': 'Theirs', 'provider': 'payos', 'company_id': other.id})
+        self._setup().action_setup()
+        method = self.env['pos.payment.method'].search(
+            [('vn_payment_account_id.name', '=', 'Store A'), ('use_payment_terminal', '=', 'vn_qr')])
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            method.vn_payment_account_id = account
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            method.company_id = other
+
+    def test_a_restricted_account_stays_restricted_on_the_pos_it_is_added_to(self):
+        vnd = self.env.ref('base.VND')
+        cashier_a = new_test_user(self.env, 'vn_setup_cashier_a', groups='point_of_sale.group_pos_user')
+        cashier_b = new_test_user(self.env, 'vn_setup_cashier_b', groups='point_of_sale.group_pos_user')
+        self._setup().action_setup()
+        account = self.env['vn.payment.account'].search([('name', '=', 'Store A')])
+        account.user_ids = cashier_a
+        self._setup(account_id=account.id, name='Counter 2').action_setup()
+        self.assertEqual(account.user_ids, cashier_a)  # the wizard does not widen the list
+        config = self.env['pos.config'].search([('name', '=', 'Counter 2')])
+        config.currency_id = vnd
+        method = config.payment_method_ids.filtered('vn_payment_account_id')
+        self.patch(self.env.registry['vn.payment.account'], '_create_payment',
+                   lambda acc, intent: intent.write({'provider_ref': f'ref{intent.id}', 'qr_code': 'qr'}))
+        args = (method.id, config.id, 'line-1', 'order-1', 'Order 1', 2000)
+        with self.assertRaises(AccessError):
+            self.env['vn.payment.intent'].with_user(cashier_b).pos_create(*args)
+        self.assertFalse(self.env['vn.payment.intent'].search([('pos_line_uuid', '=', 'line-1')]))
+        self.assertEqual(self.env['vn.payment.intent'].with_user(cashier_a).pos_create(*args)['state'], 'pending')
 
     def test_form_fills_the_defaults(self):
         form = Form(self.env['vn.payment.setup'])
