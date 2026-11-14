@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.2
+
+### Changed
+- The **Beta** label is dropped from the app name and the store page: a real 2,000 VND payment went through this app on a production terminal. The README and the store page now state what is still unconfirmed (the IPN call from VNPay's servers) and the README lists it under Known issues. No code change.
+
 ## 19.0.1.2.1
 
 ### Changed
