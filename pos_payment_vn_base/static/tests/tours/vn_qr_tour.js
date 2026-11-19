@@ -224,17 +224,17 @@ const payThenStartRefund = () => [
     nextOrder(),
     ProductScreen.isShown(),
     ...ProductScreen.clickRefund(),
-    {
-        content: "select the paid order",
-        trigger: ".ticket-screen .order-row",
-        run: "click",
-    },
+    TicketScreen.selectOrder("Paid"), // the only order of the list
     ProductScreen.clickNumpad("1"), // the line of the order is selected: refund one
     TicketScreen.confirmRefund(),
     PaymentScreen.isShown(),
     PaymentScreen.clickPaymentMethod(METHOD),
     // A refund order does not send the request by itself: the cashier presses "Refund".
-    { content: "send the refund", trigger: ".paymentlines .send_refund_request", run: "click" },
+    {
+        content: "send the refund (Odoo 19, Odoo 20)",
+        trigger: ".paymentlines .send_refund_request, .paymentline_status_actions_button_refund",
+        run: "click",
+    },
 ];
 
 /** The gateway sends the money back and says so: the refund line is accepted without a question. */
