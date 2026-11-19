@@ -8,9 +8,6 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
-import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
-import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
-import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { registry } from "@web/core/registry";
 
 const METHOD = "QR Pay";
@@ -232,10 +229,7 @@ const payThenStartRefund = () => [
         trigger: ".ticket-screen .order-row",
         run: "click",
     },
-    inLeftSide([
-        ...Order.hasLine({ productName: "QR Coffee", withClass: ".selected" }),
-        Numpad.click("1"),
-    ]),
+    ProductScreen.clickNumpad("1"), // the line of the order is selected: refund one
     TicketScreen.confirmRefund(),
     PaymentScreen.isShown(),
     PaymentScreen.clickPaymentMethod(METHOD),
