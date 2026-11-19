@@ -7,7 +7,6 @@ import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
-import * as ReceiptScreen from "@point_of_sale/../tests/pos/tours/utils/receipt_screen_util";
 import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
 import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
@@ -211,6 +210,13 @@ registry.category("web_tour.tours").add("vn_qr_amount_mismatch", {
 
 const REFUND_SENT = "was sent"; // the alert of an asynchronous refund ("The refund of 2,000 was sent. ...")
 
+// "Next order" of the receipt screen (Odoo 19) / feedback screen (Odoo 20).
+const nextOrder = () => ({
+    content: "go to the next order",
+    trigger: ".receipt-screen .button.next.highlight[name='done'], .feedback-screen .button.validation:not(.disabled)",
+    run: "click",
+});
+
 const payThenStartRefund = () => [
     startOrder(),
     payWithQr(),
@@ -218,7 +224,7 @@ const payThenStartRefund = () => [
     clickDialog("Check payment status"),
     qrIsGone(),
     finish(),
-    ReceiptScreen.clickNextOrder(),
+    nextOrder(),
     ProductScreen.isShown(),
     ...ProductScreen.clickRefund(),
     {
