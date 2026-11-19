@@ -29,7 +29,7 @@ Set up
    webhook is refused. Turn on *Strict mode* (Odoo answers ``{"success": true}``).
 4. Press **Gọi thử** in Casso: the sample transaction is ignored and answered 200.
 5. Optional but recommended: create an API key in Casso (*Thiết lập > Api Keys*), paste it in **API Key** and press
-   **Check API Key**. Without it a lost webhook is never recovered by Odoo; with it the cron (every 2 minutes) and
+   **Check Connection**. Without it a lost webhook is never recovered by Odoo; with it the cron (every 2 minutes) and
    **Check payment status** ask Casso for the transactions.
 
 Test before production
@@ -82,10 +82,10 @@ Common problems are in the base guide. Casso specifics:
    * - Integration shows *Tạm dừng* (paused)
      - Casso retries a failed webhook for 24 hours (up to 17 times), then pauses it.
      - Fix the cause (URL, HTTPS, key), then replay the held events from the Casso screen.
-   * - **Check API Key**: *Casso rejected the API key (HTTP 401).*
+   * - **Check Connection**: *Casso rejected the API key (HTTP 401).*
      - The key was revoked or mistyped.
      - Create a new key in *Thiết lập > Api Keys*.
-   * - **Check API Key** warns the account is not among the linked ones
+   * - **Check Connection** warns the account is not among the linked ones
      - The account number in Odoo is not one linked in Casso.
      - Correct the number on the receiving account.
    * - The transfer is real but Odoo is slow

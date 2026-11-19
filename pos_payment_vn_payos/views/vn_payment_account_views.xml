@@ -5,12 +5,10 @@
         <field name="model">vn.payment.account</field>
         <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
         <field name="arch" type="xml">
-            <sheet position="before">
-                <header>
-                    <button name="action_payos_register_webhook" type="object" string="Register Webhook"
-                            invisible="provider != 'payos'" groups="base.group_system"/>
-                </header>
-            </sheet>
+            <header position="inside">
+                <button name="action_payos_register_webhook" type="object" string="Register Webhook"
+                        invisible="provider != 'payos'" groups="base.group_system"/>
+            </header>
             <sheet position="inside">
                 <group string="PayOS" invisible="provider != 'payos'" groups="base.group_system">
                     <field name="payos_client_id" required="provider == 'payos'"/>

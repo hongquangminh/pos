@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.4.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) queries an order that does not exist: MoMo refuses a wrong Partner Code, Access Key, Secret Key or Sandbox switch. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
+
 ## 20.0.1.3.4
 
 ### Changed

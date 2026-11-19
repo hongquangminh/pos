@@ -1,4 +1,5 @@
 import time
+from contextlib import suppress
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
@@ -9,6 +10,7 @@ PAYOS_URL = 'https://api-merchant.payos.vn'
 TIMEOUT = 10
 # shortcut: fixed link lifetime, make it a field on the account if stores need different values.
 LINK_LIFETIME = 15 * 60
+MIN_AMOUNT = 2000  # the smallest link PayOS accepts
 
 
 class VnPaymentAccount(models.Model):
@@ -32,9 +34,8 @@ class VnPaymentAccount(models.Model):
 
     # ---- adapter hooks --------------------------------------------------------
 
-    def _create_payment(self, intent):
-        if self.provider != 'payos':
-            return super()._create_payment(intent)
+    def _payos_link_payload(self, amount):
+        """The signed body of a payment link request."""
         # Millisecond clock: unique per channel even when a test and a production database share it.
         order_code = int(time.time() * 1000)
         base_url = self._vn_base_url()
@@ -43,7 +44,7 @@ class VnPaymentAccount(models.Model):
         description = f"POS{order_code % 10**6:06d}"
         payload = {
             'orderCode': order_code,
-            'amount': intent.amount,
+            'amount': amount,
             'description': description,
             'returnUrl': f"{base_url}/pos/ui",
             'cancelUrl': f"{base_url}/pos/ui",
@@ -52,9 +53,15 @@ class VnPaymentAccount(models.Model):
         payload['signature'] = utils.sign_payment_request(
             payload['amount'], payload['cancelUrl'], payload['description'],
             payload['orderCode'], payload['returnUrl'], self.payos_checksum_key)
+        return payload
+
+    def _create_payment(self, intent):
+        if self.provider != 'payos':
+            return super()._create_payment(intent)
+        payload = self._payos_link_payload(intent.amount)
         data = self._payos_request('POST', '/v2/payment-requests', payload)
         intent.write({
-            'provider_ref': str(order_code),
+            'provider_ref': str(payload['orderCode']),
             'checkout_url': data.get('checkoutUrl'),
             'qr_code': data.get('qrCode'),
         })
@@ -93,6 +100,19 @@ class VnPaymentAccount(models.Model):
             'txn_id': data.get('reference') or data.get('paymentLinkId'),
             'amount': int(data['amount']),
         }
+
+    def _vn_check_credentials(self):
+        if self.provider != 'payos':
+            return super()._vn_check_credentials()
+        # Creating a link is the only call that carries a signature made with the checksum key: it tests all three keys.
+        # Nothing is paid; the link is cancelled at once (and expires by itself if that fails).
+        payload = self._payos_link_payload(MIN_AMOUNT)
+        self._payos_request('POST', '/v2/payment-requests', payload)
+        with suppress(UserError):
+            self._payos_request('POST', f"/v2/payment-requests/{payload['orderCode']}/cancel",
+                                {'cancellationReason': 'Connection check'})
+        return [('ok', _("PayOS accepted the Client ID, the API key and the checksum key (a test link was created "
+                         "and cancelled; no payment was made)."))]
 
     # ---- UI -------------------------------------------------------------------
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.3.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) queries an order that does not exist: ZaloPay refuses a wrong App ID, Key 1 or Sandbox switch; an empty Key 2 is reported (only a real callback can prove it). Needs `pos_payment_vn_base` >= 19.0.1.4.0.
+
 ## 20.0.1.2.3
 
 ### Changed
