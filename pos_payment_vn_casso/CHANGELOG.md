@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.2.4
+
+### Added
+- Browser tours (with their `HttpCase` tests) for the POS QR flow with Casso: payment by callback (the payment code in the transfer memo, the signed `X-Casso-Signature` webhook, the transaction query), *Check payment status*, cancel and retry, a cancel that loses the race to the customer, an amount mismatch, and a refund (manual transfer). The provider's HTTP calls are mocked, so they run offline. Test code only: no change to a production page, to the code or to the data.
+
 ## 20.0.1.2.3
 
 ### Changed

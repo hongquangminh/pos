@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.1.4
+
+### Changed
+- The tour script moved to `pos_payment_vn_base`; the PayOS tour test (`tests/test_payos_tour.py`, was `test_base_tour.py`) now builds on the shared base of the adapters' tour tests and signs its own webhook in Python. New: the refund tour (manual transfer). Test code only, no change to a production page or to the data.
+
 ## 20.0.1.1.3
 
 ### Changed
