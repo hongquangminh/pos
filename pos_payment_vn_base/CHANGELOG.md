@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.6
+
+### Changed
+- The browser tours of the QR flow (`static/tests/tours/vn_qr_tour.js`) moved here from `pos_payment_vn_payos`, so every adapter runs them against its own gateway. New tours: a refund of a QR payment from the Orders screen, with the three outcomes the cashier can meet (the gateway confirms, the gateway confirms later, no refund API so the cashier transfers by hand). `tests/common.py` is the shared base of the adapters' tour tests. Test bundle and test code only: nothing changes in a production page, in the code or in the data.
+
 ## 19.0.1.3.5
 
 ### Changed
