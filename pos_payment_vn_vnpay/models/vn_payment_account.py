@@ -95,17 +95,16 @@ class VnPaymentAccount(models.Model):
         if self.provider != 'vnpay':
             return super()._cancel_payment(intent)
 
-    def _query_payment(self, intent):
-        if self.provider != 'vnpay':
-            return super()._query_payment(intent)
+    def _vnpay_query(self, txn_ref, created):
+        """Ask VNPay about the payment `txn_ref` started at `created` (querydr)."""
         body = {
-            'vnp_RequestId': f"{intent.id}{int(time.time() * 1000)}",
+            'vnp_RequestId': f"{int(time.time() * 1000)}{self.id}",
             'vnp_Version': API_VERSION,
             'vnp_Command': 'querydr',
             'vnp_TmnCode': self.vnpay_tmn_code,
-            'vnp_TxnRef': intent.provider_ref,
-            'vnp_OrderInfo': utils.order_info(f"Query {intent.provider_ref}"),
-            'vnp_TransactionDate': utils.vn_date(intent.create_date),
+            'vnp_TxnRef': txn_ref,
+            'vnp_OrderInfo': utils.order_info(f"Query {txn_ref}"),
+            'vnp_TransactionDate': utils.vn_date(created),
             'vnp_CreateDate': utils.vn_date(fields.Datetime.now()),
             'vnp_IpAddr': '127.0.0.1',
         }
@@ -113,7 +112,12 @@ class VnPaymentAccount(models.Model):
             body['vnp_RequestId'], body['vnp_Version'], self.vnpay_tmn_code, body['vnp_TxnRef'],
             body['vnp_TransactionDate'], body['vnp_CreateDate'], body['vnp_IpAddr'], body['vnp_OrderInfo'],
             self.vnpay_hash_secret)
-        data = self._vnpay_request(body)
+        return self._vnpay_request(body)
+
+    def _query_payment(self, intent):
+        if self.provider != 'vnpay':
+            return super()._query_payment(intent)
+        data = self._vnpay_query(intent.provider_ref, intent.create_date)
         if data.get('vnp_ResponseCode') != '00':
             # E.g. 91: the customer never reached the VNPay page. Believed without a signature: it only
             # means "nothing to record yet".
@@ -127,3 +131,15 @@ class VnPaymentAccount(models.Model):
             'txn_id': data.get('vnp_TransactionNo'),
             'cancelled': status == FAILED_STATUS,
         }
+
+    def _vn_check_credentials(self):
+        if self.provider != 'vnpay':
+            return super()._vn_check_credentials()
+        # An unknown payment (91) means VNPay accepted the terminal code and the signature; 02 and 97 are the
+        # terminal code and the hash secret refused.
+        data = self._vnpay_query(f"CHECK{int(time.time() * 1000)}", fields.Datetime.now())
+        if data.get('vnp_ResponseCode') in ('00', '91'):
+            return [('ok', _("VNPay accepted the Terminal Code and the Hash Secret."))]
+        return [('fail', _("VNPay refused the check: %s (code %s). Check the Terminal Code, the Hash Secret and the "
+                           "Sandbox switch (a sandbox terminal does not work on the production URL).",
+                           data.get('vnp_Message'), data.get('vnp_ResponseCode')))]

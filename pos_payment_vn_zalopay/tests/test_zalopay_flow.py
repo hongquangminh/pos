@@ -204,3 +204,15 @@ class TestZalopayFlow(HttpCase):
         intent = self._new_intent()
         with patch(POST, side_effect=requests.ConnectionError('down')), self.assertRaises(UserError):
             intent._apply_query()
+
+    def test_check_connection_tells_a_working_app_from_a_refused_signature(self):
+        unknown = {'return_code': 2, 'sub_return_code': -49, 'sub_return_message': 'Order not found'}
+        with patch(POST, return_value=FakeResponse(unknown)) as post:
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        self.assertEqual(post.call_args.args[0], 'https://sb-openapi.zalopay.vn/v2/query')
+        refused = {'return_code': 2, 'sub_return_code': -402, 'sub_return_message': 'Chu ky khong hop le'}
+        with patch(POST, return_value=FakeResponse(refused)):
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['fail'])
+        self.account.zalopay_key2 = False
+        with patch(POST, return_value=FakeResponse(unknown)):
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['fail', 'ok'])
