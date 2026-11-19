@@ -30,10 +30,17 @@ class PosPaymentMethod(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if 'vn_payment_account_id' in vals:  # the account the method leaves, then the one it takes
+        # The account the method leaves (or loses by being archived), then the one it takes.
+        if 'vn_payment_account_id' in vals or 'active' in vals:
             self.sudo().vn_payment_account_id._vn_check_user()
+        if 'vn_payment_account_id' in vals:
             self.env['vn.payment.account'].browse(vals['vn_payment_account_id'])._vn_check_user()
         return super().write(vals)
+
+    def unlink(self):
+        # Deleting a method (like archiving it) takes the counter's QR payments away from a restricted store.
+        self.sudo().vn_payment_account_id._vn_check_user()
+        return super().unlink()
 
     def _get_write_forbidden_fields(self):
         # Another receiving account while a session is open would send the money elsewhere than the QR the cashier saw.
