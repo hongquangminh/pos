@@ -1,7 +1,7 @@
 name: PR-Agent commands
 # PR-Agent (https://github.com/The-PR-Agent/pr-agent): tự chạy /review sau khi workflow CI (lint + test) xanh trên PR,
 # và chạy theo lệnh comment /review, /describe, /improve, /ask "câu hỏi" (chỉ owner/member/collaborator).
-# Gateway chuẩn OpenAI: secret REVIEW_API_KEY, REVIEW_BASE_URL. Model: variable PR_AGENT_MODEL.
+# Gateway chuẩn OpenAI: secret REVIEW_API_KEY, variable/secret REVIEW_BASE_URL. Model đặt cứng trong workflow (docs/pr-agent.md).
 # Hướng dẫn: docs/pr-agent.md.
 on:
   issue_comment:
@@ -45,7 +45,7 @@ jobs:
         - Trước khi kết luận thiếu kiểm tra/xử lý lỗi, tìm guard, validation, try/catch bao ngoài hoặc constant trong diff và ngữ cảnh. Nếu code nằm ngoài diff thì nói rõ là chưa thấy, đừng khẳng định.
         - Thiếu test, style, docs, version action không tự thành bug.
         - Ưu tiên tìm (addon Odoo 19 thanh toán QR/webhook cho POS): webhook không xác thực chữ ký hoặc so sánh không hằng thời gian; xử lý trùng/lặp webhook (idempotency) và cập nhật trạng thái intent; so khớp số tiền, tiền tệ, mã đơn; ACL/record rule thiếu hoặc `sudo()` quá rộng; method `pos_*` hoặc endpoint POS (huỷ, tạo, hỏi trạng thái intent) không kiểm tra quyền của người dùng theo cửa hàng (`config_id` của intent/account) trước khi `sudo()` hoặc ghi, nên POS user cửa hàng A thao tác được intent cửa hàng B; khoá API/checksum lộ ra client POS hoặc log; mỗi cửa hàng một tài khoản nhận tiền (nhầm account giữa các cửa hàng/công ty); ORM trong cron/controller (n+1, thiếu `with_company`, commit giữa chừng); XML view/data của Odoo 19 (`<list>` thay `<tree>`, thuộc tính `invisible` thay `attrs`); OWL/POS JS bỏ sót huỷ thanh toán và polling.
-    timeout-minutes: 30 # deepseek-v4-pro mất ~1-6 phút mỗi lệnh trên PR lớn
+    timeout-minutes: 20 # model chính ~2 phút trên PR 28k token; chạy quá max_output_tokens thì chuyển dự phòng ngay
     permissions:
       contents: read
       issues: write        # comment kết quả, reaction
@@ -98,15 +98,23 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           # Gateway nội bộ, chuẩn OpenAI Chat Completions, gọi qua LiteLLM với tiền tố openai/.
           OPENAI_KEY: ${{ secrets.REVIEW_API_KEY }}
-          OPENAI.API_BASE: ${{ vars.REVIEW_BASE_URL || secrets.REVIEW_BASE_URL || 'https://9r.m4x.id.vn/v1' }}
+          OPENAI.API_BASE: ${{ vars.REVIEW_BASE_URL || secrets.REVIEW_BASE_URL || 'https://api.vilao.ai/v1' }}
           # Chọn model: xem docs/pr-agent.md.
-          config.model: openai/${{ vars.PR_AGENT_MODEL || 'cmc/deepseek/deepseek-v4-pro' }}
-          # Model chính (deepseek) có lần treo 9 phút rồi trả rỗng, thử lại 6 phút nữa rồi mất kết nối (run 41401853712).
-          # Lỗi/hết giờ thì chuyển sang model dự phòng thay vì thử lại cùng model. Giới hạn: lệnh nào cứ stream chậm
-          # mà không lỗi thì ai_timeout (mặc định 120 giây) không cắt, chỉ timeout-minutes của bước này cắt.
-          # Model dự phòng: variable PR_AGENT_FALLBACK_MODEL, phải khác PR_AGENT_MODEL thì mới có tác dụng.
-          config.fallback_models: ${{ format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL || 'ag/gemini-3.8-flash-high') }}
+          # Cả hai model của gateway đều là model suy luận: không giới hạn thì suy luận chạy tới trần của gateway rồi trả
+          # rỗng với finish_reason=length (deepseek-v4.1-flash: 5,5 phút rồi rỗng; glm-5.3-flash dự phòng chạy 10 phút chưa xong,
+          # PR #147, job 136059199195). Ba chốt chặn:
+          #  - reasoning_effort=low (đo trên gateway: deepseek-v4.1-flash 56s -> 20s, glm-5.3-flash 58s -> 8s; "none" làm deepseek
+          #    suy luận hết ngân sách mà không trả lời). Chỉ gửi cho model có trong additional_reasoning_effort_models.
+          #  - max_output_tokens: trần cứng cho suy luận + trả lời; chạm trần thì chuyển ngay sang model dự phòng thay vì chờ.
+          #  - fallback_models khác model chính; retry_same_model_on_length mặc định false.
+          # Đo ngày 2026-11-20 trên diff PR #147 (28k token): deepseek-v4-pro-0813 124s, có review; glm-5.3-flash 33s, không phát hiện;
+          # deepseek-v4.1-flash vẫn rỗng sau 148s dù effort=low. Nên model chính là deepseek-v4-pro-0813.
+          config.model: openai/deepseek-v4-pro-0813
+          config.fallback_models: '["openai/hada/zai-org/glm-5.3-flash"]'
           config.retry_same_model_on_timeout: 'false'
+          config.reasoning_effort: low
+          config.additional_reasoning_effort_models: '["deepseek-v4-pro-0813","glm-5.3-flash"]'
+          config.max_output_tokens: '16000'
           config.custom_model_max_tokens: '200000'
           # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k đủ cho PR ~75k token.
           config.max_model_tokens: '100000'
