@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: Casso',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'category': 'Sales/Point of Sale',
     'summary': 'Casso adapter for POS Vietnam QR Pay',
     'author': 'M4X Solutions',

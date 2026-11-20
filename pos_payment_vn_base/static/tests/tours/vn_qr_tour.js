@@ -1,12 +1,13 @@
 /* global posmodel */
-// Browser tours of pos_payment_vn_base (QR dialog, customer display data, cancel and retry). They live in the
-// PayOS adapter because the base ships no provider and no tests; the provider is mocked on the server side
-// (see tests/test_base_tour.py), so these run offline.
+// Browser tours of the POS QR flow (QR dialog, customer display data, cancel and retry, refund). Every adapter runs
+// them against its own gateway: the Python side (`tests/common.py`, one test file per adapter) mocks the provider's
+// HTTP calls and hands the tour the signed callback the provider would send, so these run offline.
 
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
+import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
 import { registry } from "@web/core/registry";
 
 const METHOD = "QR Pay";
@@ -103,28 +104,19 @@ const finish = () => [
     { content: "no dialog is open", trigger: "body:not(:has(.modal-dialog))" },
 ];
 
-async function hmacHex(key, text) {
-    const encoder = new TextEncoder();
-    const cryptoKey = await crypto.subtle.importKey(
-        "raw", encoder.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(text));
-    return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** The PayOS webhook, signed like PayOS does it (keys sorted, `key=value` pairs, HMAC-SHA256). */
-async function postPayosWebhook() {
-    const account = document.cookie.match(/vn_account=(\d+)/)[1]; // set by the Python test
-    const data = { orderCode: 1762000000000, amount: 2000, reference: "TXN-TOUR", code: "00", desc: "ok" };
-    const text = Object.keys(data).sort().map((k) => `${k}=${data[k]}`).join("&");
-    const response = await fetch(`/vn_pay/payos/${account}/webhook`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            code: "00", desc: "success", success: true, data, signature: await hmacHex("checksum-key", text),
-        }),
+/**
+ * The callback of the provider, exactly as the Python test built and signed it (cookie `vn_webhook`, URL-encoded
+ * JSON: `{path, method, headers, body}`): the route, signature and payload format are the adapter's own.
+ */
+async function postProviderCallback() {
+    const spec = JSON.parse(decodeURIComponent(document.cookie.match(/vn_webhook=([^;]+)/)[1]));
+    const response = await fetch(spec.path, {
+        method: spec.method,
+        headers: spec.headers,
+        body: spec.body ?? undefined,
     });
     if (!response.ok) {
-        throw new Error(`The webhook answered ${response.status}`);
+        throw new Error(`The provider callback answered ${response.status}`);
     }
 }
 
@@ -136,9 +128,9 @@ registry.category("web_tour.tours").add("vn_qr_paid_by_webhook", {
             qrIsShown(),
             customerDisplayShowsQr(true),
             {
-                content: "the provider calls the webhook: the open dialog notices it",
+                content: "the provider calls back: the open dialog notices it",
                 trigger: QR_DIALOG,
-                run: postPayosWebhook,
+                run: postProviderCallback,
             },
             { ...qrIsGone(), timeout: 20000 }, // bus message, or the 3 s poll
             customerDisplayShowsQr(false),
@@ -208,5 +200,61 @@ registry.category("web_tour.tours").add("vn_qr_amount_mismatch", {
             Dialog.bodyIs("does not match this payment"),
             Dialog.confirm(),
             lineStatusIs("Transaction cancelled"),
+        ].flat(Infinity),
+});
+
+// ---- refund: an order paid by QR, then sent back from the Orders screen ------------------------------------------
+
+const REFUND_SENT = "was sent"; // the alert of an asynchronous refund ("The refund of 2,000 was sent. ...")
+
+// "Next order" of the receipt screen (Odoo 19) / feedback screen (Odoo 20).
+const nextOrder = () => ({
+    content: "go to the next order",
+    trigger: ".receipt-screen .button.next.highlight[name='done'], .feedback-screen .button.validation:not(.disabled)",
+    run: "click",
+});
+
+const payThenStartRefund = () => [
+    startOrder(),
+    payWithQr(),
+    qrIsShown(),
+    clickDialog("Check payment status"),
+    qrIsGone(),
+    finish(),
+    nextOrder(),
+    ProductScreen.isShown(),
+    ...ProductScreen.clickRefund(),
+    TicketScreen.selectOrder("Paid"), // the only order of the list
+    ProductScreen.clickNumpad("1"), // the line of the order is selected: refund one
+    TicketScreen.confirmRefund(),
+    PaymentScreen.isShown(),
+    PaymentScreen.clickPaymentMethod(METHOD),
+    // A refund order does not send the request by itself: the cashier presses "Refund".
+    {
+        content: "send the refund (Odoo 19, Odoo 20)",
+        trigger: ".paymentlines .send_refund_request, .paymentline_status_actions_button_refund",
+        run: "click",
+    },
+];
+
+/** The gateway sends the money back and says so: the refund line is accepted without a question. */
+registry.category("web_tour.tours").add("vn_qr_refund_done", {
+    steps: () => [payThenStartRefund(), finish()].flat(Infinity),
+});
+
+/** The gateway accepted the refund and confirms later (ZaloPay): the cashier is told, then the order goes on. */
+registry.category("web_tour.tours").add("vn_qr_refund_pending", {
+    steps: () =>
+        [payThenStartRefund(), Dialog.bodyIs(REFUND_SENT), Dialog.confirm(), finish()].flat(Infinity),
+});
+
+/** No refund API (PayOS, SePay, Casso): the cashier transfers by hand and confirms. */
+registry.category("web_tour.tours").add("vn_qr_refund_manual", {
+    steps: () =>
+        [
+            payThenStartRefund(),
+            Dialog.bodyIs("back to the customer by hand"),
+            Dialog.confirm("Transfer done"),
+            finish(),
         ].flat(Infinity),
 });
