@@ -50,6 +50,7 @@
                 <field name="pos_order_ref"/>
                 <field name="amount"/>
                 <field name="paid_amount"/>
+                <field name="refunded_amount"/>
                 <field name="provider_ref"/>
                 <field name="provider_txn_id"/>
                 <field name="state"/>

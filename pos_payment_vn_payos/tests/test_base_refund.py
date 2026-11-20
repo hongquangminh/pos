@@ -253,3 +253,65 @@ class TestBaseRefund(TransactionCase):
                          ).check_access('read')
         with self.assertRaises(AccessError):
             Refund.with_user(self.cashier).check_access('read')
+
+    # ---- a provider without refund API (PayOS): the cashier transfers by hand ----------------------------------
+
+    def _record_manual(self, order, amount=2000, uuid='ref-line-1', user=None):
+        Refund = self.env['vn.payment.refund'].with_user(user or self.cashier)
+        return Refund.pos_refund_record_manual(
+            self.method.id, self.config.id, uuid, 'order-uuid', 'Order R', amount, [order.id])
+
+    def test_a_transfer_by_hand_is_recorded_and_noted_on_the_order(self):
+        self.patch(self.env.registry['vn.payment.account'], '_refund_supported', lambda account: False)
+        order, intent = self._paid_order()
+        Refund = self.env['vn.payment.refund']
+        self.assertEqual(Refund.with_user(self.cashier).pos_refund(
+            self.method.id, self.config.id, 'ref-line-1', 'order-uuid', 'Order R', 1500, [order.id]),
+            {'state': 'manual'})  # the cashier is asked to transfer; nothing is written until they confirm
+        self.assertFalse(Refund.search([]))
+        refund = Refund.browse(self._record_manual(order, 1500))
+        self.assertEqual((refund.state, refund.amount, refund.intent_id), ('manual', 1500, intent))
+        self.assertIn(self.cashier.name, refund.message)
+        self.assertEqual(intent.refunded_amount, 1500)
+        note = order.message_ids[:1]
+        self.assertEqual(note.author_id, self.cashier.partner_id)
+        self.assertIn('1500', note.body)
+        self.assertFalse(self.calls)  # no provider call
+        self.assertEqual(self._record_manual(order, 1500), refund.id)  # a retry after F5 finds it
+        self.assertEqual(Refund.search_count([]), 1)
+
+    def test_a_transfer_by_hand_cannot_exceed_what_is_left_of_the_payment(self):
+        self.patch(self.env.registry['vn.payment.account'], '_refund_supported', lambda account: False)
+        order, intent = self._paid_order()
+        self.assertTrue(self._record_manual(order, 1500, uuid='a'))
+        self.assertFalse(self._record_manual(order, 1000, uuid='b'))
+        self.assertEqual(self.env['vn.payment.refund'].search_count([]), 1)
+
+    def test_a_transfer_by_hand_is_refused_when_the_provider_has_a_refund_api(self):
+        order, intent = self._paid_order()  # setUp: refund API on
+        with self.assertRaises(UserError):
+            self._record_manual(order)
+        self.assertFalse(self.env['vn.payment.refund'].search([]))
+
+    def test_a_transfer_by_hand_checks_the_store(self):
+        self.patch(self.env.registry['vn.payment.account'], '_refund_supported', lambda account: False)
+        order, intent = self._paid_order()
+        Refund = self.env['vn.payment.refund']
+        with self.assertRaises(AccessError):
+            Refund.with_user(self.cashier).pos_refund_record_manual(
+                self.method.id, self.other_config.id, 'x', 'order-uuid', 'Order R', 2000, [order.id])
+        outsider = new_test_user(self.env, 'vn_not_pos_manual', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            self._record_manual(order, user=outsider)
+        self.assertFalse(Refund.search([]))
+
+    def test_confirming_by_hand_after_a_refusal_leaves_a_note(self):
+        order, intent = self._paid_order()
+        self.answers = [{'state': 'failed', 'message': 'refused'}]
+        result = self._refund(order)
+        notes = len(order.message_ids)
+        self.env['vn.payment.refund'].with_user(self.cashier).pos_refund_manual(result['refund_id'])
+        refund = self.env['vn.payment.refund'].browse(result['refund_id'])
+        self.assertEqual((refund.state, refund.message), ('manual', 'refused'))
+        self.assertEqual(len(order.message_ids), notes + 1)
+        self.assertIn('by hand', order.message_ids[:1].body)

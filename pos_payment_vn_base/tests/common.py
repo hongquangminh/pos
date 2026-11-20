@@ -18,7 +18,7 @@ class VnQrTours:
     # What the cashier sees when the refund line is paid: `done` (gateway confirms), `pending` (gateway confirms
     # later), `manual` (no refund API). The Python side checks the refund record against `refund_states`.
     refund_outcome = 'manual'
-    refund_states = []
+    refund_states = ['manual']  # the cashier's confirmation is recorded
     # Cancelling asks the provider (and finds the money when the customer paid at the same moment): PayOS and the
     # static QR of SePay/Casso. The other gateways cannot cancel, so the QR is simply closed.
     cancel_finds_payment = True
