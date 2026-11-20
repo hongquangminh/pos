@@ -2,7 +2,7 @@
 
 Accountants no longer reconcile QR transfers by hand. A paid QR payment (PayOS, SePay, Casso) is matched with the bank statement line of the same transfer, and that line is reconciled with the payment the POS session booked on the outstanding account when it was closed.
 
-- Version: 20.0.1.0.4 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.0.5 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - User guide (how it matches, what is left to the accountant, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
 ## How it works
@@ -18,7 +18,9 @@ The matched line is shown on the QR payment (*Bank Statement Line*, *Reconciled*
 - It only reconciles after the POS session is closed (that is when the outstanding payment exists); the cron retries until then.
 - Two statement lines that both fit one payment (same code and amount), a different amount, or a missing code are left for the accountant: nothing is guessed.
 - It does not create statement lines: they come from your bank feed or a file import.
-- Website payments (`payment_vn_*`) and refunds are not covered.
+- Refunds are not covered.
+- Website payments (`payment_vn_*`) need no extra app on Odoo Enterprise: see *Website payments* in `doc/index.rst`.
+- MoMo, VNPay and ZaloPay settle to the merchant in one lump later; see *MoMo, VNPay and ZaloPay settlements* in `doc/index.rst` for the manual reconciliation.
 - Odoo Enterprise reconciles through its own bank reconciliation code (`set_line_bank_statement_line`); Community uses the standard journal item reconciliation. Both leave the same entries.
 
 ## Known issues
