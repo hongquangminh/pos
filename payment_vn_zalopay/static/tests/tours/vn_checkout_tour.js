@@ -81,8 +81,9 @@ registry.category("web_tour.tours").add(
                 },
             },
             {
-                content: "the confirmation page tells the outcome",
-                trigger: cookie("vn_outcome") === "paid" ? ".alert-success" : ".alert-danger",
+                // Odoo 19 shows the refusal on the confirmation page, Odoo 20 as a notification on the payment page.
+                content: "the customer sees the outcome",
+                trigger: cookie("vn_outcome") === "paid" ? ".alert-success" : ".alert-danger, .o_notification_bar.bg-danger",
             },
         ],
     },
