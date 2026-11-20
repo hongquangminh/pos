@@ -1,5 +1,13 @@
 # Changelog
 
+## 19.0.1.0.5
+
+### Documentation
+- User guide (`doc/index.rst`, README): website payments reconcile with Odoo Enterprise's standard automatic reconciliation (no extra app), and how to reconcile MoMo, VNPay and ZaloPay settlements by hand.
+
+### Tests
+- Identify Customer: a QR payment is reconciled with the session entry of the exact amount, not the first one that is big enough.
+
 ## 19.0.1.0.4
 
 ### Fixed
