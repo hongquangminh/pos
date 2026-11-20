@@ -2,7 +2,7 @@
 
 VNPay as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the VNPay payment page and chooses there: VNPAY-QR from a banking app, domestic card / bank account, international card or the VNPay app.
 
-- Version: 20.0.1.1.10 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.1.11 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 - User guide (setup, test, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -33,7 +33,7 @@ From the customer's browser, to VNPay: the amount in dong, a generated reference
 ## Before you go live
 
 - The production payment and API addresses are the defaults of the module (`pay.vnpay.vn`); VNPay gives yours in the go-live email. Put them in the *Payment URL* / *API URL* fields of the provider if they differ.
-- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) sends VNPay's `refund` command (full `02` or partial `03`, `vnp_TransactionNo` `0`, signed with the Hash Secret). Response code `00` confirms the refund; the money reaches the customer when VNPay and the bank process it (status 05/06). Refunding needs the VNPay refund service enabled on your terminal; if VNPay refuses, the refund transaction shows its message and nothing is refunded.
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) sends VNPay's `refund` command (full `02` or partial `03`, `vnp_TransactionNo` `0`, signed with the Hash Secret). Response code `00` confirms the refund; the money reaches the customer when VNPay and the bank process it (status 05/06). Refunding needs the VNPay refund service enabled on your terminal; if VNPay refuses, the refund transaction shows its message and nothing is refunded. If VNPay does not answer at all (timeout, HTTP 5xx) the outcome is unknown: the refund stays **pending**, never **error**, so check the VNPay portal before refunding again.
 
 ## Known issues (unconfirmed VNPay behaviour)
 
