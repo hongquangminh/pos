@@ -1,5 +1,17 @@
 # Changelog
 
+## 19.0.1.5.0
+
+### Changed
+- A refund the cashier transfers by hand (PayOS, SePay, Casso have no refund API) now leaves a trace in Odoo. Before, the POS asked the cashier to transfer and confirm, and nothing was recorded: *VN QR Refunds* stayed empty and the original order had no note. After the cashier confirms, a `done by hand` row is written (new RPC `pos_refund_record_manual`, same arguments as `pos_refund`; retrying the same refund line finds the row, and the amount counts against the paid QR payment of the original order) and a note with who and how much is posted on the original order. The same note is now posted when the cashier confirms a transfer after a gateway refused a refund (VNPay, MoMo, ZaloPay). When no paid QR payment of the original order has the amount left, nothing is recorded, as before.
+- *QR Payments* report: new column *Refunded amount*.
+- The Odoo Apps page said that refunds are always manual and that the cashier records a reason; corrected (the POS records the confirmation, and VNPay, MoMo and ZaloPay refund through the gateway). No data migration.
+
+## 19.0.1.4.2
+
+### Fixed
+- Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `flex`, `gap`, `align-items`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
 ## 19.0.1.4.1
 
 ### Changed
