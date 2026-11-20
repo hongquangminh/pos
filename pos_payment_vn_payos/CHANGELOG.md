@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.2.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) creates a 2.000 VND test link signed with the checksum key and cancels it at once, so Client ID, API key and checksum key are all tested; no payment is made. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
+
 ## 19.0.1.1.3
 
 ### Changed

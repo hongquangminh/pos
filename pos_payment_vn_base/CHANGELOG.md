@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.4.0
+
+### Added
+- **Check Connection** button on the receiving account form (administrators only). It tests the account without a payment and keeps the verdict on the form (`check_result`, `check_date`): whether the webhook URL is a public HTTPS address the provider can call, and, through the adapter's `_vn_check_credentials()` hook, whether the provider accepts the credentials. Adapters older than their matching release report that there is no check. No data migration.
+
 ## 19.0.1.3.6
 
 ### Security

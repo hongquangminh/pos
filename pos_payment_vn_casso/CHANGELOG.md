@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.0
+
+### Changed
+- The **Check API Key** button is now part of the **Check Connection** button of the account (`pos_payment_vn_base` 19.0.1.4.0): same call, and it also reports an empty webhook secret key and a missing API key. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
+
 ## 19.0.1.2.3
 
 ### Changed

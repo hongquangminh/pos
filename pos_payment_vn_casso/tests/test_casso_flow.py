@@ -260,23 +260,29 @@ class TestCassoFlow(HttpCase):
         self.assertEqual(get.call_count, 1)
         self.assertEqual(self._state(), 'pending')
 
-    def test_check_key_says_whether_the_account_is_linked(self):
+    def test_check_says_whether_the_account_is_linked(self):
         def user_info(accounts):
             response = MagicMock(status_code=200)
             response.json.return_value = {'error': 0, 'data': {'bankAccs': accounts}}
             return patch(API, return_value=response)
+        def levels():
+            return [level for level, _text in self.account._vn_check_credentials()]
         with user_info([{'bankSubAccId': NUMBER}]) as get:
-            result = self.account.action_casso_check_key()
+            self.assertEqual(levels(), ['ok'])
         self.assertEqual(get.call_args.args[0], 'https://oauth.casso.vn/v2/userInfo')
-        self.assertEqual(result['params']['type'], 'success')
         with user_info([{'bankSubAccId': '999'}]):
-            self.assertEqual(self.account.action_casso_check_key()['params']['type'], 'warning')
+            self.assertEqual(levels(), ['warn'])
+        self.account.casso_webhook_secret = False
+        with user_info([{'bankSubAccId': NUMBER}]):
+            self.assertEqual(levels(), ['fail', 'ok'])
+        self.account.casso_api_key = False
+        self.assertEqual(levels(), ['fail', 'warn'])
 
     def test_rejected_key_says_so(self):
         response = MagicMock(status_code=401)
         response.json.return_value = {'error': 401, 'message': 'Unauthorized Access', 'data': None}
         with patch(API, return_value=response), self.assertRaisesRegex(UserError, 'rejected the API key'):
-            self.account.action_casso_check_key()
+            self.account._vn_check_credentials()
 
     def test_cancel_refuses_when_the_money_is_already_there(self):
         with self._api([self._tx()]) as get:

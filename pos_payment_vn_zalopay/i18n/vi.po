@@ -62,3 +62,21 @@ msgstr "ZaloPay"
 #: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
 msgid "ZaloPay refused the payment: %s"
 msgstr "ZaloPay từ chối thanh toán: %s"
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "Key 2 is empty: every ZaloPay callback is rejected."
+msgstr "Key 2 đang trống: mọi callback ZaloPay đều bị từ chối."
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "ZaloPay refused the signature: check the App ID, Key 1 and the Sandbox switch (a sandbox app does not work on the production URL)."
+msgstr "ZaloPay từ chối chữ ký: hãy kiểm tra App ID, Key 1 và công tắc Sandbox (app sandbox không chạy trên URL production)."
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "ZaloPay accepted the App ID and Key 1 (it answered: %s)."
+msgstr "ZaloPay chấp nhận App ID và Key 1 (phản hồi: %s)."

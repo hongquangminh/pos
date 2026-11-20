@@ -142,18 +142,18 @@ class VnPaymentAccount(models.Model):
         self.ensure_one()
         return self.casso_account_number in numbers
 
-    # ---- UI -------------------------------------------------------------------
-
-    def action_casso_check_key(self):
-        self.ensure_one()
+    def _vn_check_credentials(self):
+        if self.provider != 'casso':
+            return super()._vn_check_credentials()
+        checks = []
+        if not self.sudo().casso_webhook_secret:
+            checks.append(('fail', _("The webhook secret key is empty: every Casso webhook is rejected.")))
+        if not self.sudo().casso_api_key:
+            return checks + [('warn', _(
+                "No API key: payments are confirmed by webhook only; a lost webhook is never recovered."))]
         accounts = self._casso_get('/userInfo')['data'].get('bankAccs') or []
-        found = any(self._casso_match(acc.get('bankSubAccId')) for acc in accounts)
-        return {
-            'type': 'ir.actions.client', 'tag': 'display_notification',
-            'params': {
-                'message': (_("Casso API key works and the account %s is linked.", self.casso_account_number) if found
-                            else _("Casso API key works (%s bank accounts) but the account %s is not among them.",
-                                   len(accounts), self.casso_account_number)),
-                'type': 'success' if found else 'warning',
-            },
-        }
+        if any(self._casso_match(acc.get('bankSubAccId')) for acc in accounts):
+            return checks + [('ok', _("The Casso API key works and the account %s is linked.",
+                                      self.casso_account_number))]
+        return checks + [('warn', _("The Casso API key works (%s bank accounts) but the account %s is not among them.",
+                                    len(accounts), self.casso_account_number))]

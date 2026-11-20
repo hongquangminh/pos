@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) asks VNPay about a payment that does not exist (`querydr`): VNPay refuses a wrong Terminal Code, Hash Secret or Sandbox switch before the first customer does. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
+
 ## 19.0.1.2.4
 
 ### Changed

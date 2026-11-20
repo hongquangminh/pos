@@ -5,12 +5,6 @@
         <field name="model">vn.payment.account</field>
         <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
         <field name="arch" type="xml">
-            <sheet position="before">
-                <header>
-                    <button name="action_casso_check_key" type="object" string="Check API Key"
-                            invisible="provider != 'casso' or not casso_api_key" groups="base.group_system"/>
-                </header>
-            </sheet>
             <sheet position="inside">
                 <group string="Casso" invisible="provider != 'casso'">
                     <field name="casso_bank_id" required="provider == 'casso'" options="{'no_create': True}"/>
