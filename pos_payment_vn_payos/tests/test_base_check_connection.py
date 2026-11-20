@@ -19,7 +19,7 @@ class TestBaseCheckConnection(TransactionCase):
         })
 
     def _answer(self, **kw):
-        response = MagicMock()
+        response = MagicMock(status_code=200)
         response.json.return_value = {'code': '00', 'desc': 'success', 'data': {}, **kw}
         return patch('requests.post', return_value=response)
 

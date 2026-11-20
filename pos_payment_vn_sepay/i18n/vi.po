@@ -26,12 +26,6 @@ msgstr "Số tài khoản chỉ được chứa chữ cái và chữ số."
 #. module: pos_payment_vn_sepay
 #. odoo-python
 #: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
-msgid "SePay is not reachable: %s"
-msgstr "Không kết nối được SePay: %s"
-
-#. module: pos_payment_vn_sepay
-#. odoo-python
-#: code:addons/pos_payment_vn_sepay/models/vn_payment_account.py:0
 msgid "SePay refused the request (HTTP %s): %s"
 msgstr "SePay từ chối yêu cầu (HTTP %s): %s"
 
