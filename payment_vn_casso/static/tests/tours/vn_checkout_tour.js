@@ -76,7 +76,8 @@ registry.category("web_tour.tours").add(
                     if (spec.click) {
                         document.querySelector(spec.click).click();
                     } else if (spec.back) {
-                        window.location.href = spec.back;
+                        // `back` is relative to /payment/: the customer cannot be sent out of the shop
+                        window.location.href = `/payment/${spec.back}`;
                     } // else the page leaves by itself (the QR page of SePay and Casso polls the shop)
                 },
             },

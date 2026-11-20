@@ -95,9 +95,9 @@ class WebsiteCheckoutMixin(PaymentHttpCommon):
     def _tour_checkout(self, calls=(), back=None, click=None, outcome='paid'):
         """Play the checkout in the browser and return the transaction. Once the customer reaches the gateway, the
         browser sends it the requests of `calls` (functions returning `_json_call`s: they are built after
-        `_at_the_gateway`), then goes to `back` (a URL, or a function returning it) or clicks `click` (a button of the
-        page: SePay and Casso). With neither, the page leaves by itself. `outcome` is what the customer ends up seeing:
-        `paid` or `refused`."""
+        `_at_the_gateway`), then goes to `back` (a /payment/ URL, or a function returning it) or clicks `click` (a
+        button of the page: SePay and Casso). With neither, the page leaves by itself. `outcome` is what the customer
+        ends up seeing: `paid` or `refused`."""
         transaction = self.env.registry['payment.transaction']
         original = transaction._get_specific_rendering_values
 
@@ -105,7 +105,10 @@ class WebsiteCheckoutMixin(PaymentHttpCommon):
             values = original(tx, processing_values)
             if values.get('api_url'):
                 self._at_the_gateway(tx)
-                spec = {'calls': [call() for call in calls], 'back': back() if callable(back) else back, 'click': click}
+                url = back() if callable(back) else back  # the tour sends the customer to /payment/<back>
+                spec = {
+                    'calls': [call() for call in calls], 'back': url and url.removeprefix('/payment/'), 'click': click,
+                }
                 page = '/contactus' if self.off_site_gateway else values['api_url']
                 values['api_url'] = f"{page}#{quote(json.dumps(spec), safe='')}"
             return values
