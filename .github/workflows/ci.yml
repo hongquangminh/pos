@@ -28,6 +28,9 @@ jobs:
         run: python .github/scripts/check_depends.py
       - name: Module versions agree (manifest, README, CHANGELOG)
         run: python .github/scripts/check_versions.py
+      # apps.odoo.com strips most inline CSS (flex, gap, background, ...), so store pages may only use what it keeps.
+      - name: Store pages use only markup the store keeps
+        run: python .github/scripts/check_store_html.py
       # Enterprise code must never reach GitHub (DMCA risk, see "Community only" in docs/ci-cd.md).
       - name: No Odoo Enterprise code
         run: "! grep -rIl --exclude-dir=.git --exclude-dir=.github -E 'OEEL-1|odoo/enterprise' ."
