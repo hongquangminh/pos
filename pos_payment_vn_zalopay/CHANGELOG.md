@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.3.1
+
+### Added
+- Browser tours (with their `HttpCase` tests) for the POS QR flow with ZaloPay: payment by callback (the `mac` callback, the order query), *Check payment status*, cancel and retry, an amount mismatch, and a refund (the gateway confirms it later). The provider's HTTP calls are mocked, so they run offline. Test code only: no change to a production page, to the code or to the data.
+
 ## 20.0.1.3.0
 
 ### Added

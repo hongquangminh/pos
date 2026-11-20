@@ -1,6 +1,6 @@
 {
     'name': 'POS Vietnam QR Pay',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.4.1',
     'category': 'Sales/Point of Sale',
     'summary': 'Bank QR payments in POS, confirmed by provider webhook (Vietnam)',
     'author': 'M4X Solutions',
@@ -19,6 +19,8 @@
         'point_of_sale._assets_pos': [
             'pos_payment_vn_base/static/src/**/*',
         ],
+        # Browser tours of the POS QR flow, run by every adapter; only loaded when Odoo runs tests.
+        'web.assets_tests': ['pos_payment_vn_base/static/tests/tours/*.js'],
     },
     'images': ['static/description/banner.png'],
     'license': 'OPL-1',
