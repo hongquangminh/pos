@@ -1,4 +1,6 @@
+import json
 from unittest import SkipTest
+from urllib.parse import quote, urlencode
 
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 
@@ -27,7 +29,7 @@ class WebsiteCheckoutMixin(PaymentHttpCommon):
             'item_ids': [(0, 0, {'applied_on': '3_global', 'compute_price': 'fixed', 'fixed_price': cls.amount})],
         })
         cls.product_vnd = cls.env['product.product'].create({
-            'name': 'Checkout test', 'type': 'service', 'list_price': cls.amount, 'sale_ok': True,
+            'name': 'Gateway test', 'type': 'service', 'list_price': cls.amount, 'sale_ok': True,
             'website_published': True, 'website_id': False,
         })
         cls.shopper = cls.env['res.users'].create({
@@ -68,3 +70,51 @@ class WebsiteCheckoutMixin(PaymentHttpCommon):
         response = self.url_open(poll['landing_route'])
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.url.endswith('/shop/confirmation'), response.url)
+
+    # ---- browser tours (static/tests/tours/vn_checkout_tour.js) -----------------------------------------------
+
+    # A gateway of its own (PayOS, VNPay, MoMo, ZaloPay) is a page of the shop in the tour; SePay and Casso send the
+    # customer to a QR page of the module itself, which the tour keeps.
+    off_site_gateway = True
+
+    def _json_call(self, path, body, headers=None):
+        """A callback the gateway's server sends to the shop, played by the browser."""
+        return {
+            'path': path, 'method': 'POST', 'body': json.dumps(body),
+            'headers': {'Content-Type': 'application/json', **(headers or {})},
+        }
+
+    def _get_call(self, path, params):
+        """The same for a gateway that calls back with a GET (VNPay's IPN)."""
+        return {'path': f'{path}?{urlencode(params)}', 'method': 'GET'}
+
+    def _at_the_gateway(self, tx):
+        """Hook: the customer is sent to the gateway for `tx`; keep what the signed callbacks of this provider need."""
+
+    def _tour_checkout(self, calls=(), back=None, click=None, outcome='paid'):
+        """Play the checkout in the browser and return the transaction. Once the customer reaches the gateway, the
+        browser sends it the requests of `calls` (functions returning `_json_call`s: they are built after
+        `_at_the_gateway`), then goes to `back` (a /payment/ URL, or a function returning it) or clicks `click` (a
+        button of the page: SePay and Casso). With neither, the page leaves by itself. `outcome` is what the customer
+        ends up seeing: `paid` or `refused`."""
+        transaction = self.env.registry['payment.transaction']
+        original = transaction._get_specific_rendering_values
+
+        def to_the_gateway(tx, processing_values):
+            values = original(tx, processing_values)
+            if values.get('api_url'):
+                self._at_the_gateway(tx)
+                url = back() if callable(back) else back  # the tour sends the customer to /payment/<back>
+                spec = {
+                    'calls': [call() for call in calls], 'back': url and url.removeprefix('/payment/'), 'click': click,
+                }
+                page = '/contactus' if self.off_site_gateway else values['api_url']
+                values['api_url'] = f"{page}#{quote(json.dumps(spec), safe='')}"
+            return values
+
+        self.patch(transaction, '_get_specific_rendering_values', to_the_gateway)
+        self.start_tour(
+            self.product_vnd.product_tmpl_id.website_url, 'vn_checkout', login='vn_shopper',
+            cookies={'vn_method': self.payment_method_code, 'vn_outcome': outcome})
+        self.env.invalidate_all()  # the browser worked on its own environment
+        return self.env['payment.transaction'].search([('provider_id', '=', self.provider.id)])

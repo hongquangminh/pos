@@ -1,4 +1,5 @@
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 from odoo.addons.payment_vn_momo.controllers.main import MomoController
 from odoo.addons.payment_vn_momo.tests.common import MomoCommon
@@ -41,4 +42,34 @@ class MomoCheckoutTest(WebsiteCheckoutMixin, MomoCommon):
     def test_wrong_amount_never_confirms_the_order(self):
         tx = self._checkout_to_momo()
         self.url_open(self._build_url(MomoController._ipn_url), json=self._result(amount=1000))
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))
+
+
+@tagged('post_install', '-at_install')
+class MomoCheckoutTourTest(WebsiteCheckoutMixin, MomoCommon):
+    """The same checkout in a browser: the payment form, the redirect, the return page, the confirmation page."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch(SEND, return_value={'resultCode': 0, 'message': 'Successful.', 'payUrl': PAY_URL}))
+
+    def _at_the_gateway(self, tx):
+        self.order_id = tx.provider_reference
+
+    def _return_url(self):
+        return f"{MomoController._return_url}?{urlencode({k: str(v) for k, v in self._result().items()})}"
+
+    def _ipn(self, **values):
+        return self._json_call(MomoController._ipn_url, self._result(**values))
+
+    def test_paid_and_back_on_the_return_url_confirms_the_order(self):
+        tx = self._tour_checkout(back=self._return_url)
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_ipn_confirms_the_order_when_the_customer_never_comes_back(self):
+        tx = self._tour_checkout(calls=[self._ipn], back='/payment/status')
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_wrong_amount_never_confirms_the_order(self):
+        tx = self._tour_checkout(calls=[lambda: self._ipn(amount=1000)], back='/payment/status', outcome='refused')
         self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))

@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 from unittest.mock import patch
@@ -8,6 +9,8 @@ from odoo.addons.payment_vn_sepay.tests.website_checkout import WebsiteCheckoutM
 from odoo.tests import tagged
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+PIXEL = base64.b64decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAfbLI3wAAAABJRU5ErkJggg==')
 
 
 @tagged('post_install', '-at_install')
@@ -45,4 +48,44 @@ class SepayCheckoutTest(WebsiteCheckoutMixin, SepayCommon):
     def test_wrong_amount_never_confirms_the_order(self):
         tx = self._checkout_to_the_qr_page()
         self._post_webhook(self._webhook_payload(code=tx.provider_reference, transferAmount=19000))
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))
+
+
+@tagged('post_install', '-at_install')
+class SepayCheckoutTourTest(WebsiteCheckoutMixin, SepayCommon):
+    """The same checkout in a browser: the QR page of the module, which polls the shop, and the confirmation page."""
+
+    off_site_gateway = False  # SePay has no page of its own: the customer stays on our QR page
+    code = None
+    arrived = False  # whether the transfer is in the SePay list
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch(SEND, side_effect=self._api))
+        # The browser loads the QR image; reportlab needs a drawing backend for it, a bare image lacks it.
+        self.patch(self.env.registry['ir.actions.report'], 'barcode', lambda *args, **kwargs: PIXEL)
+
+    def _api(self, *args, **kwargs):
+        return self._api_page(*([self._api_transfer(code=self.code)] * self.arrived))
+
+    def _at_the_gateway(self, tx):
+        self.code = tx.provider_reference
+
+    def _webhook(self, **values):
+        return self._json_call(
+            f'{SepayController._webhook_url}/{self.sepay.id}', self._webhook_payload(code=self.code, **values),
+            {'Authorization': f'Apikey {API_KEY}'})
+
+    def test_transfer_reported_by_webhook_confirms_the_order(self):
+        tx = self._tour_checkout(calls=[self._webhook])
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_transfer_found_by_the_check_button_confirms_the_order(self):
+        """No webhook (not configured, or SePay late): the "check now" button of the QR page asks the API."""
+        self.arrived = True
+        tx = self._tour_checkout(click='#o_sepay_check')
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_wrong_amount_never_confirms_the_order(self):
+        tx = self._tour_checkout(calls=[lambda: self._webhook(transferAmount=19000)], outcome='refused')
         self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.11
+
+### Changed
+- Browser tour of the website checkout (`static/tests/tours/vn_checkout_tour.js`, the same file in every website provider): add to cart, checkout, payment form, redirect to the gateway, callbacks and return page, confirmation page, three scenarios against a mocked gateway. Test bundle and test code only: nothing changes in a production page, in the code or in the data.
+
 ## 19.0.1.0.10
 
 ### Fixed
