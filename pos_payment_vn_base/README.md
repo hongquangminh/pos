@@ -2,7 +2,7 @@
 
 Bank QR payments in the Odoo 19 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
 
-- Version: 19.0.1.3.6 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.4.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 - User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
@@ -20,6 +20,7 @@ Requirements: Odoo 19.0 with Point of Sale, POS currency VND, a public HTTPS `we
 ![Quick Setup wizard](static/description/quick_setup.jpg)
 
 1. *Point of Sale > Configuration > VN QR Receiving Accounts*: create one account per store or channel and fill in the provider keys (see the adapter's README). Keys are readable by the system group only and never sent to the browser.
+1b. Press **Check Connection** on the account: without a payment, it tells whether the webhook URL is a public HTTPS address and whether the provider accepts the keys (what each adapter can check is in its README); the verdict stays on the form. Run it again after every change of keys, mode or `web.base.url`.
 2. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)** and pick the receiving account. The journal must be a bank journal.
 3. Several stores in one company: Odoo's own rules only separate companies, so every POS user of the company would see the QR takings and refunds of every store. Put the staff of a store in *Restricted to Users* on its receiving account: only they and Administrators then see that account, its payments and refunds, and can create, check, cancel or refund QR payments on it (POS managers not on the list lose access too). Empty list = no restriction. The POS itself (opening a session, cash payments) stays open to every user of the company: Odoo has no per-store user restriction.
 4. Every attempt is listed in *Point of Sale > Reporting > VN QR Payments* (pending, paid, mismatch, cancelled, expired).

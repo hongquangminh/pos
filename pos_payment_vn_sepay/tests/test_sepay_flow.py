@@ -256,7 +256,7 @@ class TestSepayFlow(HttpCase):
     def test_test_mode_uses_the_sandbox_host(self):
         self.account.sepay_environment = 'test'
         with self._api([]) as get:
-            self.account.action_sepay_check_token()
+            self.account._vn_check_credentials()
         self.assertEqual(get.call_args.args[0], 'https://userapi-sandbox.sepay.vn/v2/bank-accounts')
 
     def test_rejected_token_says_so(self):
@@ -264,7 +264,15 @@ class TestSepayFlow(HttpCase):
         response.json.return_value = {'status': 'error', 'message': 'Missing Authorization header'}
         with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response):
             with self.assertRaisesRegex(UserError, 'rejected the API token'):
-                self.account.action_sepay_check_token()
+                self.account._vn_check_credentials()
+
+    def test_check_reports_a_working_token_and_a_missing_one(self):
+        with self._api([]):
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        self.account.sepay_api_token = False
+        self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['warn'])
+        self.account.sepay_webhook_key = False
+        self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['fail', 'warn'])
 
     def test_cancel_refuses_when_the_money_is_already_there(self):
         with self._api([self._tx()]) as get:

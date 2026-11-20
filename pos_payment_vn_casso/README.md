@@ -2,7 +2,7 @@
 
 Casso adapter for POS Vietnam QR Pay: the customer scans a VietQR in the POS, Casso reports the incoming transfer by webhook and the payment is matched by the transfer memo.
 
-- Version: 19.0.1.2.4 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.3.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`) and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN)
 - Support: minhhong.erp@gmail.com
 - User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -24,7 +24,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 1. In Casso (my.casso.vn), link your bank account. The module works with the account itself or with a virtual account: enter in Odoo the number you want in the QR.
 2. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **Casso**: bank, account number, code prefix. Save it and copy the **Webhook URL** (`/vn_pay/casso/<account_id>/webhook`, public HTTPS).
 3. In Casso > *Kết nối > Tích hợp > Thêm tích hợp*, choose **Webhook V2** (not the old "Webhook": it uses another authentication and is not supported). URL = the Webhook URL, pick the bank account. Casso generates the **Key bảo mật**: paste it into the **Webhook Secret Key** of the Odoo account. Turn on *Strict mode*: the module answers `{"success": true}`. Press **Gọi thử** in Casso: the sample transaction is ignored and answered `200`.
-4. Optional: create an API key in Casso > *Thiết lập > Api Keys*, paste it in **API Key** and press **Check API Key**. Without it a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask Casso for the transactions.
+4. Optional: create an API key in Casso > *Thiết lập > Api Keys*, paste it in **API Key** and press **Check Connection**. Without it a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask Casso for the transactions.
 5. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 
 ## Matching and safety rules
