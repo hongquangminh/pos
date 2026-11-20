@@ -1,9 +1,24 @@
 # Changelog
 
-## 19.0.1.3.6
+## 19.0.1.4.2
 
 ### Fixed
 - Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `display:flex`, `gap`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
+## 19.0.1.4.1
+
+### Changed
+- The browser tours of the QR flow (`static/tests/tours/vn_qr_tour.js`) moved here from `pos_payment_vn_payos`, so every adapter runs them against its own gateway. New tours: a refund of a QR payment from the Orders screen, with the three outcomes the cashier can meet (the gateway confirms, the gateway confirms later, no refund API so the cashier transfers by hand). `tests/common.py` is the shared base of the adapters' tour tests. Test bundle and test code only: nothing changes in a production page, in the code or in the data.
+
+## 19.0.1.4.0
+
+### Added
+- **Check Connection** button on the receiving account form (administrators only). It tests the account without a payment and keeps the verdict on the form (`check_result`, `check_date`): whether the webhook URL is a public HTTPS address the provider can call, and, through the adapter's `_vn_check_credentials()` hook, whether the provider accepts the credentials. Adapters older than their matching release report that there is no check. No data migration.
+
+## 19.0.1.3.6
+
+### Security
+- A payment method of a receiving account restricted to users (*Restricted to Users*) can now be archived, unarchived or deleted only by those users and by Administrators. Before, any POS manager could archive or delete the QR method of another store of the same company, and that counter lost its QR payment. An account without a user list behaves as before.
 
 ## 19.0.1.3.5
 

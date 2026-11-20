@@ -276,3 +276,47 @@ msgstr "Tên hiển thị cho thu ngân trên màn hình thanh toán."
 #: model:ir.model.fields,help:pos_payment_vn_base.field_vn_payment_setup__journal_id
 msgid "Where the QR payments are booked. Ignored when the account already has a payment method."
 msgstr "Nơi hạch toán các khoản thanh toán QR. Bỏ qua khi tài khoản đã có phương thức thanh toán."
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_account_view_form
+msgid "Check Connection"
+msgstr "Kiểm tra kết nối"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_account_view_form
+msgid "Connection Check"
+msgstr "Kết quả kiểm tra kết nối"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_account__check_result
+msgid "Last Connection Check"
+msgstr "Kết quả kiểm tra kết nối gần nhất"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_account__check_date
+msgid "Checked On"
+msgstr "Kiểm tra lúc"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "Only administrators can check a receiving account."
+msgstr "Chỉ quản trị viên mới được kiểm tra tài khoản nhận tiền."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "The webhook URL %s is not a public HTTPS address, so the provider cannot call it. Set System Parameter web.base.url to the public HTTPS address of this database."
+msgstr "URL webhook %s không phải địa chỉ HTTPS công khai nên nhà cung cấp không gọi được. Hãy đặt tham số hệ thống web.base.url thành địa chỉ HTTPS công khai của database này."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "The webhook URL %s is a public HTTPS address."
+msgstr "URL webhook %s là địa chỉ HTTPS công khai."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "There is no connection check for this provider."
+msgstr "Nhà cung cấp này chưa có kiểm tra kết nối."

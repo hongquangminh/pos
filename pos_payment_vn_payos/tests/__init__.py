@@ -5,8 +5,9 @@ from . import test_base_version_guard
 from . import test_base_pos_rpc
 from . import test_base_refund
 from . import test_base_setup
+from . import test_base_check_connection
 from . import test_payos_flow
 from . import test_translations
 from . import test_demo
 from . import test_base_logo
-from . import test_base_tour
+from . import test_payos_tour

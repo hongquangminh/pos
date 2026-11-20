@@ -1,12 +1,17 @@
 import base64
 import time
+from ipaddress import ip_address
+from urllib.parse import urlparse
 
 import requests
+from markupsafe import Markup
 from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import file_open
 
 from .. import vietqr
+
+CHECK_STYLE = {'ok': ('text-success', '✔'), 'warn': ('text-warning', '⚠'), 'fail': ('text-danger', '✖')}
 
 
 class VnPaymentAccount(models.Model):
@@ -25,6 +30,8 @@ class VnPaymentAccount(models.Model):
              "Filled: only these users and Administrators (the way to keep one store's takings from the staff of "
              "another store of the same company; Odoo's own Point of Sale rules only separate companies).")
     webhook_url = fields.Char(compute='_compute_webhook_url')
+    check_result = fields.Html(string="Last Connection Check", readonly=True, copy=False, sanitize=False)
+    check_date = fields.Datetime(string="Checked On", readonly=True, copy=False)
 
     def _compute_webhook_url(self):
         base = self._vn_base_url()
@@ -96,6 +103,39 @@ class VnPaymentAccount(models.Model):
         cache[self.id] = (since, rows, complete)
         return rows
 
+    # Connection check: the button of the form.
+
+    def action_vn_check_connection(self):
+        """Test the credentials and the webhook URL without a payment and keep the verdict on the form (a
+        notification cannot hold several lines, and the verdict is what support asks for)."""
+        self.ensure_one()
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(_("Only administrators can check a receiving account."))
+        checks = self._vn_check_webhook_url()
+        try:
+            checks += self._vn_check_credentials()
+        except UserError as error:
+            checks.append(('fail', error.args[0]))
+        lines = Markup('').join(
+            Markup('<li class="%s">%s %s</li>') % (*CHECK_STYLE[level], text) for level, text in checks)
+        self.write({'check_result': Markup('<ul class="list-unstyled mb-0">%s</ul>') % lines,
+                    'check_date': fields.Datetime.now()})
+
+    def _vn_check_webhook_url(self):
+        """Providers call the webhook from the internet: a local or plain-HTTP `web.base.url` never gets one."""
+        self.ensure_one()
+        url = urlparse(self.webhook_url or '')
+        host = url.hostname or ''
+        try:
+            private = ip_address(host).is_private
+        except ValueError:
+            private = host == 'localhost' or host.endswith('.local')
+        if url.scheme != 'https' or private:
+            return [('warn', _(
+                "The webhook URL %s is not a public HTTPS address, so the provider cannot call it. "
+                "Set System Parameter web.base.url to the public HTTPS address of this database.", self.webhook_url))]
+        return [('ok', _("The webhook URL %s is a public HTTPS address.", self.webhook_url))]
+
     # Adapter hooks. Each adapter checks `self.provider` and falls back to super().
 
     def _create_payment(self, intent):
@@ -108,6 +148,11 @@ class VnPaymentAccount(models.Model):
     def _query_payment(self, intent):
         """Return {'paid': bool, 'amount': int, 'txn_id': str|None, 'cancelled': bool}."""
         raise NotImplementedError(self.provider)
+
+    def _vn_check_credentials(self):
+        """Ask the provider something that needs the credentials but creates no payment. Return
+        `[(level, text)]`, level `ok`, `warn` or `fail`. A UserError (provider unreachable or refusing) is a `fail`."""
+        return [('warn', _("There is no connection check for this provider."))]
 
     def _verify_webhook(self, payload, headers, raw_body):
         """Return True only when the webhook is authentic. Adapters whose provider calls a route of its own

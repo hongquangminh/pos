@@ -160,19 +160,21 @@ class VnPaymentAccount(models.Model):
         self.ensure_one()
         return self.sepay_account_number in numbers
 
+    def _vn_check_credentials(self):
+        if self.provider != 'sepay':
+            return super()._vn_check_credentials()
+        checks = []
+        if not self.sudo().sepay_webhook_key:
+            checks.append(('fail', _("The webhook API key is empty: every SePay webhook is rejected.")))
+        if not self.sudo().sepay_api_token:
+            return checks + [('warn', _(
+                "No API token: payments are confirmed by webhook only; a lost webhook is never recovered."))]
+        body = self._sepay_get('/bank-accounts', {'per_page': 1})
+        total = body['meta']['pagination']['total']
+        return checks + [('ok', _("The SePay API token works (%s bank accounts).", total))]
+
     # ---- UI -------------------------------------------------------------------
 
     def action_sepay_generate_key(self):
         self.ensure_one()
         self.sepay_webhook_key = secrets.token_urlsafe(24)
-
-    def action_sepay_check_token(self):
-        self.ensure_one()
-        body = self._sepay_get('/bank-accounts', {'per_page': 1})
-        return {
-            'type': 'ir.actions.client', 'tag': 'display_notification',
-            'params': {
-                'message': _("SePay API token works (%s bank accounts).", body['meta']['pagination']['total']),
-                'type': 'success',
-            },
-        }

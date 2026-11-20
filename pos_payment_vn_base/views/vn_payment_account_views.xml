@@ -5,6 +5,10 @@
         <field name="model">vn.payment.account</field>
         <field name="arch" type="xml">
             <form string="Receiving Account">
+                <header>
+                    <button name="action_vn_check_connection" type="object" string="Check Connection"
+                            groups="base.group_system"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -13,6 +17,10 @@
                         <field name="user_ids" widget="many2many_tags"/>
                         <field name="webhook_url" readonly="1"/>
                         <field name="active" invisible="1"/>
+                    </group>
+                    <group string="Connection Check" invisible="not check_date">
+                        <field name="check_date"/>
+                        <field name="check_result" nolabel="1" colspan="2"/>
                     </group>
                 </sheet>
             </form>

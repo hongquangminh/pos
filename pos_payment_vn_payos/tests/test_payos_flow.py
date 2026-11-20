@@ -134,3 +134,25 @@ class TestPayosWebhook(HttpCase):
         self.intent.qr_code = '00020101021238570010A000000727'
         self.assertTrue(self.intent._pos_payload(with_qr=True)['qr_image'].startswith('data:image/svg+xml;base64,'))
         self.assertNotIn('qr_image', self.intent._pos_payload())  # the 3 s polls do not redraw it
+
+    def test_check_connection_creates_and_cancels_a_test_link(self):
+        def answer(**kw):
+            response = MagicMock()
+            response.json.return_value = {'code': '00', 'desc': 'success', 'data': {}, **kw}
+            return response
+        with patch('requests.post', return_value=answer()) as post:
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        (create, cancel) = post.call_args_list
+        payload = create.kwargs['json']
+        self.assertEqual(payload['amount'], 2000)
+        self.assertEqual(
+            payload['signature'],
+            utils.sign_payment_request(2000, payload['cancelUrl'], payload['description'], payload['orderCode'],
+                                       payload['returnUrl'], KEY))
+        self.assertTrue(cancel.args[0].endswith(f"/v2/payment-requests/{payload['orderCode']}/cancel"))
+        # A link that cannot be cancelled is not a failed check: it expires by itself.
+        with patch('requests.post', side_effect=[answer(), answer(code='214', desc='no')]):
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        with patch('requests.post', return_value=answer(code='214', desc='Gateway not found')), \
+                self.assertRaisesRegex(UserError, 'Gateway not found'):
+            self.account._vn_check_credentials()

@@ -12,6 +12,7 @@ TIMEOUT = 10
 
 # return_code of Create Order / Query Order.
 RETURN_SUCCESS = 1
+SIGNATURE_REFUSED = -402  # sub_return_code of an invalid `mac`
 
 
 class VnPaymentAccount(models.Model):
@@ -84,15 +85,17 @@ class VnPaymentAccount(models.Model):
         if self.provider != 'zalopay':
             return super()._cancel_payment(intent)
 
+    def _zalopay_query(self, app_trans_id):
+        return self._zalopay_request('/v2/query', {
+            'app_id': self.zalopay_app_id,
+            'app_trans_id': app_trans_id,
+            'mac': utils.sign_query(self.zalopay_app_id, app_trans_id, self.zalopay_key1),
+        })
+
     def _query_payment(self, intent):
         if self.provider != 'zalopay':
             return super()._query_payment(intent)
-        payload = {
-            'app_id': self.zalopay_app_id,
-            'app_trans_id': intent.provider_ref,
-            'mac': utils.sign_query(self.zalopay_app_id, intent.provider_ref, self.zalopay_key1),
-        }
-        data = self._zalopay_request('/v2/query', payload)
+        data = self._zalopay_query(intent.provider_ref)
         paid = data.get('return_code') == RETURN_SUCCESS
         # Never `cancelled`: "failed" can be a card the customer retries on the same order within 15 minutes.
         # The intent expires through the base cron.
@@ -120,3 +123,18 @@ class VnPaymentAccount(models.Model):
             }
         except (ValueError, KeyError, TypeError):
             return None
+
+    def _vn_check_credentials(self):
+        if self.provider != 'zalopay':
+            return super()._vn_check_credentials()
+        checks = []
+        if not self.zalopay_key2:
+            checks.append(('fail', _("Key 2 is empty: every ZaloPay callback is rejected.")))
+        # Querying an order that does not exist: whatever ZaloPay answers, an invalid signature means App ID or
+        # Key 1 is wrong. Key 2 only signs the callback, so only a real callback can prove it.
+        data = self._zalopay_query(f"{utils.vn_day(fields.Datetime.now())}_check{int(time.time() * 1000)}")
+        if data.get('sub_return_code') == SIGNATURE_REFUSED:
+            return checks + [('fail', _("ZaloPay refused the signature: check the App ID, Key 1 and the Sandbox "
+                                        "switch (a sandbox app does not work on the production URL)."))]
+        return checks + [('ok', _("ZaloPay accepted the App ID and Key 1 (it answered: %s).",
+                                  data.get('sub_return_message') or data.get('return_message')))]

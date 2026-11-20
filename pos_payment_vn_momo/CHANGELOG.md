@@ -1,9 +1,19 @@
 # Changelog
 
-## 19.0.1.3.5
+## 19.0.1.4.2
 
 ### Fixed
 - Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `display:flex`, `gap`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
+## 19.0.1.4.1
+
+### Added
+- Browser tours (with their `HttpCase` tests) for the POS QR flow with MoMo: payment by callback (the signed IPN, the query call), *Check payment status*, cancel and retry, an amount mismatch, and a refund (the gateway confirms it). The provider's HTTP calls are mocked, so they run offline. Test code only: no change to a production page, to the code or to the data.
+
+## 19.0.1.4.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) queries an order that does not exist: MoMo refuses a wrong Partner Code, Access Key, Secret Key or Sandbox switch. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
 
 ## 19.0.1.3.4
 

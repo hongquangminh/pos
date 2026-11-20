@@ -1,9 +1,19 @@
 # Changelog
 
-## 19.0.1.2.4
+## 19.0.1.3.2
 
 ### Fixed
 - Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `display:flex`, `gap`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
+## 19.0.1.3.1
+
+### Added
+- Browser tours (with their `HttpCase` tests) for the POS QR flow with Casso: payment by callback (the payment code in the transfer memo, the signed `X-Casso-Signature` webhook, the transaction query), *Check payment status*, cancel and retry, a cancel that loses the race to the customer, an amount mismatch, and a refund (manual transfer). The provider's HTTP calls are mocked, so they run offline. Test code only: no change to a production page, to the code or to the data.
+
+## 19.0.1.3.0
+
+### Changed
+- The **Check API Key** button is now part of the **Check Connection** button of the account (`pos_payment_vn_base` 19.0.1.4.0): same call, and it also reports an empty webhook secret key and a missing API key. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
 
 ## 19.0.1.2.3
 

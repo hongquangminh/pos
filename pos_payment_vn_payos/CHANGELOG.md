@@ -1,9 +1,19 @@
 # Changelog
 
-## 19.0.1.1.4
+## 19.0.1.2.2
 
 ### Fixed
 - Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `display:flex`, `gap`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
+## 19.0.1.2.1
+
+### Changed
+- The tour script moved to `pos_payment_vn_base`; the PayOS tour test (`tests/test_payos_tour.py`, was `test_base_tour.py`) now builds on the shared base of the adapters' tour tests and signs its own webhook in Python. New: the refund tour (manual transfer). Test code only, no change to a production page or to the data.
+
+## 19.0.1.2.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) creates a 2.000 VND test link signed with the checksum key and cancels it at once, so Client ID, API key and checksum key are all tested; no payment is made. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
 
 ## 19.0.1.1.3
 
