@@ -1,9 +1,10 @@
 """Fail when a store page (`static/description/index.html`) uses markup that apps.odoo.com strips or garbles.
 
-The store runs the page through Odoo's HTML sanitizer (`odoo/tools/mail.py`, `_Cleaner._style_whitelist`): every inline
-CSS property outside that list is dropped, so `flex`, `gap`, `align-items`, `background`, `box-shadow`, `position`, `overflow`
-and `border-left` silently vanish and the layout breaks (hidden text leaks over the banner, white-on-dark text goes
-invisible). `<style>` and `<script>` are killed. Named entities outside HTML 4 (`&dstrok;`) are shown literally."""
+The store runs the page through Odoo's HTML sanitizer (`odoo/tools/mail.py`, `_Cleaner._style_whitelist`): every
+inline CSS property outside that list is dropped, so `flex`, `gap`, `align-items`, `background`, `box-shadow`,
+`position`, `overflow` and `border-left` silently vanish and the layout breaks (hidden text leaks over the banner,
+white-on-dark text goes invisible). `<style>` and `<script>` are killed. Named entities outside HTML 4 (`&dstrok;`)
+are shown literally."""
 import html.entities
 import re
 import sys
