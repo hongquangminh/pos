@@ -7,6 +7,11 @@
 - *QR Payments* report: new column *Refunded amount*.
 - The Odoo Apps page said that refunds are always manual and that the cashier records a reason; corrected (the POS records the confirmation, and VNPay, MoMo and ZaloPay refund through the gateway). No data migration.
 
+## 19.0.1.4.2
+
+### Fixed
+- Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `flex`, `gap`, `align-items`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
+
 ## 19.0.1.4.1
 
 ### Changed
