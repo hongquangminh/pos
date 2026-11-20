@@ -63,17 +63,18 @@ export class PaymentVnQr extends PaymentInterface {
         const originOrderIds = [
             ...new Set(order.lines.map((l) => l.refunded_orderline_id?.order_id?.id).filter(Boolean)),
         ];
+        const args = [
+            this.payment_method_id.id,
+            this.pos.config.id,
+            uuid,
+            order.uuid,
+            order.name,
+            -line.amount,
+            originOrderIds,
+        ];
         let result;
         try {
-            result = await this.pos.data.call(REFUND_MODEL, "pos_refund", [
-                this.payment_method_id.id,
-                this.pos.config.id,
-                uuid,
-                order.uuid,
-                order.name,
-                -line.amount,
-                originOrderIds,
-            ]);
+            result = await this.pos.data.call(REFUND_MODEL, "pos_refund", args);
         } catch (error) {
             result = { state: "failed", message: this._errorMessage(error) };
         }
@@ -111,8 +112,12 @@ export class PaymentVnQr extends PaymentInterface {
                 { onClose: () => resolve(false) }
             )
         );
-        if (confirmed && result.refund_id) {
-            await this.pos.data.call(REFUND_MODEL, "pos_refund_manual", [result.refund_id]).catch(() => {});
+        if (confirmed) {
+            // Keep the trace of the transfer: close the row of a refused gateway call, or write one when there is no refund API.
+            const [method, params] = result.refund_id
+                ? ["pos_refund_manual", [result.refund_id]]
+                : ["pos_refund_record_manual", args];
+            await this.pos.data.call(REFUND_MODEL, method, params).catch(() => {});
         }
         return confirmed;
     }
