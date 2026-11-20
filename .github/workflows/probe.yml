@@ -28,7 +28,7 @@ jobs:
           start=$(date +%s)
           set +e
           timeout 840 docker run --rm --entrypoint python -w /app -v "$PWD":/w \
-            -e "OPENAI_KEY=$KEY" -e "OPENAI.API_BASE=$BASE" \
+            -e "OPENAI.KEY=$KEY" -e "OPENAI.API_BASE=$BASE" \
             -e "config.model=openai/${{ matrix.model }}" \
             -e 'config.fallback_models=[]' \
             -e 'config.retry_same_model_on_timeout=false' \
