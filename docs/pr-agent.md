@@ -17,7 +17,8 @@ Không cần comment: `/review` tự chạy **sau khi workflow `CI` (lint + test
 
 ## Cấu hình một lần
 
-- Settings → Secrets and variables → Actions: secret `REVIEW_API_KEY` (bắt buộc). Tuỳ chọn: variable `REVIEW_BASE_URL` (mặc định `https://9r.m4x.id.vn/v1`), variable `PR_AGENT_MODEL` (mặc định `cmc/deepseek/deepseek-v4-pro`), variable `PR_AGENT_FALLBACK_MODEL` (mặc định `ag/gemini-3.8-flash-high`; nên khác model chính, nếu không thì lỗi model chính cũng làm model dự phòng lỗi).
+- Settings → Secrets and variables → Actions: secret `REVIEW_API_KEY` (bắt buộc). Tuỳ chọn: variable `REVIEW_BASE_URL` (mặc định `https://api.vilao.ai/v1`). Model không còn đọc từ variable: đặt cứng trong `pr-agent.yml` (`config.model` = `deepseek-v4-pro-0813`, dự phòng `hada/zai-org/glm-5.3-flash`), nên các variable `PR_AGENT_MODEL`, `PR_AGENT_FALLBACK_MODEL` cũ không còn tác dụng và xoá được.
+- Giữ review ổn định: gateway chỉ có model suy luận, nên workflow đặt `reasoning_effort=low` (chỉ gửi cho model liệt kê trong `additional_reasoning_effort_models`) và `max_output_tokens=16000` làm trần cứng; chạm trần hoặc lỗi thì PR-Agent chuyển sang model dự phòng ngay. Đổi model thì phải đo lại: model suy luận không có trần sẽ chạy tới 5-10 phút rồi trả rỗng (`finish_reason=length`), và `reasoning_effort=none` làm deepseek-v4.1-flash suy luận hết ngân sách mà không trả lời. Số đo 2026-11-20 trên diff PR #147 (28k token, effort=low): deepseek-v4-pro-0813 124s có review, glm-5.3-flash 33s không báo gì, deepseek-v4.1-flash rỗng sau 148s.
 - **Workflow phải có trên branch mặc định (`19.0`) thì lệnh mới hoạt động** (sự kiện `issue_comment` luôn lấy workflow từ branch mặc định). Vì vậy chỉ thử được sau khi merge.
 - Kết quả là gợi ý cần người kiểm tra lại: ở benchmark của dự án gốc, model bắt được một phần lỗi và dao động giữa các lần chạy.
 
