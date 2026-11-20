@@ -228,6 +228,8 @@ class VnPaymentRefund(models.Model):
             try:
                 with self.env.cr.savepoint():
                     refund._apply(refund.account_id._query_refund(refund))
+            except UserError as error:  # provider down: expected, asked again at the next run
+                _logger.warning("VN payment refund poll: provider query failed for refund %s: %s", refund.id, error)
             except Exception:  # noqa: BLE001 - one bad refund must not stop the others
                 _logger.exception("VN payment refund poll failed for refund %s", refund.id)
 

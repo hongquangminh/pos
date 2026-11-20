@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.3.3
+
+### Fixed
+- Needs `pos_payment_vn_base` 20.0.1.5.1. An unreachable SePay (no answer, HTTP 5xx) now reads "SePay is not reachable right now (...)" in the POS and in the connection check, and the polling cron asks it once per run. An answer that is valid JSON but not an object no longer raises `AttributeError`. No data migration.
+
 ## 20.0.1.3.2
 
 ### Fixed

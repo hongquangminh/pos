@@ -4,7 +4,6 @@ import secrets
 from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
 
-import requests
 from odoo import _, api, fields, models
 from odoo.addons.pos_payment_vn_base import vietqr
 from odoo.exceptions import UserError, ValidationError
@@ -61,15 +60,14 @@ class VnPaymentAccount(models.Model):
 
     def _sepay_get(self, path, params=None):
         self.ensure_one()
-        try:
-            response = requests.get(
-                f"{SEPAY_API[self.sepay_environment]}{path}", params=params, timeout=TIMEOUT,
-                headers={'Authorization': f"Bearer {self.sudo().sepay_api_token}"})
-        except requests.RequestException as error:
-            raise UserError(_("SePay is not reachable: %s", error)) from error
+        response = self._vn_request(
+            'SePay', 'GET', f"{SEPAY_API[self.sepay_environment]}{path}", params=params, timeout=TIMEOUT,
+            headers={'Authorization': f"Bearer {self.sudo().sepay_api_token}"})
         try:
             body = response.json()
         except ValueError:
+            body = None
+        if not isinstance(body, dict):  # valid JSON, but not what the API sends
             body = {}
         if response.status_code != 200 or body.get('status') != 'success':
             if response.status_code == 401:

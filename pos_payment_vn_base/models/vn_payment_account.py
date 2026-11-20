@@ -1,3 +1,4 @@
+import logging
 import time
 from ipaddress import ip_address
 from urllib.parse import urlparse
@@ -11,7 +12,14 @@ from odoo.tools.binary import BinaryBytes
 
 from .. import vietqr
 
+_logger = logging.getLogger(__name__)
+
 CHECK_STYLE = {'ok': ('text-success', '✔'), 'warn': ('text-warning', '⚠'), 'fail': ('text-danger', '✖')}
+
+
+class VnProviderDown(UserError):
+    """The provider did not answer or answered with a server error: the outcome of the call is unknown, so a
+    refund must stay pending (not failed) and a polling run need not ask the same provider again."""
 
 
 class VnPaymentAccount(models.Model):
@@ -63,16 +71,34 @@ class VnPaymentAccount(models.Model):
         """`P` + millisecond clock: unique per provider channel even when a test and a production database share it."""
         return f"P{int(time.time() * 1000)}"
 
-    def _vn_http_json(self, label, method, url, timeout=10, **kwargs):
-        """Call a provider API and return its JSON object. Any network or format failure is a UserError
-        ("<label> is not reachable"); judging the answer's own status fields is left to the adapter."""
+    def _vn_request(self, label, method, url, timeout=10, **kwargs):
+        """Call a provider API and return the response. No answer, no connection or an HTTP 5xx is a VnProviderDown
+        ("<label> is not reachable right now (<why>)"): the call may have reached the provider, so the caller must
+        not treat it as refused. The cashier sees that text; the detail goes to the log."""
         try:
             response = getattr(requests, method.lower())(url, timeout=timeout, **kwargs)
+        except requests.Timeout as error:
+            raise self._vn_down(label, _("no answer within %s s", timeout), error) from error
+        except requests.RequestException as error:
+            raise self._vn_down(label, _("connection failed"), error) from error
+        if response.status_code >= 500:
+            raise self._vn_down(label, f"HTTP {response.status_code}", response.text[:100])
+        return response
+
+    def _vn_down(self, label, reason, detail):
+        _logger.warning("%s call failed (%s): %s", label, reason, detail)
+        return VnProviderDown(_("%s is not reachable right now (%s).", label, reason))
+
+    def _vn_http_json(self, label, method, url, timeout=10, **kwargs):
+        """Call a provider API and return its JSON object. Anything but an object is a VnProviderDown too (see
+        `_vn_request`); judging the answer's own status fields is left to the adapter."""
+        response = self._vn_request(label, method, url, timeout=timeout, **kwargs)
+        try:
             data = response.json()
-            if not isinstance(data, dict):
-                raise ValueError(response.text[:100])
-        except (requests.RequestException, ValueError) as error:
-            raise UserError(_("%s is not reachable: %s", label, error)) from error
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            raise self._vn_down(label, _("unexpected answer, HTTP %s", response.status_code), response.text[:100])
         return data
 
     def _vn_walk_once(self, since, walk):
