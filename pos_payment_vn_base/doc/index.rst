@@ -143,7 +143,8 @@ Daily use
 * After 20 minutes the POS stops waiting on that line; the cron closes an intent still pending after 30 minutes.
 * **Refunds.** A refund line on a VNPay, MoMo or ZaloPay method is sent through the provider. On PayOS, SePay and Casso
   the POS asks the cashier to transfer the money back and confirm. If a gateway refuses, the same dialog offers the manual
-  transfer, and the refund is kept as *manual*.
+  transfer. Either way, the confirmation is kept as a refund in state *Done by hand* (who confirmed it) and noted on the
+  original order. Odoo does not see the bank transfer: it records what the cashier confirmed.
 
 Reading the reports
 -------------------
@@ -164,7 +165,8 @@ Expired      Still pending after 30 minutes.
 Cancelled and expired payments are asked about again every 6 hours for 3 days, so a lost webhook cannot hide a payment.
 
 *VN QR Refunds* lists refunds; the filter **To check** shows the pending and failed ones. A refund the gateway accepted
-stays *pending* until the provider confirms it.
+stays *pending* until the provider confirms it. *Done by hand* is a transfer the cashier confirmed. *VN QR Payments* shows
+how much of each payment was refunded.
 
 Handling a Mismatch
 ~~~~~~~~~~~~~~~~~~~

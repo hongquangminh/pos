@@ -2,7 +2,7 @@
 
 Bank QR payments in the Odoo 20 Point of Sale, confirmed by the payment provider's webhook instead of the cashier's eyes. This module is the framework; it needs one provider adapter: `pos_payment_vn_payos`, `pos_payment_vn_sepay`, `pos_payment_vn_casso`, `pos_payment_vn_vnpay`, `pos_payment_vn_momo`, or `pos_payment_vn_zalopay`.
 
-- Version: 20.0.1.4.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.5.0 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 - User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
@@ -31,7 +31,7 @@ Requirements: Odoo 20.0 with Point of Sale, POS currency VND, a public HTTPS `we
 - Reloading the POS (F5) re-attaches to the same payment: no second QR, no second charge.
 - Money that arrives after cancel or expiry, or with a different amount, becomes `mismatch` and the cashier is alerted with the order reference. Replays of the same transaction change nothing.
 - If a webhook is lost, the POS polls (every 3 s the first minute, then every 10 s), the cashier can press *Check payment status*, and a cron (every 2 min) re-queries the provider. A QR still pending after 30 minutes is expired by the cron, even when the provider cannot be reached.
-- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. A refund through the gateway also leaves a note (who, how much, outcome) on the original order. Electronic invoicing is not included; use your localization's modules.
+- Refunds: with an adapter that has a refund API (VNPay, MoMo, ZaloPay) the POS refund line sends the money back through the provider; with the bank-transfer adapters (PayOS, SePay, Casso) the cashier transfers by hand and confirms in the POS. Both leave a trace: a row in *Point of Sale > Reporting > VN QR Refunds* (a manual transfer is *Done by hand*, with who confirmed it) and a note (who, how much) on the original order, and *VN QR Payments* shows how much of each payment was refunded. Odoo cannot see the bank transfer itself: it records the cashier's confirmation. Electronic invoicing is not included; use your localization's modules.
 
 ## Tests
 

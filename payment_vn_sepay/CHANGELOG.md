@@ -1,9 +1,15 @@
 # Changelog
 
-## 20.0.1.1.10
+## 20.0.1.1.11
 
 ### Changed
 - Browser tour of the website checkout (`static/tests/tours/vn_checkout_tour.js`, the same file in every website provider): add to cart, checkout, payment form, redirect to the gateway, callbacks and return page, confirmation page, three scenarios against a mocked gateway. Test bundle and test code only: nothing changes in a production page, in the code or in the data.
+
+## 20.0.1.1.10
+
+### Fixed
+- Banner: it still said "Odoo 19" (copied from the 19.0 release); it now says "Odoo 20".
+- Store page (`static/description/index.html`): apps.odoo.com runs the page through Odoo's HTML sanitizer, which drops `flex`, `gap`, `align-items`, `background`, `border-left`, `box-shadow`, `position` and `overflow`. Check-mark and step rows lost their spacing and number badges, the highlighted notes lost their background, the Support box showed white text on white, and the hidden page title leaked over the banner. The page now uses only markup the store keeps. `&dstrok;` is written as a numeric entity (the store showed it literally). No code change.
 
 ## 20.0.1.1.9
 

@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: MoMo (Beta)',
-    'version': '20.0.1.4.1',
+    'version': '20.0.1.4.2',
     'category': 'Sales/Point of Sale',
     'summary': 'MoMo adapter for POS Vietnam QR Pay: the customer scans the QR with the MoMo app and pays from the wallet',
     'author': 'M4X Solutions',
