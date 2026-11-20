@@ -5,15 +5,11 @@
         <field name="model">vn.payment.account</field>
         <field name="inherit_id" ref="pos_payment_vn_base.vn_payment_account_view_form"/>
         <field name="arch" type="xml">
-            <sheet position="before">
-                <header>
-                    <button name="action_sepay_generate_key" type="object" string="Generate Webhook Key"
-                            invisible="provider != 'sepay'" groups="base.group_system"
-                            confirm="The old key stops working: update the SePay webhook with the new one."/>
-                    <button name="action_sepay_check_token" type="object" string="Check API Token"
-                            invisible="provider != 'sepay' or not sepay_api_token" groups="base.group_system"/>
-                </header>
-            </sheet>
+            <header position="inside">
+                <button name="action_sepay_generate_key" type="object" string="Generate Webhook Key"
+                        invisible="provider != 'sepay'" groups="base.group_system"
+                        confirm="The old key stops working: update the SePay webhook with the new one."/>
+            </header>
             <sheet position="inside">
                 <group string="SePay" invisible="provider != 'sepay'">
                     <field name="sepay_bank_id" required="provider == 'sepay'" options="{'no_create': True}"/>

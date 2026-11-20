@@ -10,6 +10,7 @@ PRODUCTION_URL = 'https://payment.momo.vn'
 TIMEOUT = 30  # MoMo asks for at least 30 s on every call.
 
 RESULT_PAID = 0  # resultCode of a payment that went through
+RESULT_ORDER_UNKNOWN = 42
 # did not happen and cannot be retried on this link: 1003 cancelled, 1005 expired, 1006 refused by the customer,
 # 1002 rejected by the card issuer, 1007 account missing or inactive (both seen on the sandbox and a live account)
 RESULT_CANCELLED = (1002, 1003, 1005, 1006, 1007)
@@ -91,17 +92,20 @@ class VnPaymentAccount(models.Model):
         if self.provider != 'momo':
             return super()._cancel_payment(intent)
 
-    def _query_payment(self, intent):
-        if self.provider != 'momo':
-            return super()._query_payment(intent)
+    def _momo_query(self, order_id):
         body = {
             'partnerCode': self.momo_partner_code,
             'requestId': uuid.uuid4().hex,
-            'orderId': intent.provider_ref,
+            'orderId': order_id,
             'lang': 'vi',
         }
         body['signature'] = utils.sign_query(body, self.momo_access_key, self.momo_secret_key)
-        data = self._momo_request('/v2/gateway/api/query', body)
+        return self._momo_request('/v2/gateway/api/query', body)
+
+    def _query_payment(self, intent):
+        if self.provider != 'momo':
+            return super()._query_payment(intent)
+        data = self._momo_query(intent.provider_ref)
         code = data.get('resultCode')
         # shortcut: the answer is believed without a signature (it comes over TLS from MoMo's host, like
         # the PayOS status call); an unknown order (code 42) or a payment in progress means "nothing yet".
@@ -111,3 +115,14 @@ class VnPaymentAccount(models.Model):
             'txn_id': str(data['transId']) if code == RESULT_PAID and data.get('transId') else None,
             'cancelled': code in RESULT_CANCELLED,
         }
+
+    def _vn_check_credentials(self):
+        if self.provider != 'momo':
+            return super()._vn_check_credentials()
+        # An unknown order (42) means MoMo accepted the partner code, the access key and the signature.
+        data = self._momo_query(self._vn_new_reference())
+        if data.get('resultCode') in (RESULT_PAID, RESULT_ORDER_UNKNOWN):
+            return [('ok', _("MoMo accepted the Partner Code, the Access Key and the Secret Key."))]
+        return [('fail', _("MoMo refused the check: %s (code %s). Check the Partner Code, the Access Key, the Secret "
+                           "Key and the Sandbox switch (a sandbox partner code does not work on the production URL).",
+                           data.get('message'), data.get('resultCode')))]

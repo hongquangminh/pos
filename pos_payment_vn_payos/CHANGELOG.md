@@ -1,9 +1,14 @@
 # Changelog
 
-## 20.0.1.1.4
+## 20.0.1.2.1
 
 ### Changed
 - The tour script moved to `pos_payment_vn_base`; the PayOS tour test (`tests/test_payos_tour.py`, was `test_base_tour.py`) now builds on the shared base of the adapters' tour tests and signs its own webhook in Python. New: the refund tour (manual transfer). Test code only, no change to a production page or to the data.
+
+## 20.0.1.2.0
+
+### Added
+- **Check Connection** (from `pos_payment_vn_base` 19.0.1.4.0) creates a 2.000 VND test link signed with the checksum key and cancels it at once, so Client ID, API key and checksum key are all tested; no payment is made. Needs `pos_payment_vn_base` >= 19.0.1.4.0.
 
 ## 20.0.1.1.3
 

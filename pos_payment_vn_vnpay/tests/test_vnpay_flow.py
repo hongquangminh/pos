@@ -372,3 +372,13 @@ class TestVnpayFlow(HttpCase):
                 self.assertLogs('odoo.addons.pos_payment_vn_base.models.vn_payment_intent', 'WARNING'):
             self.env['vn.payment.intent']._cron_poll_pending()
         self.assertEqual(intent.state, 'pending')
+
+    def test_check_connection_tells_a_working_terminal_from_a_refused_one(self):
+        with patch(POST, return_value=FakeResponse({'vnp_ResponseCode': '91'})) as post:
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        self.assertEqual(post.call_args.kwargs['json']['vnp_Command'], 'querydr')
+        refused = {'vnp_ResponseCode': '97', 'vnp_Message': 'Invalid signature'}
+        with patch(POST, return_value=FakeResponse(refused)):
+            (level, text), = self.account._vn_check_credentials()
+        self.assertEqual(level, 'fail')
+        self.assertIn('Invalid signature', text)

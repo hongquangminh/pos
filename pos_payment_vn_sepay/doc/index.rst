@@ -41,7 +41,7 @@ Set up
    Odoo, content type JSON. Use SePay's **Send test**: an unknown test transfer is ignored and answered with
    ``{"success": true}``.
 4. Optional but recommended: paste a SePay **API Token** (*Company > API Access*), set **API Environment** to the one the
-   token was created in (*Live* or *Test Mode*) and press **Check API Token**. Without a token a lost webhook is never
+   token was created in (*Live* or *Test Mode*) and press **Check Connection**. Without a token a lost webhook is never
    recovered by Odoo; with it the cron (every 2 minutes) and **Check payment status** ask SePay for the transactions.
 
 Test before production
@@ -96,7 +96,7 @@ Common problems are in the base guide. SePay specifics:
    * - Personal VietinBank: SePay never reports the transfer
      - The memo lacks ``SEVQR``.
      - Turn **Add SEVQR to Memo** on.
-   * - **Check API Token**: *SePay rejected the API token (HTTP 401).*
+   * - **Check Connection**: *SePay rejected the API token (HTTP 401).*
      - The token belongs to the other environment.
      - Set **API Environment** to the one the token was created in.
    * - Pending payment never recovered after a lost webhook

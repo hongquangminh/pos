@@ -2,7 +2,7 @@
 
 SePay adapter for POS Vietnam QR Pay: the customer scans a VietQR in the POS, SePay reports the incoming transfer by webhook and the payment is matched by the transfer memo.
 
-- Version: 20.0.1.2.4 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.3.1 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends on `pos_payment_vn_base` (a separate app, also required: `pip install qrcode`) and the free `l10n_vn_bank_list` (Vietnam Bank List: the bank is picked from its `res.bank` records, BIC = NAPAS BIN)
 - Support: minhhong.erp@gmail.com
 - User guide (setup, several stores, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -25,7 +25,7 @@ Install `pos_payment_vn_base` requirements first (see its README), then install 
 2. In SePay > *Company > General settings > Payment code structure*, turn on payment code recognition with prefix `POS` (2 to 5 letters; the same prefix goes on the Odoo account). Recognition is optional: the module also searches the transfer content when SePay's `code` field is empty.
 3. In Odoo: *Point of Sale > Configuration > VN QR Receiving Accounts*, create an account with provider **SePay**: bank, account number, code prefix. Copy the generated **Webhook API Key** and the **Webhook URL**.
 4. In SePay > *WebHooks > Add webhook*: URL = the Webhook URL (`/vn_pay/sepay/<account_id>/webhook`, public HTTPS), event *money in*, authentication **API Key** with the key from Odoo, content type JSON. Use the **Send test** button in SePay: an unknown test transfer is ignored and answered with `{"success": true}`.
-5. Optional: paste a SePay **API token** (*Company > API Access*; in Test Mode for a sandbox token) and set **API Environment** to match: *Live* (`userapi.sepay.vn/v2`) or *Test Mode (sandbox)* (`userapi-sandbox.sepay.vn/v2`). Tokens do not work across environments (HTTP 401). Press **Check API Token**. Without a token a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask SePay for the transactions. The webhook itself does not depend on this setting.
+5. Optional: paste a SePay **API token** (*Company > API Access*; in Test Mode for a sandbox token) and set **API Environment** to match: *Live* (`userapi.sepay.vn/v2`) or *Test Mode (sandbox)* (`userapi-sandbox.sepay.vn/v2`). Tokens do not work across environments (HTTP 401). Press **Check Connection**. Without a token a lost webhook is never recovered automatically; with it the cron (every 2 min) and the *Check payment status* button ask SePay for the transactions. The webhook itself does not depend on this setting.
 6. On the POS payment method set *Integrate with* = **Vietnam QR (webhook)**, pick the receiving account. Journal: bank; POS currency: VND.
 
 ## Matching and safety rules
