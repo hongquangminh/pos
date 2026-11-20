@@ -5,6 +5,11 @@
 ### Added
 - **Check Connection** button on the receiving account form (administrators only). It tests the account without a payment and keeps the verdict on the form (`check_result`, `check_date`): whether the webhook URL is a public HTTPS address the provider can call, and, through the adapter's `_vn_check_credentials()` hook, whether the provider accepts the credentials. Adapters older than their matching release report that there is no check. No data migration.
 
+## 20.0.1.3.6
+
+### Security
+- A payment method of a receiving account restricted to users (*Restricted to Users*) can now be archived, unarchived or deleted only by those users and by Administrators. Before, any POS manager could archive or delete the QR method of another store of the same company, and that counter lost its QR payment. An account without a user list behaves as before.
+
 ## 20.0.1.3.5
 
 ### Changed
