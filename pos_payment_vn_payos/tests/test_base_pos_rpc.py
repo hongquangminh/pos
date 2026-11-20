@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.pos_payment_vn_base.models.vn_payment_account import VnProviderDown
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
@@ -289,6 +290,21 @@ class TestBasePosRpc(TransactionCase):
         self.env['vn.payment.intent']._cron_poll_pending()
         self.assertEqual(intent.state, 'pending')
         self.assertTrue(intent.last_checked)  # kept even though the query failed
+
+    def test_cron_asks_a_provider_that_is_down_once_per_run_and_still_expires(self):
+        young, old = self._intent('pending', uuid='line-1'), self._intent('pending', uuid='line-2')
+        self._age(old, 40)
+        calls = self._provider_answers(VnProviderDown('down'))
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(len(calls), 1)  # a timeout per intent would keep the cron worker busy until it is killed
+        self.assertEqual((old.state, young.state), ('expired', 'pending'))
+
+    def test_cron_asks_again_after_a_refusal_that_is_not_an_outage(self):
+        self._intent('pending', uuid='line-1')
+        self._intent('pending', uuid='line-2')
+        calls = self._provider_answers(UserError('this link is unknown'))  # one intent's own problem
+        self.env['vn.payment.intent']._cron_poll_pending()
+        self.assertEqual(len(calls), 2)
 
     def test_cron_marks_a_transfer_found_by_the_query_as_paid(self):
         intent = self._intent('pending')

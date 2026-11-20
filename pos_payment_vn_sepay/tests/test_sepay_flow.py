@@ -3,9 +3,10 @@ import json
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.pos_payment_vn_base import vietqr
+from odoo.addons.pos_payment_vn_base.models.vn_payment_account import VnProviderDown
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
-from odoo.tools import file_path
+from odoo.tools import file_path, mute_logger
 
 KEY = 'webhook-key'
 NUMBER = '0011001234567'
@@ -180,7 +181,7 @@ class TestSepayFlow(HttpCase):
         response.json.return_value = {
             'status': 'success' if status == 200 else 'error', 'message': 'boom', 'data': transactions,
             'meta': {'pagination': {'total': 1, 'has_more': has_more}}}
-        return patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response)
+        return patch('requests.get', return_value=response)
 
     def _tx(self, **kw):
         return {'id': 'a1b2c3d4-0000-0000-0000-000000000001', 'account_number': NUMBER, 'va': None,
@@ -204,7 +205,7 @@ class TestSepayFlow(HttpCase):
             response.json.return_value = {'status': 'success', 'data': txs, 'meta': {'pagination': {'has_more': more}}}
             return response
         pages = [page([self._tx(transaction_content='x')], True), page([self._tx()], False)]
-        with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get',
+        with patch('requests.get',
                    side_effect=pages) as get:
             self.intent._apply_query()
         self.assertEqual([c.kwargs['params']['page'] for c in get.call_args_list], [1, 2])
@@ -262,7 +263,7 @@ class TestSepayFlow(HttpCase):
     def test_rejected_token_says_so(self):
         response = MagicMock(status_code=401)
         response.json.return_value = {'status': 'error', 'message': 'Missing Authorization header'}
-        with patch('odoo.addons.pos_payment_vn_sepay.models.vn_payment_account.requests.get', return_value=response):
+        with patch('requests.get', return_value=response):
             with self.assertRaisesRegex(UserError, 'rejected the API token'):
                 self.account._vn_check_credentials()
 
@@ -284,3 +285,12 @@ class TestSepayFlow(HttpCase):
         with self._api([], status=500):
             self.intent._cancel()
         self.assertEqual(self._state(), 'cancelled')
+
+    @mute_logger('odoo.addons.pos_payment_vn_base.models.vn_payment_account')
+    def test_a_server_error_or_an_unexpected_body_is_not_a_crash(self):
+        with self._api([], status=502), self.assertRaisesRegex(VnProviderDown, 'SePay is not reachable right now'):
+            self.account._sepay_get('/transactions')
+        response = MagicMock(status_code=200)
+        response.json.return_value = ['not', 'an', 'object']
+        with patch('requests.get', return_value=response), self.assertRaisesRegex(UserError, 'refused the request'):
+            self.account._sepay_get('/transactions')

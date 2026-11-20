@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.3
+
+### Changed
+- Tests for a provider that is down (HTTP 5xx, no answer): a refund answered with an HTTP 5xx stays `pending` (see `pos_payment_vn_base` 19.0.1.5.1). Test code only: nothing changes in a production page, in the code or in the data.
+
 ## 19.0.1.3.2
 
 ### Fixed

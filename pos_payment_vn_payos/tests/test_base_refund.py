@@ -1,3 +1,4 @@
+from odoo.addons.pos_payment_vn_base.models.vn_payment_account import VnProviderDown
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
@@ -313,3 +314,16 @@ class TestBaseRefund(TransactionCase):
         self.assertEqual((refund.state, refund.message), ('manual', 'refused'))
         self.assertEqual(len(order.message_ids), notes + 1)
         self.assertIn('by hand', order.message_ids[:1].body)
+
+    def test_the_refund_cron_does_not_log_an_error_when_the_provider_is_down(self):
+        order, intent = self._paid_order()
+        self.answers = [{'state': 'pending'}]
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+
+        def down(account, refund):
+            raise VnProviderDown('down')
+
+        self.patch(self.env.registry['vn.payment.account'], '_query_refund', down)
+        with self.assertNoLogs(BASE_LOGGER, 'ERROR'):
+            self.env['vn.payment.refund']._cron_poll_refunds()
+        self.assertEqual(refund.state, 'pending')  # asked again at the next run
