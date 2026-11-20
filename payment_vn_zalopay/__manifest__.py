@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: ZaloPay',
-    'version': '19.0.1.1.7',
+    'version': '19.0.1.1.8',
     'category': 'Accounting/Payment Providers',
     'sequence': 355,
     'summary': 'Pay website, customer portal and invoice links with ZaloPay: ZaloPay app, VietQR, ATM and card (Vietnam)',
@@ -16,6 +16,8 @@
         'data/payment_provider_data.xml',
         'data/ir_cron.xml',
     ],
+    # Browser tour of the website checkout (tests only: the bundle is loaded when Odoo runs tests).
+    'assets': {'web.assets_tests': ['payment_vn_zalopay/static/tests/tours/*.js']},
     'images': ['static/description/banner.png'],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
