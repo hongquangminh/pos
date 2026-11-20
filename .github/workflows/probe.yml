@@ -3,22 +3,44 @@ on:
   push:
     branches: [ci/pr-agent-probe]
 jobs:
-  probe:
+  review:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {model: chib/deepseek-v4.1-flash, effort: low}
+          - {model: hada/zai-org/glm-5.3-flash, effort: low}
+          - {model: deepseek-v4-pro-0813, effort: low}
     env:
+      GH_TOKEN: ${{ github.token }}
       BASE: ${{ vars.REVIEW_BASE_URL || secrets.REVIEW_BASE_URL || 'https://9r.m4x.id.vn/v1' }}
-      KEY: ${{ secrets.REVIEW_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - name: Models
+      - name: Review PR #147 diff with ${{ matrix.model }} / ${{ matrix.effort }}
+        env:
+          KEY: ${{ secrets.REVIEW_API_KEY }}
         run: |
-          echo "BASE=$BASE"
-          curl -sS -m 30 -H "Authorization: Bearer $KEY" "$BASE/models" | jq -r '.data[]?.id' | sort | head -300 || true
-      - name: Probe
-        run: |
-          for m in chib/deepseek-v4.1-flash hada/zai-org/glm-5.3-flash; do
-            for e in default low none; do
-              python3 .github/probe/probe.py "$m" "$e" 8000 || true
-            done
-          done
+          gh api repos/$GITHUB_REPOSITORY/pulls/147 -H 'Accept: application/vnd.github.diff' > pr.diff
+          wc -c pr.diff
+          RULES=$(yq '.jobs.pr_agent.env.RULES' .github/workflows/pr-agent.yml)
+          start=$(date +%s)
+          set +e
+          timeout 840 docker run --rm --entrypoint python -w /app -v "$PWD":/w \
+            -e "OPENAI_KEY=$KEY" -e "OPENAI.API_BASE=$BASE" \
+            -e "config.model=openai/${{ matrix.model }}" \
+            -e 'config.fallback_models=[]' \
+            -e 'config.retry_same_model_on_timeout=false' \
+            -e 'config.custom_model_max_tokens=200000' -e 'config.max_model_tokens=200000' \
+            -e 'config.max_output_tokens=16000' \
+            -e "config.reasoning_effort=${{ matrix.effort }}" \
+            -e 'config.additional_reasoning_effort_models=["deepseek-v4.1-flash","glm-5.3-flash","deepseek-v4-pro-0813"]' \
+            -e 'config.response_language=vi-VN' \
+            -e 'litellm.custom_llm_provider=openai' -e 'litellm.force_streaming_custom_llm_provider=openai' \
+            -e 'litellm.force_streaming_api_base_substrings=["://"]' \
+            -e "pr_reviewer.extra_instructions=$RULES" \
+            pragent/pr-agent@sha256:b1ed6e8de56eb4d6e4169ee0d5c209bb5ed1ef071a01c0c042c64b80192a785c \
+            -m pr_agent.cli --output /w/out.md --diff-file /w/pr.diff review 2>&1 | grep -vE "DEBUG|Settings file not found" | cut -c1-400 | tail -60
+          echo "ELAPSED $(( $(date +%s) - start ))s model=${{ matrix.model }} effort=${{ matrix.effort }}"
+          echo ---- OUTPUT; cat out.md | head -120
