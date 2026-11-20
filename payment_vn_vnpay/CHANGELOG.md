@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.1.11
+
+### Fixed
+- Refund when VNPay does not answer (timeout, lost connection, HTTP 5xx): core Odoo put the refund transaction in **error**, although VNPay may have made the refund, and refunding the same amount again could pay the customer twice. The refund transaction now stays **pending** with a message to check it in the VNPay portal before refunding again. An HTTP 4xx and an answer that refuses the refund remain an **error**.
+
 ## 19.0.1.1.10
 
 ### Changed

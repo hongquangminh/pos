@@ -2,7 +2,7 @@
 
 MoMo as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the MoMo payment page and pays from the MoMo e-wallet (QR scanned with the MoMo app on a computer, or the app opened by the page on a phone).
 
-- Version: 19.0.1.2.9 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.2.10 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 - User guide (setup, test, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -30,7 +30,7 @@ From your server to MoMo: the amount in dong, a generated order id, the Odoo ref
 
 ## Before you go live
 
-- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls MoMo's refund API (`/v2/gateway/api/refund`, full or partial, minimum 1,000 VND). MoMo answers at once: `resultCode` 0 confirms the refund, 7000 / 7002 keep it pending (check it in the MoMo portal: the module does not poll the refund query API), anything else puts the refund transaction in **error** with MoMo's message and nothing is refunded.
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls MoMo's refund API (`/v2/gateway/api/refund`, full or partial, minimum 1,000 VND). MoMo answers at once: `resultCode` 0 confirms the refund, 7000 / 7002 keep it pending (check it in the MoMo portal: the module does not poll the refund query API), anything else puts the refund transaction in **error** with MoMo's message and nothing is refunded. If MoMo does not answer at all (timeout, HTTP 5xx) the outcome is unknown: the refund stays **pending**, never **error**, so check the MoMo portal before refunding again.
 - The payment page of MoMo expires by itself (MoMo's default lifetime; the module does not set `orderExpireTime`).
 
 ## Known issues (unconfirmed MoMo behaviour)
