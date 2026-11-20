@@ -105,11 +105,6 @@ msgid "Optional. Casso > Settings > API Keys. Lets Odoo ask Casso for transactio
 msgstr "Không bắt buộc. Casso > Thiết lập > Api Keys. Cho phép Odoo hỏi Casso danh sách giao dịch khi mất webhook."
 
 #. module: pos_payment_vn_casso
-#: model_terms:ir.ui.view,arch_db:pos_payment_vn_casso.vn_payment_account_view_form_casso
-msgid "Check API Key"
-msgstr "Kiểm tra API key"
-
-#. module: pos_payment_vn_casso
 #. odoo-python
 #: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
 msgid "The bank must have a 6-digit NAPAS BIN as its BIC (see the Vietnam Bank List app)."
@@ -119,3 +114,27 @@ msgstr "Ngân hàng phải có BIC là mã BIN NAPAS gồm 6 chữ số (xem ứ
 #: model:ir.model.fields,help:pos_payment_vn_casso.field_vn_payment_account__casso_bank_id
 msgid "From the Vietnam Bank List app. Its BIC is the NAPAS BIN printed in the QR."
 msgstr "Lấy từ ứng dụng Vietnam Bank List. BIC của ngân hàng là mã BIN NAPAS in trong mã QR."
+
+#. module: pos_payment_vn_casso
+#. odoo-python
+#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
+msgid "The webhook secret key is empty: every Casso webhook is rejected."
+msgstr "Webhook secret key đang trống: mọi webhook Casso đều bị từ chối."
+
+#. module: pos_payment_vn_casso
+#. odoo-python
+#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
+msgid "No API key: payments are confirmed by webhook only; a lost webhook is never recovered."
+msgstr "Chưa có API key: thanh toán chỉ được xác nhận bằng webhook; webhook bị mất sẽ không được khôi phục."
+
+#. module: pos_payment_vn_casso
+#. odoo-python
+#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
+msgid "The Casso API key works and the account %s is linked."
+msgstr "API key Casso hoạt động và tài khoản %s đã được liên kết."
+
+#. module: pos_payment_vn_casso
+#. odoo-python
+#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
+msgid "The Casso API key works (%s bank accounts) but the account %s is not among them."
+msgstr "API key Casso hoạt động (%s tài khoản ngân hàng) nhưng tài khoản %s không nằm trong số đó."

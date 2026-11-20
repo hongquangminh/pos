@@ -231,3 +231,12 @@ class TestMomoFlow(HttpCase):
             intent._apply_query()
         with patch(POST, return_value=FakeResponse(ValueError('html'), text='<html>')), self.assertRaises(UserError):
             intent._apply_query()
+
+    def test_check_connection_tells_a_working_partner_from_a_refused_one(self):
+        with patch(POST, return_value=FakeResponse({'resultCode': 42, 'message': 'Order not found'})) as post:
+            self.assertEqual([level for level, _text in self.account._vn_check_credentials()], ['ok'])
+        self.assertEqual(post.call_args.args[0], 'https://test-payment.momo.vn/v2/gateway/api/query')
+        with patch(POST, return_value=FakeResponse({'resultCode': 13, 'message': 'Authentication failed'})):
+            (level, text), = self.account._vn_check_credentials()
+        self.assertEqual(level, 'fail')
+        self.assertIn('Authentication failed', text)

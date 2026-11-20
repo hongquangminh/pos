@@ -91,6 +91,9 @@ By hand
 
 1. *Point of Sale > Configuration > VN QR Receiving Accounts* (Administrators): create an account, pick the provider,
    fill in the keys. Save: the **Webhook URL** field is then filled (provider steps are in the adapter guide).
+   Press **Check Connection**: without a payment, it tells whether the webhook URL is a public HTTPS address and
+   whether the provider accepts the keys. The verdict stays on the form; run it again after every change of keys,
+   mode or ``web.base.url``.
 2. *Point of Sale > Configuration > Payment Methods*: create a method, type bank (journal), payment method type
    *External QR*, provider **Vietnam QR (webhook)**, *Receiving Account* = the account of step 1.
 3. Add the method to the Point of Sale (its settings, *Payment* section).
@@ -243,7 +246,8 @@ Going live
 ----------
 
 1. Test the whole flow (QR, payment, cancel, retry) with a **small amount** on a separate receiving account or POS.
-2. Replace sandbox keys and addresses with production ones; keep the test account for later.
+2. Replace sandbox keys and addresses with production ones, then press **Check Connection**; keep the test account
+   for later.
 3. Make sure the provider has the production webhook URL (or, for MoMo and ZaloPay, that ``web.base.url`` is the
    production address).
 4. Take a first real payment and check it in *VN QR Payments*.

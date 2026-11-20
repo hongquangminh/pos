@@ -62,3 +62,15 @@ msgstr "VNPay"
 #: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
 msgid "VNPay answered with an invalid signature."
 msgstr "VNPay trả lời với chữ ký không hợp lệ."
+
+#. module: pos_payment_vn_vnpay
+#. odoo-python
+#: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
+msgid "VNPay accepted the Terminal Code and the Hash Secret."
+msgstr "VNPay chấp nhận Terminal Code và Hash Secret."
+
+#. module: pos_payment_vn_vnpay
+#. odoo-python
+#: code:addons/pos_payment_vn_vnpay/models/vn_payment_account.py:0
+msgid "VNPay refused the check: %s (code %s). Check the Terminal Code, the Hash Secret and the Sandbox switch (a sandbox terminal does not work on the production URL)."
+msgstr "VNPay từ chối phép kiểm tra: %s (mã %s). Hãy kiểm tra Terminal Code, Hash Secret và công tắc Sandbox (terminal sandbox không chạy trên URL production)."
