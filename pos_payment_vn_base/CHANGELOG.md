@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.6
+
+### Security
+- A payment method of a receiving account restricted to users (*Restricted to Users*) can now be archived, unarchived or deleted only by those users and by Administrators. Before, any POS manager could archive or delete the QR method of another store of the same company, and that counter lost its QR payment. An account without a user list behaves as before.
+
 ## 19.0.1.3.5
 
 ### Changed
