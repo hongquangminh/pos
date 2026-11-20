@@ -9,6 +9,8 @@ import qrcode.image.svg
 from odoo import _, api, fields, models, modules
 from odoo.exceptions import AccessError, UserError
 
+from .vn_payment_account import VnProviderDown
+
 _logger = logging.getLogger(__name__)
 
 # The PayOS link itself expires after 15 min (see the adapter); keep a grace period before we call the intent expired.
@@ -280,16 +282,20 @@ class VnPaymentIntent(models.Model):
             ('state', 'in', ('cancelled', 'expired')), ('create_date', '>', now - RECHECK_CLOSED_WINDOW),
             '|', ('last_checked', '=', False), ('last_checked', '<', now - RECHECK_CLOSED_EVERY),
         ])
+        down = set()  # accounts whose provider did not answer: one timeout per account and run, not one per intent
         for intent in (pending | closed).sorted('create_date'):  # oldest first, see account._vn_walk_once
             # A commit per intent: the row locks taken by one query must not block webhooks and cashier buttons
             # until the slowest provider call of the whole run has answered.
             try:
                 with self.env.cr.savepoint():
                     try:
-                        intent._apply_query()
+                        if intent.account_id.id not in down:
+                            intent._apply_query()
                     except UserError as error:
                         # Provider down or key revoked: expected, and the intent must still expire.
                         _logger.warning("VN payment poll: provider query failed for intent %s: %s", intent.id, error)
+                        if isinstance(error, VnProviderDown):
+                            down.add(intent.account_id.id)
                     if intent.state == 'pending' and intent.create_date < now - EXPIRE_AFTER:
                         intent._close('expired')
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others

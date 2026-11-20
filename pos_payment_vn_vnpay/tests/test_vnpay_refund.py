@@ -92,3 +92,14 @@ class TestVnpayRefund(TransactionCase):
         with patch(POST, return_value=FakeResponse(ValueError('html'), text='<html>')):
             refund._send()
         self.assertEqual(refund.state, 'pending')
+
+    @mute_logger(BASE_LOGGER, 'odoo.addons.pos_payment_vn_base.models.vn_payment_account')
+    def test_a_server_error_never_counts_as_failed(self):
+        # HTTP 5xx with a JSON body: VNPay may have processed the refund, so telling the cashier to transfer by
+        # hand could pay the customer twice. Only a refusal (HTTP 200, code other than 00) is `failed`.
+        refund = self._refund()
+        body = {'vnp_ResponseCode': '99', 'vnp_Message': 'Unknown error'}
+        with patch(POST, return_value=FakeResponse(body, status_code=503)):
+            refund._send()
+        self.assertEqual(refund.state, 'pending')
+        self.assertIn('HTTP 503', refund.message)

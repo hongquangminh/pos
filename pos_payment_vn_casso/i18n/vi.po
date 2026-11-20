@@ -26,12 +26,6 @@ msgstr "Số tài khoản chỉ được chứa chữ cái và chữ số."
 #. module: pos_payment_vn_casso
 #. odoo-python
 #: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
-msgid "Casso is not reachable: %s"
-msgstr "Không kết nối được Casso: %s"
-
-#. module: pos_payment_vn_casso
-#. odoo-python
-#: code:addons/pos_payment_vn_casso/models/vn_payment_account.py:0
 msgid "Casso rejected the API key (HTTP 401). Create a new one in Casso > Settings > API Keys."
 msgstr "Casso từ chối API key (HTTP 401). Hãy tạo key mới tại Casso > Thiết lập > Api Keys."
 

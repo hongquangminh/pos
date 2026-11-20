@@ -137,7 +137,7 @@ class TestPayosWebhook(HttpCase):
 
     def test_check_connection_creates_and_cancels_a_test_link(self):
         def answer(**kw):
-            response = MagicMock()
+            response = MagicMock(status_code=200)
             response.json.return_value = {'code': '00', 'desc': 'success', 'data': {}, **kw}
             return response
         with patch('requests.post', return_value=answer()) as post:

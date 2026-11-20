@@ -12,8 +12,8 @@ CONTROLLER = 'odoo.addons.pos_payment_vn_vnpay.controllers.main'
 
 
 class FakeResponse:
-    def __init__(self, data, text=''):
-        self.data, self.text = data, text
+    def __init__(self, data, text='', status_code=200):
+        self.data, self.text, self.status_code = data, text, status_code
 
     def json(self):
         if isinstance(self.data, Exception):

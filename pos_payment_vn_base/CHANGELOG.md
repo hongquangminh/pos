@@ -1,5 +1,14 @@
 # Changelog
 
+## 19.0.1.5.1
+
+### Fixed
+- **A gateway that does not answer is no longer reported as a refusal.** An HTTP 5xx from a provider (VNPay, MoMo, ZaloPay, PayOS), or an answer that is not a JSON object, now counts like a timeout: the call may have reached the provider, so a refund stays `pending` (check the provider's portal) instead of `failed`. Before, a 5xx with a JSON body read as a refusal and the POS asked the cashier to transfer the money by hand, which could pay the customer twice. New `_vn_request()` helper (used by `_vn_http_json()` and by the SePay and Casso adapters) and `VnProviderDown`, a `UserError` subclass.
+- **The cashier sees a short sentence, not a library error.** "PayOS is not reachable right now (no answer within 10 s)." replaces the `HTTPSConnectionPool(host=..., port=443): Max retries exceeded ...` text in the POS alert; the detail goes to the log. The same sentence reaches *Check payment status* and the *Check Connection* verdict.
+- The polling cron asks a provider that did not answer once per run instead of once per pending intent. With 10 s per call (30 s for MoMo) and several open QR payments, one outage used to keep the cron worker busy until Odoo killed it. A pending intent still expires on time. The refund cron logs a provider outage as a warning instead of an error with a traceback.
+- SePay and Casso: an answer that is valid JSON but not an object no longer raises `AttributeError`.
+No data migration.
+
 ## 19.0.1.5.0
 
 ### Changed

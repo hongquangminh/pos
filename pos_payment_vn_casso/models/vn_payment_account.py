@@ -2,7 +2,6 @@ import re
 from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
 
-import requests
 from odoo import _, api, fields, models
 from odoo.addons.pos_payment_vn_base import vietqr
 from odoo.exceptions import UserError, ValidationError
@@ -53,15 +52,14 @@ class VnPaymentAccount(models.Model):
 
     def _casso_get(self, path, params=None):
         self.ensure_one()
-        try:
-            response = requests.get(
-                f"{CASSO_API}{path}", params=params, timeout=TIMEOUT,
-                headers={'Authorization': f"Apikey {self.sudo().casso_api_key}"})
-        except requests.RequestException as error:
-            raise UserError(_("Casso is not reachable: %s", error)) from error
+        response = self._vn_request(
+            'Casso', 'GET', f"{CASSO_API}{path}", params=params, timeout=TIMEOUT,
+            headers={'Authorization': f"Apikey {self.sudo().casso_api_key}"})
         try:
             body = response.json()
         except ValueError:
+            body = None
+        if not isinstance(body, dict):  # valid JSON, but not what the API sends
             body = {}
         if response.status_code == 401 or body.get('error') == 401:
             raise UserError(_(

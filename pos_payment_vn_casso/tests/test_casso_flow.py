@@ -4,15 +4,16 @@ from unittest.mock import MagicMock, patch
 
 from lxml import etree
 from odoo.addons.pos_payment_vn_base import vietqr
+from odoo.addons.pos_payment_vn_base.models.vn_payment_account import VnProviderDown
 from odoo.addons.pos_payment_vn_casso import utils
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
-from odoo.tools import file_path
+from odoo.tools import file_path, mute_logger
 
 SECRET = 'casso-secret'
 NUMBER = '0011001234567'
 CODE = 'POSABCD2345'
-API = 'odoo.addons.pos_payment_vn_casso.models.vn_payment_account.requests.get'
+API = 'requests.get'
 
 
 @tagged('post_install', '-at_install')
@@ -299,3 +300,12 @@ class TestCassoFlow(HttpCase):
         arch = self.env['vn.payment.account'].get_view(view_type='form')['arch']
         node = etree.fromstring(arch).xpath("//field[@name='casso_webhook_secret']")[0]
         self.assertEqual(node.get('required'), "provider == 'casso'")
+
+    @mute_logger('odoo.addons.pos_payment_vn_base.models.vn_payment_account')
+    def test_a_server_error_or_an_unexpected_body_is_not_a_crash(self):
+        with self._api([], status=502), self.assertRaisesRegex(VnProviderDown, 'Casso is not reachable right now'):
+            self.account._casso_get('/transactions')
+        response = MagicMock(status_code=200)
+        response.json.return_value = ['not', 'an', 'object']
+        with patch('requests.get', return_value=response), self.assertRaisesRegex(UserError, 'refused the request'):
+            self.account._casso_get('/transactions')

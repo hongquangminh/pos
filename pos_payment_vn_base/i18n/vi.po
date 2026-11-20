@@ -154,8 +154,26 @@ msgstr "Thanh toán QR VN"
 #. module: pos_payment_vn_base
 #. odoo-python
 #: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
-msgid "%s is not reachable: %s"
-msgstr "Không kết nối được %s: %s"
+msgid "%s is not reachable right now (%s)."
+msgstr "Hiện chưa kết nối được %s (%s)."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "no answer within %s s"
+msgstr "không phản hồi sau %s giây"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "connection failed"
+msgstr "lỗi kết nối"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
+msgid "unexpected answer, HTTP %s"
+msgstr "phản hồi không hợp lệ, HTTP %s"
 
 #. module: pos_payment_vn_base
 #: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_account__user_ids
