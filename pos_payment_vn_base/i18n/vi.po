@@ -182,6 +182,24 @@ msgstr "Bạn không có quyền dùng tài khoản nhận tiền này."
 #. module: pos_payment_vn_base
 #. odoo-python
 #: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "This provider refunds through its API: use the refund request of the POS."
+msgstr "Nhà cung cấp này hoàn tiền qua API: hãy dùng yêu cầu hoàn tiền của POS."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "Transferred by hand, confirmed by %s."
+msgstr "Đã chuyển khoản thủ công, %s xác nhận."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "%(user)s transferred %(amount)s back to the customer by hand for the refund order %(order)s (%(account)s)."
+msgstr "%(user)s đã chuyển khoản thủ công hoàn %(amount)s cho khách ở đơn hoàn %(order)s (%(account)s)."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
 msgid "%(user)s refunded %(amount)s through %(method)s for the refund order %(order)s (%(state)s)."
 msgstr "%(user)s đã hoàn %(amount)s qua %(method)s cho đơn hoàn %(order)s (%(state)s)."
 
