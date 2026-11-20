@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: MoMo (Beta)',
-    'version': '20.0.1.2.8',
+    'version': '20.0.1.2.9',
     'category': 'Accounting/Payment Providers',
     'sequence': 354,
     'summary': 'Pay website, customer portal and invoice links with the MoMo e-wallet (Vietnam)',
@@ -16,6 +16,8 @@
         'data/payment_method_data.xml',
         'data/ir_cron.xml',
     ],
+    # Browser tour of the website checkout (tests only: the bundle is loaded when Odoo runs tests).
+    'assets': {'web.assets_tests': ['payment_vn_momo/static/tests/tours/*.js']},
     'images': ['static/description/banner.png'],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',

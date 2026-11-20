@@ -1,6 +1,6 @@
 {
     'name': 'Payment Provider: PayOS',
-    'version': '20.0.1.0.10',
+    'version': '20.0.1.0.11',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': 'Pay website, customer portal and invoice links by VietQR bank transfer with PayOS (Vietnam)',
@@ -16,6 +16,8 @@
         'data/payment_method_data.xml',
         'data/ir_cron.xml',
     ],
+    # Browser tour of the website checkout (tests only: the bundle is loaded when Odoo runs tests).
+    'assets': {'web.assets_tests': ['payment_vn_payos/static/tests/tours/*.js']},
     'images': ['static/description/banner.png'],
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
