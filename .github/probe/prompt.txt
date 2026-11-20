@@ -1,0 +1,21 @@
+Review this Odoo controller change. Reply with JSON {"findings":[{"file":"","line":0,"issue":"","severity":""}]} only.
+
+--- a/pos_payment_vn_payos/controllers/main.py
++++ b/pos_payment_vn_payos/controllers/main.py
+@@ -20,12 +20,18 @@ class PayosController(http.Controller):
+     @http.route('/pos_payos/webhook/<int:account_id>', type='json', auth='public', csrf=False)
+     def webhook(self, account_id, **kwargs):
+         data = request.get_json_data()
+         account = request.env['vn.payment.account'].sudo().browse(account_id)
+-        if not verify_webhook(data, account.payos_checksum_key):
+-            return {'success': False}
++        sig = data.get('signature')
++        if sig != sign_webhook_data(data.get('data'), account.payos_checksum_key):
++            return {'success': False}
+         intent = request.env['vn.payment.intent'].sudo().search([('order_code', '=', data['data']['orderCode'])])
+-        if intent.amount != data['data']['amount']:
+-            return {'success': False}
++        if intent.amount > data['data']['amount']:
++            return {'success': False}
+         intent._mark_paid()
+         return {'success': True}

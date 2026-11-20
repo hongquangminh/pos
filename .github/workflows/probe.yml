@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [ci/pr-agent-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BASE: ${{ vars.REVIEW_BASE_URL || secrets.REVIEW_BASE_URL || 'https://9r.m4x.id.vn/v1' }}
+      KEY: ${{ secrets.REVIEW_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Models
+        run: |
+          echo "BASE=$BASE"
+          curl -sS -m 30 -H "Authorization: Bearer $KEY" "$BASE/models" | jq -r '.data[]?.id' | sort | head -300 || true
+      - name: Probe
+        run: |
+          for m in chib/deepseek-v4.1-flash hada/zai-org/glm-5.3-flash; do
+            for e in default low none; do
+              python3 .github/probe/probe.py "$m" "$e" 8000 || true
+            done
+          done
