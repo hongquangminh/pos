@@ -42,3 +42,44 @@ class PayosCheckoutTest(WebsiteCheckoutMixin, PayosCommon):
         self._make_json_request(
             self._build_url(PayosController._webhook_url), self._webhook_payload(amount=int(self.amount) - 1000))
         self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))
+
+
+@tagged('post_install', '-at_install')
+class PayosCheckoutTourTest(WebsiteCheckoutMixin, PayosCommon):
+    """The same checkout in a browser: the payment form, the redirect, the return page, the confirmation page."""
+
+    paid = 0
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch(SEND, side_effect=self._api))
+
+    def _api(self, method, endpoint, **kwargs):
+        if method == 'POST':
+            return {'checkoutUrl': CHECKOUT_URL}
+        return self._api_data(amountPaid=self.paid)  # GET /v2/payment-requests/{id}
+
+    def _at_the_gateway(self, tx):
+        self.order_code = int(tx.provider_reference)
+
+    def _return_url(self):
+        return f'{PayosController._return_url}?orderCode={self.order_code}'
+
+    def _webhook(self, **data):
+        return self._json_call(PayosController._webhook_url, self._webhook_payload(**data))
+
+    def test_paid_and_webhook_then_back_on_the_return_url(self):
+        self.paid = int(self.amount)
+        tx = self._tour_checkout(calls=[self._webhook], back=self._return_url)
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_paid_and_back_on_the_return_url_asks_payos(self):
+        """The webhook can be pointed elsewhere: the return page asks PayOS."""
+        self.paid = int(self.amount)
+        tx = self._tour_checkout(back=self._return_url)
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('done', 'sale'))
+
+    def test_wrong_amount_never_confirms_the_order(self):
+        tx = self._tour_checkout(
+            calls=[lambda: self._webhook(amount=int(self.amount) - 1000)], back='/payment/status', outcome='refused')
+        self.assertEqual((tx.state, tx.sale_order_ids.state), ('error', 'draft'))
