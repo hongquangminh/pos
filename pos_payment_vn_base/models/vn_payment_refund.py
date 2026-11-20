@@ -50,13 +50,9 @@ class VnPaymentRefund(models.Model):
     # ---- POS RPC entry points -------------------------------------------------
 
     @api.model
-    def pos_refund(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount, origin_order_ids):
-        """Refund `amount` (positive) of a refund line through the provider.
-
-        Answers `{'state': 'manual'}` when the provider has no refund API (the cashier transfers by hand), else
-        `{'state': 'done'|'pending'|'failed', 'message', 'refund_id'}`. A refusal is an answer, not an error: the
-        cashier can then choose to transfer by hand.
-        """
+    def _pos_refund_target(self, payment_method_id, config_id, amount):
+        """The checks every `pos_refund*` call starts with, as the caller. Returns `(config, method, account, amount)`
+        where config and method are in sudo mode and the amount is a positive integer."""
         self.env['vn.payment.intent']._check_pos_user()
         config = self.env['pos.config'].browse(config_id).exists()
         config.check_access('read')  # as the caller: sudo() below would skip the store/company rules
@@ -71,6 +67,17 @@ class VnPaymentRefund(models.Model):
         amount = int(round(amount))
         if amount <= 0:
             raise UserError(_("The amount to refund must be positive."))
+        return config, method, account, amount
+
+    @api.model
+    def pos_refund(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount, origin_order_ids):
+        """Refund `amount` (positive) of a refund line through the provider.
+
+        Answers `{'state': 'manual'}` when the provider has no refund API (the cashier transfers by hand), else
+        `{'state': 'done'|'pending'|'failed', 'message', 'refund_id'}`. A refusal is an answer, not an error: the
+        cashier can then choose to transfer by hand.
+        """
+        config, method, account, amount = self._pos_refund_target(payment_method_id, config_id, amount)
         if not account._refund_supported():
             return {'state': 'manual'}
 
@@ -120,7 +127,45 @@ class VnPaymentRefund(models.Model):
         refund.account_id._vn_check_user()
         if refund.state == 'failed':
             refund.state = 'manual'
+            refund._post_manual_note()
         return True
+
+    @api.model
+    def pos_refund_record_manual(self, payment_method_id, config_id, line_uuid, order_uuid, order_ref, amount,
+                                 origin_order_ids):
+        """The provider has no refund API and the cashier transferred the money by hand: keep the trace (a `manual`
+        row, a note on the original order). Same arguments as `pos_refund`; answers the refund id, or False when no
+        paid QR payment of the original order has `amount` left, so there is nothing to attach the trace to."""
+        config, method, account, amount = self._pos_refund_target(payment_method_id, config_id, amount)
+        if account._refund_supported():
+            raise UserError(_("This provider refunds through its API: use the refund request of the POS."))
+        # A retry after a reload finds the row already made.
+        done = self._find_done(config, line_uuid)
+        if done:
+            return done.id
+        intent = self._find_intent(account, origin_order_ids or [], amount)
+        done = self._find_done(config, line_uuid)  # a double click can have recorded it while we waited for the lock
+        if done:
+            return done.id
+        if not intent:
+            return False
+        refund = self.sudo().create({
+            'intent_id': intent.id, 'config_id': config.id, 'pos_line_uuid': line_uuid,
+            'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount, 'state': 'manual',
+            'provider_ref': account._refund_new_ref(),
+            'message': _("Transferred by hand, confirmed by %s.", self.env.user.name),
+        })
+        refund._post_manual_note()
+        return refund.id
+
+    def _post_manual_note(self):
+        """Leave the name of whoever confirmed the transfer on the original order (it comes from the browser)."""
+        self.ensure_one()
+        self.intent_id.pos_order_id.sudo().message_post(
+            body=_("%(user)s transferred %(amount)s back to the customer by hand for the refund order %(order)s "
+                   "(%(account)s).", user=self.env.user.name, amount=self.amount, order=self.pos_order_ref or '',
+                   account=self.account_id.name),
+            author_id=self.env.user.partner_id.id)
 
     @api.model
     def _find_done(self, config, line_uuid):
