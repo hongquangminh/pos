@@ -2,7 +2,7 @@
 
 53 Vietnamese banks as `res.bank` records, each with its **NAPAS BIN** (6 digits) in the *Bank Identifier Code* field, country Vietnam.
 
-- Version: 19.0.1.0.2 · License: LGPL-3 · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.0.3 · License: LGPL-3 · Author: M4X Solutions (https://m4x.id.vn)
 - Support: minhhong.erp@gmail.com
 
 ## Why
