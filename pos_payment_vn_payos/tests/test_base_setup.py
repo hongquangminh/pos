@@ -170,6 +170,32 @@ class TestBaseSetup(TransactionCase):
         method_b.vn_payment_account_id = store_b  # Administrator (the test runs as superuser)
         method_b.with_user(manager_b).vn_payment_account_id = store_b
 
+    def test_a_method_of_a_restricted_account_is_archived_or_deleted_only_by_its_users(self):
+        Account = self.env['vn.payment.account']
+        Method = self.env['pos.payment.method']
+        manager_a = new_test_user(self.env, 'vn_setup_mgr_a2', groups='base.group_user,point_of_sale.group_pos_manager')
+        manager_b = new_test_user(self.env, 'vn_setup_mgr_b2', groups='base.group_user,point_of_sale.group_pos_manager')
+        store_b = Account.create({'name': 'Store B', 'provider': 'payos', 'user_ids': manager_b})
+        shared = Account.create({'name': 'Shared', 'provider': 'payos'})
+        vals = {'name': 'QR', 'use_payment_terminal': 'vn_qr', 'image': self._png()}
+        method_b = Method.create({**vals, 'vn_payment_account_id': store_b.id})
+        method_shared = Method.create({**vals, 'vn_payment_account_id': shared.id})
+        # Another store's manager: neither archive, nor unarchive, nor delete.
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_b.with_user(manager_a).active = False
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_b.with_user(manager_a).unlink()
+        self.assertTrue(method_b.exists().active)
+        # Own store's manager, an Administrator, and a method of an account without a list: allowed.
+        method_b.with_user(manager_b).active = False
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            method_b.with_user(manager_a).active = True
+        method_b.active = True  # Administrator (the test runs as superuser)
+        method_shared.with_user(manager_a).active = False
+        method_shared.with_user(manager_a).unlink()
+        method_b.with_user(manager_b).unlink()
+        self.assertFalse(method_b.exists())
+
     def test_a_restricted_account_stays_restricted_on_the_pos_it_is_added_to(self):
         vnd = self.env.ref('base.VND')
         cashier_a = new_test_user(self.env, 'vn_setup_cashier_a', groups='point_of_sale.group_pos_user')
