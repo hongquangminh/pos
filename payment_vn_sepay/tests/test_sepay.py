@@ -7,9 +7,9 @@ from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_sepay import utils
 from odoo.addons.payment_vn_sepay.controllers.main import SepayController
 from odoo.addons.payment_vn_sepay.tests.common import API_KEY, NUMBER, SepayCommon
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Datetime
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tools import file_path, mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
@@ -289,6 +289,13 @@ class SepayTest(SepayCommon, PaymentHttpCommon):
             self.sepay._build_request_url('/transactions'), 'https://userapi-sandbox.sepay.vn/v2/transactions')
         self.assertEqual(
             self.sepay._build_request_headers('GET', '/transactions', {}), {'Authorization': 'Bearer token'})
+
+    def test_check_button_is_for_administrators(self):
+        # Public method, so any employee can call it by RPC: it calls the provider with the secret key.
+        employee = new_test_user(self.env, 'vn_sepay_employee', groups='base.group_user')
+        with patch(SEND) as send, self.assertRaises(AccessError):
+            self.sepay.with_user(employee).action_sepay_check_token()
+        send.assert_not_called()
 
     # --- cron -----------------------------------------------------------------
 

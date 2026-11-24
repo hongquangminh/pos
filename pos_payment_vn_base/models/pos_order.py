@@ -23,6 +23,9 @@ class PosOrder(models.Model):
                 intent = payment.uuid and self.env['vn.payment.intent'].sudo().search([
                     ('pos_line_uuid', '=', payment.uuid), ('state', '=', 'paid'),
                     ('config_id', '=', order.config_id.id), ('amount', '=', int(round(payment.amount))),
+                    # The money arrived in the account of that method: another QR method of the POS (another bank
+                    # account) cannot claim it, or the session books it on the wrong journal.
+                    ('payment_method_id', '=', payment.payment_method_id.id),
                     ('pos_payment_id', 'in', (False, payment.id)),
                 ], limit=1)
                 if not intent:

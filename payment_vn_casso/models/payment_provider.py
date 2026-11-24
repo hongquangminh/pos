@@ -170,6 +170,7 @@ class PaymentProvider(models.Model):
 
     def action_casso_check_key(self):
         self.ensure_one()
+        self.check_access('write')  # public method: an employee with read access must not spend the Casso quota
         accounts = self.sudo()._send_api_request('GET', '/userInfo')['data'].get('bankAccs') or []
         found = any(self._casso_match(account.get('bankSubAccId')) for account in accounts)
         if found:

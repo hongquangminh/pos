@@ -38,6 +38,9 @@ class VnPaymentIntent(models.Model):
 
     def action_reconcile_statements(self):
         """Server action on the list: reconcile what can be reconciled now."""
+        # Public method, so callable by RPC: apply the access rights and record rules (company, `user_ids`) of the
+        # caller before sudo(), as the server action's group does not guard a direct call.
+        self.check_access('read')
         done = self.sudo()._reconcile_statements()
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
             'type': 'success' if done else 'warning', 'sticky': False,
