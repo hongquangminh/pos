@@ -2,6 +2,7 @@ import time
 import uuid
 from datetime import timedelta
 
+import requests
 from odoo import _, api, fields, models
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_vnpay import const, utils
@@ -10,6 +11,18 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 _logger = get_payment_logger(__name__)
+
+
+def _outcome_unknown(error):
+    """Whether the gateway may have handled the request that raised `error`.
+
+    Core wraps a timeout, a lost connection and any HTTP error in the same `ValidationError`; the original exception
+    stays in `__context__`. A timeout or an HTTP 5xx says nothing about the outcome, a 4xx is a refusal.
+    """
+    cause = error.__context__
+    if isinstance(cause, requests.exceptions.HTTPError):
+        return cause.response is not None and cause.response.status_code >= 500
+    return isinstance(cause, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
 
 
 class PaymentTransaction(models.Model):
@@ -91,7 +104,17 @@ class PaymentTransaction(models.Model):
             body['vnp_CreateDate'], body['vnp_IpAddr'], body['vnp_OrderInfo'], secret)
         # The refund has no reference of its own at VNPay but this request id: kept to find it in the VNPay portal.
         self.provider_reference = body['vnp_RequestId']
-        data = provider._send_api_request('POST', '', json=body)
+        try:
+            data = provider._send_api_request('POST', '', json=body)
+        except ValidationError as error:
+            if not _outcome_unknown(error):
+                raise
+            # A refund cannot be rolled back and a second request may pay twice: never `error`, which invites a retry.
+            _logger.warning("VNPay did not answer the refund of %s: %s", self.reference, error)
+            self._set_pending(state_message=_(
+                "VNPay did not answer the refund request: it may or may not have been made. "
+                "Check it in the VNPay portal before refunding again."))
+            return
         if not isinstance(data, dict) or data.get('vnp_ResponseCode') != const.RESPONSE_PAID:
             raise ValidationError(_(
                 "VNPay refused the refund: %(message)s (code %(code)s)",

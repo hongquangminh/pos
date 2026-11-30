@@ -1,5 +1,7 @@
+import json
 from unittest.mock import patch
 
+import requests
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_momo import const, utils
 from odoo.addons.payment_vn_momo.controllers.main import MomoController
@@ -15,6 +17,17 @@ MOMO_TX = 'odoo.addons.payment_vn_momo.models.payment_transaction'
 MOMO_CTRL = 'odoo.addons.payment_vn_momo.controllers.main'
 PAY_PAGE = 'https://test-payment.momo.vn/v2/gateway/pay'
 PAY_URL = f'{PAY_PAGE}?t=abc%3D&s=1'
+
+REQUEST = 'odoo.addons.payment.models.payment_provider.requests.request'
+CORE_PROVIDER = 'odoo.addons.payment.models.payment_provider'  # logs every HTTP error as ERROR
+
+
+def http_response(status, body=None):
+    response = requests.Response()
+    response.status_code = status
+    response._content = json.dumps(body or {}).encode()
+    response.headers['Content-Type'] = 'application/json'
+    return response
 
 
 @tagged('post_install', '-at_install')
@@ -301,6 +314,22 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         with patch(SEND, side_effect=answers):
             refund = source._refund(amount_to_refund=5000)
         self.assertEqual(refund.state, 'pending')
+
+    def test_refund_the_gateway_does_not_answer_is_pending_not_error(self):
+        # Through the real request code of core, which wraps a timeout and an HTTP error in one `ValidationError`.
+        source = self._paid_source()
+        for failure, state in (
+            (requests.exceptions.Timeout(), 'pending'),
+            (requests.exceptions.ConnectionError(), 'pending'),
+            (http_response(502), 'pending'),
+            (http_response(403), 'error'),
+        ):
+            with self.subTest(failure=repr(failure)), mute_logger(MOMO_TX, CORE_PROVIDER):
+                with patch(REQUEST, side_effect=[http_response(200, {'resultCode': 0, 'transId': 1}), failure]):
+                    refund = source._refund(amount_to_refund=5000)
+                self.assertEqual(refund.state, state)
+                if state == 'pending':
+                    self.assertIn('may or may not', refund.state_message)
 
     def test_refused_refund_is_an_error_with_the_momo_message(self):
         source = self._paid_source()

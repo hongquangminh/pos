@@ -2,7 +2,7 @@
 
 ZaloPay as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the ZaloPay payment gateway and pays there with the ZaloPay app, a NAPAS VietQR in any banking app, an ATM / bank account or a card (the methods depend on your ZaloPay contract).
 
-- Version: 19.0.1.1.9 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.1.10 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 - User guide (setup, test, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -30,7 +30,7 @@ From your Odoo server to ZaloPay: the amount in dong, a generated reference, the
 
 ## Before you go live
 
-- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls ZaloPay's `/v2/refund` (full or partial; `m_refund_id` = `yymmdd_<app_id>_<unique>`). ZaloPay only confirms that it received the request, so the refund transaction is **pending** until the cron (every 5 minutes) sees `/v2/query_refund` answer *success*; a refused request is an **error** with ZaloPay's message. A refund ZaloPay never finishes stays pending: check it in the Merchant Portal. ZaloPay refuses a partial refund on some payment sources (`NOT_SUPPORT_PARTIAL_REFUND`).
+- Refunds: the **Refund** button of the transaction (and the refund wizard of an invoice payment) calls ZaloPay's `/v2/refund` (full or partial; `m_refund_id` = `yymmdd_<app_id>_<unique>`). ZaloPay only confirms that it received the request, so the refund transaction is **pending** until the cron (every 5 minutes) sees `/v2/query_refund` answer *success*; a refused request is an **error** with ZaloPay's message. A request ZaloPay does not answer (timeout, HTTP 5xx) also stays **pending**: the cron asks ZaloPay whether the refund exists. A refund ZaloPay never finishes stays pending: check it in the Merchant Portal. ZaloPay refuses a partial refund on some payment sources (`NOT_SUPPORT_PARTIAL_REFUND`).
 - ZaloPay's integration process ends with a check by ZaloPay QC in the sandbox and a few real transactions in production before it enables your production account.
 
 ## Known issues (unconfirmed ZaloPay behaviour)
