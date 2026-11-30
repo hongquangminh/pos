@@ -1,5 +1,12 @@
 # Changelog
 
+## 20.0.1.5.2
+
+### Fixed
+- `pos_refund_manual`: reject a missing refund id with a clear message instead of an access error.
+### Added
+- Vietnamese translations for POS QR refund UI, crons and gateway messages.
+
 ## 20.0.1.5.1
 
 ### Fixed

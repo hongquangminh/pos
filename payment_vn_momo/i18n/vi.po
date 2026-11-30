@@ -97,6 +97,18 @@ msgstr ""
 #. module: payment_vn_momo
 #. odoo-python
 #: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "MoMo does not know a paid transaction for %(ref)s: %(message)s"
+msgstr "MoMo không có giao dịch đã thanh toán cho %(ref)s: %(message)s"
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "MoMo refused the refund: %(message)s (code %(code)s)"
+msgstr "MoMo từ chối hoàn tiền: %(message)s (mã %(code)s)"
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
 msgid "MoMo refused the payment: %(message)s (code %(code)s)"
 msgstr "MoMo từ chối thanh toán: %(message)s (mã %(code)s)"
 

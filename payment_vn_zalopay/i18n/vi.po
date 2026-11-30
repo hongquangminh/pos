@@ -107,6 +107,18 @@ msgstr ""
 #. module: payment_vn_zalopay
 #. odoo-python
 #: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid "ZaloPay does not know a paid order for %(ref)s: %(message)s"
+msgstr "ZaloPay không có đơn đã thanh toán cho %(ref)s: %(message)s"
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid "ZaloPay refused the refund: %s"
+msgstr "ZaloPay từ chối hoàn tiền: %s"
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
 msgid "ZaloPay refused the order: %s"
 msgstr "ZaloPay từ chối đơn hàng: %s"
 
