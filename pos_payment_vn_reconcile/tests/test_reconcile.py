@@ -75,6 +75,15 @@ class TestReconcile(TransactionCase):
         self.assertEqual(intent._reconcile_statements(), 1)
         self.assertEqual(outstanding.amount_residual, 2000)
 
+    def test_split_payments_reconcile_with_the_entry_of_the_exact_amount(self):
+        # Identify Customer: one payment per customer. The bigger one has the lower id, so a plain first fit takes it.
+        big, exact = self._close_session_payment(5000), self._close_session_payment(2000)
+        intent = self._intent()
+        self._statement_line(CODE)
+        self.assertEqual(intent._reconcile_statements(), 1)
+        self.assertTrue(exact.reconciled)
+        self.assertEqual(big.amount_residual, 5000)
+
     def test_nothing_is_matched_without_a_closed_session_payment(self):
         intent = self._intent()
         st_line = self._statement_line(CODE)
