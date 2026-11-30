@@ -95,6 +95,18 @@ msgstr "ZaloPay trả lời không đúng định dạng."
 #. module: payment_vn_zalopay
 #. odoo-python
 #: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
+msgid ""
+"ZaloPay did not answer the refund request: it may or may not have been made. "
+"Odoo asks ZaloPay again by itself; check the ZaloPay portal before refunding "
+"again."
+msgstr ""
+"ZaloPay không trả lời yêu cầu hoàn tiền: giao dịch hoàn có thể đã được thực "
+"hiện hoặc chưa. Odoo sẽ tự hỏi ZaloPay lại; kiểm tra trên cổng ZaloPay trước "
+"khi hoàn tiền lại."
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_transaction.py:0
 msgid "ZaloPay refused the order: %s"
 msgstr "ZaloPay từ chối đơn hàng: %s"
 
