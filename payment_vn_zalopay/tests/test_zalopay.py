@@ -1,6 +1,7 @@
 import json
 from unittest.mock import patch
 
+import requests
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_zalopay import const, utils
 from odoo.addons.payment_vn_zalopay.controllers.main import ZalopayController
@@ -15,6 +16,17 @@ PAYMENT_TX = 'odoo.addons.payment.models.payment_transaction'
 ZALOPAY_TX = 'odoo.addons.payment_vn_zalopay.models.payment_transaction'
 ZALOPAY_CTRL = 'odoo.addons.payment_vn_zalopay.controllers.main'
 ORDER_URL = 'https://qcgateway.zalopay.vn/openinapp?order=abc'
+
+REQUEST = 'odoo.addons.payment.models.payment_provider.requests.request'
+CORE_PROVIDER = 'odoo.addons.payment.models.payment_provider'  # logs every HTTP error as ERROR
+
+
+def http_response(status, body=None):
+    response = requests.Response()
+    response.status_code = status
+    response._content = json.dumps(body or {}).encode()
+    response.headers['Content-Type'] = 'application/json'
+    return response
 
 
 @tagged('post_install', '-at_install')
@@ -264,6 +276,22 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
             APP_ID, data['zp_trans_id'], 5000, data['description'], data['timestamp'], KEY1))
         # ZaloPay only says it received the request.
         self.assertEqual((refund.operation, refund.amount, refund.state), ('refund', -5000, 'pending'))
+
+    def test_refund_the_gateway_does_not_answer_is_pending_not_error(self):
+        # Through the real request code of core, which wraps a timeout and an HTTP error in one `ValidationError`.
+        source = self._paid_source()
+        for failure, state in (
+            (requests.exceptions.Timeout(), 'pending'),
+            (requests.exceptions.ConnectionError(), 'pending'),
+            (http_response(502), 'pending'),
+            (http_response(403), 'error'),
+        ):
+            with self.subTest(failure=repr(failure)), mute_logger(ZALOPAY_TX, CORE_PROVIDER):
+                with patch(REQUEST, side_effect=[http_response(200, self._query_answer()), failure]):
+                    refund = source._refund(amount_to_refund=5000)
+                self.assertEqual(refund.state, state)
+                if state == 'pending':
+                    self.assertIn('may or may not', refund.state_message)
 
     def test_refused_refund_is_an_error_with_the_zalopay_message(self):
         source = self._paid_source()

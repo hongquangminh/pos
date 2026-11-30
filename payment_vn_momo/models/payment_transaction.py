@@ -3,6 +3,7 @@ import uuid
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlsplit
 
+import requests
 from odoo import _, api, fields, models
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_momo import const, utils
@@ -11,6 +12,18 @@ from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
 _logger = get_payment_logger(__name__)
+
+
+def _outcome_unknown(error):
+    """Whether the gateway may have handled the request that raised `error`.
+
+    Core wraps a timeout, a lost connection and any HTTP error in the same `ValidationError`; the original exception
+    stays in `__context__`. A timeout or an HTTP 5xx says nothing about the outcome, a 4xx is a refusal.
+    """
+    cause = error.__context__
+    if isinstance(cause, requests.exceptions.HTTPError):
+        return cause.response is not None and cause.response.status_code >= 500
+    return isinstance(cause, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
 
 
 class PaymentTransaction(models.Model):
@@ -87,7 +100,17 @@ class PaymentTransaction(models.Model):
             'description': f"Hoan tien {source.reference}",
         }
         payload['signature'] = utils.sign_refund(payload, provider.momo_access_key, provider.momo_secret_key)
-        data = self._send_api_request('POST', const.REFUND_ENDPOINT, json=payload)
+        try:
+            data = self._send_api_request('POST', const.REFUND_ENDPOINT, json=payload)
+        except ValidationError as error:
+            if not _outcome_unknown(error):
+                raise
+            # A refund cannot be rolled back and a second request may pay twice: never `error`, which invites a retry.
+            _logger.warning("MoMo did not answer the refund of %s: %s", self.reference, error)
+            self._set_pending(state_message=_(
+                "MoMo did not answer the refund request: it may or may not have been made. "
+                "Check it in the MoMo portal before refunding again."))
+            return
         code = data.get('resultCode') if isinstance(data, dict) else None
         if code == const.RESULT_PAID:
             self._set_done()

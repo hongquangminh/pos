@@ -3,6 +3,7 @@ import time
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlsplit
 
+import requests
 from odoo import _, api, fields, models
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_vn_zalopay import const, utils
@@ -11,6 +12,18 @@ from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
 _logger = get_payment_logger(__name__)
+
+
+def _outcome_unknown(error):
+    """Whether the gateway may have handled the request that raised `error`.
+
+    Core wraps a timeout, a lost connection and any HTTP error in the same `ValidationError`; the original exception
+    stays in `__context__`. A timeout or an HTTP 5xx says nothing about the outcome, a 4xx is a refusal.
+    """
+    cause = error.__context__
+    if isinstance(cause, requests.exceptions.HTTPError):
+        return cause.response is not None and cause.response.status_code >= 500
+    return isinstance(cause, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
 
 
 class PaymentTransaction(models.Model):
@@ -98,17 +111,27 @@ class PaymentTransaction(models.Model):
         amount = int(round(-self.amount))  # a refund transaction carries a negative amount
         description = f"Hoan tien {source.reference}"[:256]
         timestamp = int(time.time() * 1000)
-        data = self._send_api_request('POST', '/v2/refund', data={
-            'app_id': provider.zalopay_app_id,
-            'm_refund_id': self.provider_reference,
-            'zp_trans_id': answer['zp_trans_id'],
-            'amount': amount,
-            'timestamp': timestamp,
-            'description': description,
-            'mac': utils.sign_refund(
-                provider.zalopay_app_id, answer['zp_trans_id'], amount, description, timestamp,
-                provider.zalopay_key1),
-        })
+        try:
+            data = self._send_api_request('POST', '/v2/refund', data={
+                'app_id': provider.zalopay_app_id,
+                'm_refund_id': self.provider_reference,
+                'zp_trans_id': answer['zp_trans_id'],
+                'amount': amount,
+                'timestamp': timestamp,
+                'description': description,
+                'mac': utils.sign_refund(
+                    provider.zalopay_app_id, answer['zp_trans_id'], amount, description, timestamp,
+                    provider.zalopay_key1),
+            })
+        except ValidationError as error:
+            if not _outcome_unknown(error):
+                raise
+            # A refund cannot be rolled back and a second request may pay twice: never `error`, which invites a retry.
+            _logger.warning("ZaloPay did not answer the refund of %s: %s", self.reference, error)
+            self._set_pending(state_message=_(
+                "ZaloPay did not answer the refund request: it may or may not have been made. "
+                "Odoo asks ZaloPay again by itself; check the ZaloPay portal before refunding again."))
+            return
         if data.get('return_code') not in (const.RETURN_SUCCESS, const.RETURN_PROCESSING):
             raise ValidationError(_(
                 "ZaloPay refused the refund: %s", data.get('sub_return_message') or data.get('return_message')))

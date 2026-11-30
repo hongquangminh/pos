@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.1.1.10
+
+### Fixed
+- Refund when ZaloPay does not answer (timeout, lost connection, HTTP 5xx): core Odoo put the refund transaction in **error**, although ZaloPay may have made the refund, and refunding the same amount again could pay the customer twice. The refund transaction now stays **pending** with a message to check it in the ZaloPay Merchant Portal before refunding again. Odoo asks ZaloPay again every 5 minutes and closes it. An HTTP 4xx and an answer that refuses the refund remain an **error**.
+
 ## 20.0.1.1.9
 
 ### Changed

@@ -1,6 +1,8 @@
+import json
 from unittest.mock import patch
 from urllib.parse import parse_qsl, urlsplit
 
+import requests
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_vnpay import const, utils
 from odoo.addons.payment_vn_vnpay.controllers.main import VnpayController
@@ -14,6 +16,17 @@ SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_re
 PAYMENT_TX = 'odoo.addons.payment.models.payment_transaction'
 VNPAY_TX = 'odoo.addons.payment_vn_vnpay.models.payment_transaction'
 VNPAY_CTRL = 'odoo.addons.payment_vn_vnpay.controllers.main'
+
+REQUEST = 'odoo.addons.payment.models.payment_provider.requests.request'
+CORE_PROVIDER = 'odoo.addons.payment.models.payment_provider'  # logs every HTTP error as ERROR
+
+
+def http_response(status, body=None):
+    response = requests.Response()
+    response.status_code = status
+    response._content = json.dumps(body or {}).encode()
+    response.headers['Content-Type'] = 'application/json'
+    return response
 
 
 @tagged('post_install', '-at_install')
@@ -285,6 +298,22 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
             source._refund()
         self.assertEqual(send.call_args.kwargs['json']['vnp_TransactionType'], const.REFUND_FULL)
 
+    def test_refund_the_gateway_does_not_answer_is_pending_not_error(self):
+        # Through the real request code of core, which wraps a timeout and an HTTP error in one `ValidationError`.
+        source = self._paid_source()
+        for failure, state in (
+            (requests.exceptions.Timeout(), 'pending'),
+            (requests.exceptions.ConnectionError(), 'pending'),
+            (http_response(502), 'pending'),
+            (http_response(403), 'error'),
+        ):
+            with self.subTest(failure=repr(failure)), mute_logger(VNPAY_TX, CORE_PROVIDER):
+                with patch(REQUEST, side_effect=[failure]):
+                    refund = source._refund(amount_to_refund=5000)
+                self.assertEqual(refund.state, state)
+                if state == 'pending':
+                    self.assertIn('may or may not', refund.state_message)
+
     def test_refused_refund_is_an_error_with_the_vnpay_message(self):
         source = self._paid_source()
         refused = {'vnp_ResponseCode': '94', 'vnp_Message': 'Duplicate request'}
@@ -302,14 +331,14 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
     def test_unsigned_refund_answer_is_pending_for_a_person(self):
         source = self._paid_source()
         answer = {**self._refund_response(), 'vnp_Amount': '1'}
-        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX):
+        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX, CORE_PROVIDER):
             refund = source._refund(amount_to_refund=5000)
         self.assertEqual(refund.state, 'pending')
 
     def test_cron_leaves_refund_transactions_alone(self):
         source = self._paid_source()
         answer = {**self._refund_response(), 'vnp_Amount': '1'}
-        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX):
+        with patch(SEND, return_value=answer), mute_logger(VNPAY_TX, CORE_PROVIDER):
             refund = source._refund(amount_to_refund=5000)
         self._age(refund, 600)
         with patch(SEND) as send:
