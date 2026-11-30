@@ -2,7 +2,7 @@
 
 Accountants no longer reconcile QR transfers by hand. A paid QR payment (PayOS, SePay, Casso) is matched with the bank statement line of the same transfer, and that line is reconciled with the payment the POS session booked on the outstanding account when it was closed.
 
-- Version: 20.0.1.0.5 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 20.0.1.0.6 ·
 - User guide (how it matches, what is left to the accountant, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
 
 ## How it works

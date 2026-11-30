@@ -1,5 +1,12 @@
 # Changelog
 
+## 20.0.1.0.6
+
+### Fixed
+- Bank reconciliation runs in the receiving account's company (`with_company`) in multi-company databases.
+### Added
+- Vietnamese translations for reconcile fields, filters, action and cron.
+
 ## 20.0.1.0.5
 
 ### Documentation
