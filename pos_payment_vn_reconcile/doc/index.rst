@@ -27,8 +27,9 @@ How it works
 3. A statement line is a match when it is on the journal of the payment method, has exactly the paid amount, is not
    reconciled, is dated at most a day before the payment, and its label, reference or transaction details contain the code
    (case, spaces and punctuation are ignored, because banks change them).
-4. The line is reconciled with the session's outstanding payment. A session books one entry for all its QR payments, so
-   each statement line reconciles a part of it; the payment turns *Paid* when the last part arrives.
+4. The line is reconciled with the session's outstanding payment (*Combine ... POS payments from ...*, or the
+   per-customer entry with *Identify Customer*). A session books one entry for all its QR payments, so each statement
+   line reconciles a part of it; the payment turns *Paid* when the last part arrives.
 
 The matched line is shown on the QR payment (*Bank Statement Line*, *Reconciled*).
 
