@@ -73,7 +73,11 @@ def find_codes(prefix: str, *texts) -> list[str]:
 
 def _sort_keys(value):
     """Casso signs the payload with its object keys sorted (A to Z) at every level."""
-    return {k: _sort_keys(v) for k, v in sorted(value.items())} if isinstance(value, dict) else value
+    if isinstance(value, dict):
+        return {k: _sort_keys(v) for k, v in sorted(value.items())}
+    if isinstance(value, list):
+        return [_sort_keys(v) for v in value]
+    return value
 
 
 def _utf8(text: str) -> bytes:

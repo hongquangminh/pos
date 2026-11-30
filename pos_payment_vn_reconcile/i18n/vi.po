@@ -28,3 +28,43 @@ msgstr "Dòng sao kê %s không ở trạng thái có thể đối soát."
 #: code:addons/pos_payment_vn_reconcile/models/vn_payment_intent.py:0
 msgid "This bank statement line is already matched with another QR payment."
 msgstr "Dòng sao kê này đã được khớp với một thanh toán QR khác."
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.model.fields,field_description:pos_payment_vn_reconcile.field_account_bank_statement_line__vn_intent_ids
+msgid "VN QR Payments"
+msgstr "Thanh toán QR VN"
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.model.fields,field_description:pos_payment_vn_reconcile.field_vn_payment_intent__statement_line_id
+msgid "Bank Statement Line"
+msgstr "Dòng sao kê ngân hàng"
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.model.fields,help:pos_payment_vn_reconcile.field_vn_payment_intent__statement_line_id
+msgid "The bank transaction this payment was matched with, then reconciled with the POS session payment."
+msgstr "Giao dịch ngân hàng đã khớp với khoản thanh toán này và đối soát với thanh toán của ca POS."
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.model.fields,field_description:pos_payment_vn_reconcile.field_vn_payment_intent__statement_reconciled
+msgid "Reconciled"
+msgstr "Đã đối soát"
+
+#. module: pos_payment_vn_reconcile
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_reconcile.vn_payment_intent_view_search_reconcile
+msgid "Paid"
+msgstr "Đã thanh toán"
+
+#. module: pos_payment_vn_reconcile
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_reconcile.vn_payment_intent_view_search_reconcile
+msgid "Not on a bank statement"
+msgstr "Chưa khớp sao kê ngân hàng"
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.actions.server,name:pos_payment_vn_reconcile.action_reconcile_vn_payment_intents
+msgid "Reconcile with bank statement"
+msgstr "Đối soát với sao kê ngân hàng"
+
+#. module: pos_payment_vn_reconcile
+#: model:ir.actions.server,name:pos_payment_vn_reconcile.ir_cron_vn_payment_reconcile_ir_actions_server
+msgid "Vietnam QR Payment: reconcile bank statements"
+msgstr "Thanh toán QR VN: đối soát sao kê ngân hàng"
