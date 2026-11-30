@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.12
+
+### Fixed
+- Casso webhook signature: sort keys inside JSON lists as well as objects.
+
 ## 19.0.1.0.11
 
 ### Changed

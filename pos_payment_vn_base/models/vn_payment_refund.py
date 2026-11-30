@@ -123,6 +123,8 @@ class VnPaymentRefund(models.Model):
         """The provider refused and the cashier transferred the money by hand: keep the trace."""
         self.env['vn.payment.intent']._check_pos_user()
         refund = self.sudo().browse(refund_id).exists()
+        if not refund:
+            raise UserError(_("Refund not found."))
         refund.config_id.with_user(self.env.user).check_access('read')
         refund.account_id._vn_check_user()
         if refund.state == 'failed':
