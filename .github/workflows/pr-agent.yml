@@ -1,7 +1,7 @@
 name: PR-Agent commands
 # PR-Agent (https://github.com/The-PR-Agent/pr-agent): tự chạy /review sau khi workflow CI (lint + test) xanh trên PR,
 # và chạy theo lệnh comment /review, /describe, /improve, /ask "câu hỏi" (chỉ owner/member/collaborator).
-# Gateway chuẩn OpenAI: secret REVIEW_API_KEY, variable/secret REVIEW_BASE_URL. Model đặt cứng trong workflow (docs/pr-agent.md).
+# Gateway chuẩn OpenAI: secret REVIEW_API_KEY, variable/secret REVIEW_BASE_URL. Model: variable PR_AGENT_MODEL, PR_AGENT_FALLBACK_MODEL.
 # Hướng dẫn: docs/pr-agent.md.
 on:
   issue_comment:
@@ -89,6 +89,15 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --silent \
               -f body="Commit \`${sha:0:7}\` đã có kết quả \`$cmd\`: $newer. Push commit mới, hoặc thêm tham số (ví dụ \`$cmd --pr_reviewer.extra_instructions=\"...\"\`) để chạy lại."
           fi
+      - name: Check model variable
+        if: steps.dedupe.outputs.skip != 'true'
+        env:
+          MODEL: ${{ vars.PR_AGENT_MODEL }}
+        run: |
+          if [ -z "$MODEL" ]; then
+            echo "::error::Variable PR_AGENT_MODEL is empty: set it in Settings -> Secrets and variables -> Actions (docs/pr-agent.md)."
+            exit 1
+          fi
       - name: PR-Agent
         if: steps.dedupe.outputs.skip != 'true'
         timeout-minutes: 15 # bước quá giờ thì thất bại, bước báo lỗi bên dưới (if: failure()) vẫn chạy
@@ -108,12 +117,15 @@ jobs:
           #  - max_output_tokens: trần cứng cho suy luận + trả lời; chạm trần thì chuyển ngay sang model dự phòng thay vì chờ.
           #  - fallback_models khác model chính; retry_same_model_on_length mặc định false.
           # Đo ngày 2026-11-20 trên diff PR #147 (28k token): deepseek-v4-pro-0813 124s, có review; glm-5.3-flash 33s, không phát hiện;
-          # deepseek-v4.1-flash vẫn rỗng sau 148s dù effort=low. Nên model chính là deepseek-v4-pro-0813.
-          config.model: openai/deepseek-v4-pro-0813
-          config.fallback_models: '["openai/hada/zai-org/glm-5.3-flash"]'
+          # deepseek-v4.1-flash vẫn rỗng sau 148s dù effort=low. Số đo trên gateway cũ; đổi gateway hay model thì đo lại.
+          # Tên model lấy từ variable PR_AGENT_MODEL (bắt buộc) và PR_AGENT_FALLBACK_MODEL (tuỳ chọn, phải khác model chính),
+          # đúng tên gateway liệt kê ở GET /v1/models, không kèm tiền tố openai/ (workflow tự thêm).
+          # Hai tên này cũng vào additional_reasoning_effort_models: PR-Agent khớp "openai/<tên>" theo đuôi "/<tên>".
+          config.model: openai/${{ vars.PR_AGENT_MODEL }}
+          config.fallback_models: ${{ vars.PR_AGENT_FALLBACK_MODEL && format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL) || '[]' }}
           config.retry_same_model_on_timeout: 'false'
           config.reasoning_effort: low
-          config.additional_reasoning_effort_models: '["deepseek-v4-pro-0813","glm-5.3-flash"]'
+          config.additional_reasoning_effort_models: ${{ format('["{0}","{1}"]', vars.PR_AGENT_MODEL, vars.PR_AGENT_FALLBACK_MODEL || vars.PR_AGENT_MODEL) }}
           config.max_output_tokens: '16000'
           config.custom_model_max_tokens: '200000'
           # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k vẫn bỏ sót file ở PR #140/#141, nên nâng lên 200k.
