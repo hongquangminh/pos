@@ -1,10 +1,17 @@
 # Changelog
 
-## 19.0.1.5.2
+## 19.0.1.5.3
 
 ### Security
 - **A QR payment only pays a line of its own payment method.** Order validation (`pos.order._check_vn_qr_payments`) also requires the intent's payment method to be the one of the payment line. Before, on a Point of Sale with two Vietnam QR methods (two receiving accounts), a tampered client could validate a line of method B with a transfer received on the account of method A, and the session booked that money on the wrong journal. The POS client always sends the method of the line, so nothing changes for a cashier.
 No data migration.
+
+## 19.0.1.5.2
+
+### Fixed
+- `pos_refund_manual`: reject a missing refund id with a clear message instead of an access error.
+### Added
+- Vietnamese translations for POS QR refund UI, crons and gateway messages.
 
 ## 19.0.1.5.1
 

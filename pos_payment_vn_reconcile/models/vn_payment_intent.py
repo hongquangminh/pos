@@ -66,7 +66,7 @@ class VnPaymentIntent(models.Model):
         for intent in self.filtered(lambda i: i.state == 'paid' and not i.statement_line_id):
             try:
                 with self.env.cr.savepoint():
-                    done += intent._reconcile_statement()
+                    done += intent.with_company(intent.account_id.company_id)._reconcile_statement()
             except Exception:  # noqa: BLE001 - one bad intent must not stop the others
                 _logger.exception("VN payment reconcile failed for intent %s", intent.id)
         return done

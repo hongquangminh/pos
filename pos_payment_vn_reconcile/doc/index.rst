@@ -27,8 +27,9 @@ How it works
 3. A statement line is a match when it is on the journal of the payment method, has exactly the paid amount, is not
    reconciled, is dated at most a day before the payment, and its label, reference or transaction details contain the code
    (case, spaces and punctuation are ignored, because banks change them).
-4. The line is reconciled with the session's outstanding payment. A session books one entry for all its QR payments, so
-   each statement line reconciles a part of it; the payment turns *Paid* when the last part arrives.
+4. The line is reconciled with the session's outstanding payment (*Combine ... POS payments from ...*, or the
+   per-customer entry with *Identify Customer*). A session books one entry for all its QR payments, so each statement
+   line reconciles a part of it; the payment turns *Paid* when the last part arrives.
 
 The matched line is shown on the QR payment (*Bank Statement Line*, *Reconciled*).
 
@@ -47,10 +48,33 @@ Nothing is guessed:
 * two statement lines that both fit one payment (same code and amount),
 * a different amount,
 * a missing code (a bank that removes or rewrites the memo code),
-* website payments (``payment_vn_*``) and refunds, which are not covered.
+* refunds, which are not covered,
+* website payments (see below) and MoMo, VNPay and ZaloPay settlements (see below), which this app does not handle.
 
 Odoo Enterprise reconciles through its own bank reconciliation code and Community through the standard journal item
 reconciliation; both leave the same entries. This app has not yet been run against a real bank feed.
+
+Website payments
+----------------
+
+Website payments (``payment_vn_*``) need no extra app on **Odoo Enterprise**. Odoo records one payment per order with the
+memo ``<order> - <transfer code>``, on the outstanding account of the payment method line, and the standard scheduled
+action *Try to reconcile automatically your statement lines* (Accounting) reconciles it with the statement line whose
+**label** contains the transfer code (the code must be longer than 5 characters and appear once; the reference and
+transaction details are not read). Check that the payment method line of the provider has an outstanding account.
+Odoo Community has no automatic reconciliation: reconcile the journal items by hand.
+
+MoMo, VNPay and ZaloPay settlements
+-----------------------------------
+
+These providers pay the merchant later, in one lump that usually covers several sessions and may be net of a fee, and the
+lump carries no code of the QR payments. Nothing matches it automatically, so reconcile it by hand:
+
+1. Close the POS sessions it covers. Each leaves a *Combine <method> POS payments from <session>* entry on the
+   outstanding account.
+2. Enterprise: open the statement line in *Bank Reconciliation*, add those entries so that their total equals the lump,
+   and book a difference (the provider's fee) with a reconcile model such as *Bank Fees*. Community: reconcile the
+   outstanding entries with the statement line from the journal items.
 
 Troubleshooting
 ---------------

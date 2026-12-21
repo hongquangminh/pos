@@ -3,7 +3,7 @@
 ## 19.0.1.2.4
 
 ### Changed
-- Tests for the payment-method check of `pos_payment_vn_base` 19.0.1.5.2 (an intent of another QR method of the same POS does not validate the line). Test code only: nothing changes in a production page, in the code or in the data.
+- Tests for the payment-method check of `pos_payment_vn_base` 19.0.1.5.3 (an intent of another QR method of the same POS does not validate the line). Test code only: nothing changes in a production page, in the code or in the data.
 
 ## 19.0.1.2.3
 

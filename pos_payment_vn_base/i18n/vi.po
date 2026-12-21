@@ -356,3 +356,80 @@ msgstr "URL webhook %s là địa chỉ HTTPS công khai."
 #: code:addons/pos_payment_vn_base/models/vn_payment_account.py:0
 msgid "There is no connection check for this provider."
 msgstr "Nhà cung cấp này chưa có kiểm tra kết nối."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "Refund not found."
+msgstr "Không tìm thấy giao dịch hoàn tiền."
+
+#. module: pos_payment_vn_base
+#. odoo-javascript
+#: code:addons/pos_payment_vn_base/static/src/app/payment_vn_qr.js:0
+msgid "The provider confirms it later: see QR Refunds in the reporting menu."
+msgstr "Nhà cung cấp sẽ xác nhận sau: xem mục Hoàn tiền QR trong menu báo cáo."
+
+#. module: pos_payment_vn_base
+#: model:ir.actions.act_window,name:pos_payment_vn_base.vn_payment_refund_action
+msgid "QR Refunds"
+msgstr "Hoàn tiền QR"
+
+#. module: pos_payment_vn_base
+#: model:ir.ui.menu,name:pos_payment_vn_base.menu_vn_payment_refund
+msgid "VN QR Refunds"
+msgstr "Hoàn tiền QR VN"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_refund_view_search
+msgid "To check"
+msgstr "Cần kiểm tra"
+
+#. module: pos_payment_vn_base
+#: model:ir.actions.server,name:pos_payment_vn_base.ir_cron_vn_payment_poll_ir_actions_server
+msgid "Vietnam QR Payment: poll pending intents"
+msgstr "Thanh toán QR VN: kiểm tra các giao dịch đang chờ"
+
+#. module: pos_payment_vn_base
+#: model:ir.actions.server,name:pos_payment_vn_base.ir_cron_vn_payment_refund_poll_ir_actions_server
+msgid "Vietnam QR Payment: poll pending refunds"
+msgstr "Thanh toán QR VN: kiểm tra các khoản hoàn tiền đang chờ"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The amount to refund must be positive."
+msgstr "Số tiền hoàn phải lớn hơn 0."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "No QR payment of the original order has %s left to refund through the gateway."
+msgstr "Không có thanh toán QR nào của đơn gốc còn đủ %s để hoàn qua cổng thanh toán."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The answer of the provider is unknown (%s). Check this refund in the provider's portal."
+msgstr "Chưa rõ phản hồi của nhà cung cấp (%s). Hãy kiểm tra giao dịch hoàn tiền này trong cổng của nhà cung cấp."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The refund of %(amount)s through %(provider)s failed: %(message)s"
+msgstr "Hoàn %(amount)s qua %(provider)s thất bại: %(message)s"
+
+#. module: pos_payment_vn_base
+#. odoo-javascript
+#: code:addons/pos_payment_vn_base/static/src/app/payment_vn_qr.js:0
+msgid "The refund of %(amount)s was sent. %(message)s"
+msgstr "Đã gửi yêu cầu hoàn %(amount)s. %(message)s"
+
+#. module: pos_payment_vn_base
+#. odoo-javascript
+#: code:addons/pos_payment_vn_base/static/src/app/payment_vn_qr.js:0
+msgid ""
+"The refund could not be sent through the payment gateway: %(message)s. "
+"Transfer %(amount)s back to the customer by hand, then confirm."
+msgstr ""
+"Không gửi được hoàn tiền qua cổng thanh toán: %(message)s. Chuyển khoản "
+"%(amount)s cho khách bằng tay rồi xác nhận."

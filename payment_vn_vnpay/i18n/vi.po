@@ -104,8 +104,24 @@ msgstr "VNPay"
 #. module: payment_vn_vnpay
 #. odoo-python
 #: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid "VNPay refused the refund: %(message)s (code %(code)s)"
+msgstr "VNPay từ chối hoàn tiền: %(message)s (mã %(code)s)"
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
 msgid "VNPay answered with an invalid signature."
 msgstr "VNPay trả lời với chữ ký không hợp lệ."
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_transaction.py:0
+msgid ""
+"VNPay did not answer the refund request: it may or may not have been made. "
+"Check it in the VNPay portal before refunding again."
+msgstr ""
+"VNPay không trả lời yêu cầu hoàn tiền: giao dịch hoàn có thể đã được thực "
+"hiện hoặc chưa. Kiểm tra trên cổng VNPay trước khi hoàn tiền lại."
 
 #. module: payment_vn_vnpay
 #: model:ir.actions.server,name:payment_vn_vnpay.ir_cron_vnpay_sync_pending_ir_actions_server

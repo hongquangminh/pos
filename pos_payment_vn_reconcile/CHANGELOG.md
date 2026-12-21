@@ -1,10 +1,25 @@
 # Changelog
 
-## 19.0.1.0.5
+## 19.0.1.0.7
 
 ### Security
 - **Reconcile action checks the caller's access.** `action_reconcile_statements` is a public method, so any logged-in user could call it by RPC on any QR payment id, and it reconciled bank statement lines as superuser. It now applies the caller's access rights and record rules (company, *Restricted to Users*) first; the list button (Point of Sale managers) and the cron work as before.
 No data migration.
+
+## 19.0.1.0.6
+
+### Fixed
+- Bank reconciliation runs in the receiving account's company (`with_company`) in multi-company databases.
+### Added
+- Vietnamese translations for reconcile fields, filters, action and cron.
+
+## 19.0.1.0.5
+
+### Documentation
+- User guide (`doc/index.rst`, README): website payments reconcile with Odoo Enterprise's standard automatic reconciliation (no extra app), and how to reconcile MoMo, VNPay and ZaloPay settlements by hand.
+
+### Tests
+- Identify Customer: a QR payment is reconciled with the session entry of the exact amount, not the first one that is big enough.
 
 ## 19.0.1.0.4
 

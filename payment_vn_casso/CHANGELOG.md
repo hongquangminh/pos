@@ -1,10 +1,15 @@
 # Changelog
 
-## 19.0.1.0.12
+## 19.0.1.0.13
 
 ### Security
 - The *Check API key* button (`action_casso_check_key`) requires write access to the provider (Administrators). It is a public method that calls Casso with the API key as superuser: any employee could call it by RPC and spend the Casso quota (2 requests a minute) that the polling fallback needs.
 No data migration.
+
+## 19.0.1.0.12
+
+### Fixed
+- Casso webhook signature: sort keys inside JSON lists as well as objects.
 
 ## 19.0.1.0.11
 
