@@ -49,6 +49,9 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         self.assertEqual(self.vnpay._vnpay_get_api_url(), const.SANDBOX_API_URL)
         self.vnpay.state = 'enabled'
         self.assertEqual(self.vnpay._vnpay_get_payment_url(), const.PRODUCTION_PAYMENT_URL)
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.vnpay.vnpay_payment_url = url
         self.vnpay.vnpay_payment_url = 'https://example.test/pay'
         self.assertEqual(self.vnpay._vnpay_get_payment_url(), 'https://example.test/pay')
 
@@ -155,6 +158,15 @@ class VnpayTest(VnpayCommon, PaymentHttpCommon):
         data = self._return_data()
         data['vnp_Amount'] = '100'
         self.assertEqual(self._ipn(data), const.IPN_INVALID_CHECKSUM)
+        self.assertEqual(tx.state, 'draft')
+
+    @mute_logger(VNPAY_CTRL)
+    def test_a_message_signed_for_another_terminal_is_refused(self):
+        # Same hash secret, another terminal code: the message is not about this provider's payment.
+        tx = self._create_vnpay_tx()
+        data = self._return_data(vnp_TmnCode='OTHERTMN')
+        self.assertEqual(self._ipn(data), const.IPN_INVALID_CHECKSUM)
+        self._open(VnpayController._return_url, data)
         self.assertEqual(tx.state, 'draft')
 
     @mute_logger(PAYMENT_TX)

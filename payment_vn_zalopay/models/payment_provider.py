@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from odoo import _, api, fields, models
 from odoo.addons.payment_vn_zalopay import const
 from odoo.exceptions import ValidationError
@@ -95,3 +97,14 @@ class PaymentProvider(models.Model):
         if self.code != 'zalopay':
             return super()._parse_response_error(response)
         return response.text[:200]
+
+    @api.constrains('zalopay_api_url')
+    def _check_zalopay_urls_are_https(self):
+        """A custom gateway URL must be HTTPS: some answers of the gateway carry no signature, TLS is what
+        authenticates them, and the payment page gets the customer's card or wallet."""
+        for record in self.sudo():
+            for name in ('zalopay_api_url',):
+                url = record[name]
+                if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).hostname):
+                    raise ValidationError(_("%(field)s must be an https:// address.",
+                                            field=record._fields[name].string))

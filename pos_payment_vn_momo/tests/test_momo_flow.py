@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from odoo.addons.pos_payment_vn_momo import utils
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 PARTNER, ACCESS_KEY, SECRET = 'MOMOTEST', 'ACCESSKEY1', 'SECRETKEY123'
@@ -84,6 +84,9 @@ class TestMomoFlow(HttpCase):
     def test_production_url_when_the_sandbox_box_is_off(self):
         self.account.momo_sandbox = False
         self.assertEqual(self.account._momo_api_url(), 'https://payment.momo.vn')
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.account.momo_api_url = url
         self.account.momo_api_url = 'https://example.test'
         self.assertEqual(self.account._momo_api_url(), 'https://example.test')
         self.account.write({'momo_sandbox': True, 'momo_api_url': False})
@@ -194,6 +197,8 @@ class TestMomoFlow(HttpCase):
     # --- query ----------------------------------------------------------------
 
     def _query(self, intent, answer):
+        """Ask MoMo about `intent`; MoMo names the order and the partner in its answer, as it does."""
+        answer = {'partnerCode': PARTNER, 'orderId': intent.provider_ref, **answer}
         with patch(POST, return_value=FakeResponse(answer)) as post:
             intent._apply_query()
         intent.invalidate_recordset()
@@ -223,6 +228,14 @@ class TestMomoFlow(HttpCase):
         intent = self._new_intent()
         self._query(intent, {'resultCode': 0, 'amount': 1000, 'transId': 1})
         self.assertEqual(intent.state, 'mismatch')
+
+    def test_a_paid_answer_about_another_order_or_partner_is_refused(self):
+        # No signature to check on a query answer: it must at least be about this payment of this partner.
+        for other in ({'orderId': 'P999'}, {'partnerCode': 'MOMOB'}, {'orderId': None}):
+            intent = self._new_intent()
+            with self.subTest(other=other), self.assertRaisesRegex(UserError, 'another payment'):
+                self._query(intent, {'resultCode': 0, 'amount': 2000, 'transId': 1, **other})
+            self.assertEqual(intent.state, 'pending')
 
     def test_query_when_momo_is_down(self):
         import requests

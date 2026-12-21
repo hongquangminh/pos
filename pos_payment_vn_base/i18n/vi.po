@@ -433,3 +433,64 @@ msgid ""
 msgstr ""
 "Không gửi được hoàn tiền qua cổng thanh toán: %(message)s. Chuyển khoản "
 "%(amount)s cho khách bằng tay rồi xác nhận."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "No refund order of the Point of Sale holds this refund."
+msgstr "Không có đơn hoàn nào của POS chứa khoản hoàn này."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The refund order %(order)s shows %(shown)s, the refund sent %(sent)s."
+msgstr "Đơn hoàn %(order)s ghi %(shown)s, nhưng khoản hoàn đã gửi %(sent)s."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The refund order %(order)s does not refund %(origin)s, the order this QR payment paid."
+msgstr "Đơn hoàn %(order)s không hoàn đơn %(origin)s, là đơn mà khoản thanh toán QR này đã trả."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The QR refund %(ref)s of %(amount)s now matches the refund order %(order)s."
+msgstr "Khoản hoàn QR %(ref)s %(amount)s nay đã khớp với đơn hoàn %(order)s."
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "The QR refund %(ref)s of %(amount)s made by %(user)s on %(config)s needs a review: %(issue)s"
+msgstr "Khoản hoàn QR %(ref)s %(amount)s do %(user)s thực hiện trên %(config)s cần được kiểm tra: %(issue)s"
+
+#. module: pos_payment_vn_base
+#. odoo-python
+#: code:addons/pos_payment_vn_base/models/vn_payment_refund.py:0
+msgid "Review QR refund %s"
+msgstr "Kiểm tra khoản hoàn QR %s"
+
+#. module: pos_payment_vn_base
+#: model:ir.actions.server,name:pos_payment_vn_base.ir_cron_vn_payment_review_refunds_ir_actions_server
+msgid "Vietnam QR Payment: compare refunds with refund orders"
+msgstr "Thanh toán QR VN: đối chiếu khoản hoàn với đơn hoàn"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_refund_view_search
+msgid "Needs review"
+msgstr "Cần kiểm tra lại"
+
+#. module: pos_payment_vn_base
+#: model_terms:ir.ui.view,arch_db:pos_payment_vn_base.vn_payment_refund_view_list
+msgid "Refunded By"
+msgstr "Người hoàn"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_refund__review_needed
+msgid "Needs Review"
+msgstr "Cần kiểm tra lại"
+
+#. module: pos_payment_vn_base
+#: model:ir.model.fields,field_description:pos_payment_vn_base.field_vn_payment_refund__review_note
+msgid "Review Reason"
+msgstr "Lý do cần kiểm tra"

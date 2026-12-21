@@ -158,3 +158,15 @@ msgstr "Đã hết thời gian thanh toán của MoMo."
 #: model:ir.model.fields,help:payment_vn_momo.field_payment_provider__momo_secret_key
 msgid "Used to sign and check every message."
 msgstr "Dùng để ký và kiểm tra mọi thông điệp."
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_transaction.py:0
+msgid "MoMo answered about another payment (%s)."
+msgstr "MoMo trả lời về một khoản thanh toán khác (%s)."
+
+#. module: payment_vn_momo
+#. odoo-python
+#: code:addons/payment_vn_momo/models/payment_provider.py:0
+msgid "%(field)s must be an https:// address."
+msgstr "%(field)s phải là địa chỉ https://."

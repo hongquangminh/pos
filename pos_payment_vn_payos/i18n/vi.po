@@ -33,3 +33,9 @@ msgstr "Đăng ký webhook"
 #: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
 msgid "PayOS accepted the Client ID, the API key and the checksum key (a test link was created and cancelled; no payment was made)."
 msgstr "PayOS chấp nhận Client ID, API key và checksum key (đã tạo rồi huỷ một link thử, không có khoản thanh toán nào)."
+
+#. module: pos_payment_vn_payos
+#. odoo-python
+#: code:addons/pos_payment_vn_payos/models/vn_payment_account.py:0
+msgid "PayOS answered with an invalid signature."
+msgstr "PayOS trả lời với chữ ký không hợp lệ."

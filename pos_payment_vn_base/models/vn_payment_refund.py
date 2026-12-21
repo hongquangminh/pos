@@ -10,6 +10,10 @@ _logger = logging.getLogger(__name__)
 
 # A refund the provider has not closed after this long is not asked again (the provider's portal has the truth).
 RECHECK_WINDOW = timedelta(days=30)
+# A refund is compared with the refund order of the POS once the POS had this long to sync it (a POS can work offline
+# for a while); older refunds are not compared any more.
+REVIEW_AFTER = timedelta(hours=6)
+REVIEW_WINDOW = timedelta(days=30)
 
 
 class VnPaymentRefund(models.Model):
@@ -43,6 +47,15 @@ class VnPaymentRefund(models.Model):
     message = fields.Text(help="What the provider answered, or why the outcome is unknown.")
     raw_payload = fields.Text()
     last_checked = fields.Datetime()
+    session_id = fields.Many2one('pos.session', index='btree_not_null', ondelete='set null',
+                                 help="The open session of the Point of Sale when the refund was made.")
+    # `pos_refund` runs before the refund order exists on the server, so it cannot require one: the refund is
+    # compared with the refund order afterwards (`_cron_review_refunds`), and a mismatch is flagged for a manager.
+    review_checked = fields.Boolean(copy=False, help="Compared with the refund order of the Point of Sale.")
+    review_needed = fields.Boolean(
+        string="Needs Review", copy=False, index=True,
+        help="No refund order of the Point of Sale matches this refund: a manager should look at it.")
+    review_note = fields.Char(string="Review Reason", copy=False)
 
     _provider_ref_uniq = models.Constraint(
         'unique(account_id, provider_ref)', "This provider reference is already used.")
@@ -96,8 +109,8 @@ class VnPaymentRefund(models.Model):
             return {'state': 'failed', 'refund_id': False, 'message': _(
                 "No QR payment of the original order has %s left to refund through the gateway.", amount)}
         refund = self.sudo().create({
-            'intent_id': intent.id, 'config_id': config.id, 'pos_line_uuid': line_uuid,
-            'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
+            'intent_id': intent.id, 'config_id': config.id, 'session_id': config.current_session_id.id,
+            'pos_line_uuid': line_uuid, 'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
             'provider_ref': account._refund_new_ref(),
         })
         self._commit()
@@ -152,8 +165,9 @@ class VnPaymentRefund(models.Model):
         if not intent:
             return False
         refund = self.sudo().create({
-            'intent_id': intent.id, 'config_id': config.id, 'pos_line_uuid': line_uuid,
-            'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount, 'state': 'manual',
+            'intent_id': intent.id, 'config_id': config.id, 'session_id': config.current_session_id.id,
+            'pos_line_uuid': line_uuid, 'pos_order_uuid': order_uuid, 'pos_order_ref': order_ref, 'amount': amount,
+            'state': 'manual',
             'provider_ref': account._refund_new_ref(),
             'message': _("Transferred by hand, confirmed by %s.", self.env.user.name),
         })
@@ -234,6 +248,73 @@ class VnPaymentRefund(models.Model):
                 _logger.warning("VN payment refund poll: provider query failed for refund %s: %s", refund.id, error)
             except Exception:  # noqa: BLE001 - one bad refund must not stop the others
                 _logger.exception("VN payment refund poll failed for refund %s", refund.id)
+
+
+    # ---- review against the refund order -------------------------------------
+
+    def _review_issue(self):
+        """Why no refund order of the POS matches this refund, or False when one does."""
+        self.ensure_one()
+        payment = self.pos_payment_id
+        if not payment:
+            return _("No refund order of the Point of Sale holds this refund.")
+        order = payment.pos_order_id
+        if int(round(-payment.amount)) != self.amount:
+            return _("The refund order %(order)s shows %(shown)s, the refund sent %(sent)s.",
+                     order=order.name, shown=int(round(-payment.amount)), sent=self.amount)
+        origin = self.intent_id.pos_order_id
+        if origin and origin not in order.lines.refunded_orderline_id.order_id:
+            return _("The refund order %(order)s does not refund %(origin)s, the order this QR payment paid.",
+                     order=order.name, origin=origin.name)
+        return False
+
+    def _review(self):
+        """Compare each refund with its refund order; flag a mismatch, clear a flag a late sync resolved."""
+        for refund in self:
+            issue = refund._review_issue()
+            was_flagged = refund.review_needed
+            refund.write({'review_checked': True, 'review_needed': bool(issue), 'review_note': issue or False})
+            if issue and not was_flagged:
+                refund._flag_for_review(issue)
+            elif was_flagged and not issue:
+                refund.intent_id.pos_order_id.message_post(body=_(
+                    "The QR refund %(ref)s of %(amount)s now matches the refund order %(order)s.",
+                    ref=refund.provider_ref, amount=refund.amount, order=refund.pos_order_id.name))
+
+    def _flag_for_review(self, issue):
+        """Tell the managers: a note on the paid order, a to-do on the session for each POS manager of the company
+        but the user who refunded (the one the review is about)."""
+        self.ensure_one()
+        message = _("The QR refund %(ref)s of %(amount)s made by %(user)s on %(config)s needs a review: %(issue)s",
+                    ref=self.provider_ref, amount=self.amount, user=self.create_uid.name, config=self.config_id.name,
+                    issue=issue)
+        self.intent_id.pos_order_id.message_post(body=message)
+        session = self.session_id or self.env['pos.session'].search(
+            [('config_id', '=', self.config_id.id)], order='id desc', limit=1)
+        if not session:
+            return
+        company = self.config_id.company_id
+        managers = self.env.ref('point_of_sale.group_pos_manager').all_user_ids.filtered(
+            lambda user: user.active and not user.share and company in user.company_ids) - self.create_uid
+        for manager in managers:
+            session.activity_schedule(
+                'mail.mail_activity_data_todo', user_id=manager.id,
+                summary=_("Review QR refund %s", self.provider_ref), note=message)
+
+    @api.model
+    def _cron_review_refunds(self):
+        """Compare the refunds sent through a gateway (or by hand) with the refund orders the POS synced."""
+        now = fields.Datetime.now()
+        refunds = self.sudo().search([
+            ('review_checked', '=', False), ('state', 'in', ('pending', 'done', 'manual')),
+            ('create_date', '<', now - REVIEW_AFTER), ('create_date', '>', now - REVIEW_WINDOW),
+        ])
+        for refund in refunds:
+            try:
+                with self.env.cr.savepoint():
+                    refund._review()
+            except Exception:  # noqa: BLE001 - one bad refund must not stop the others
+                _logger.exception("VN payment refund review failed for refund %s", refund.id)
 
 
 class VnPaymentIntent(models.Model):

@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.4.4
+
+### Security
+- A paid answer of the query API is believed only when it names this payment (`orderId`) and the account's partner code. MoMo documents no signature for the v2 query answer, so it cannot be checked.
+- **MoMo API URL** must be an `https://` address (a constraint on save). Some answers of the gateway carry no signature, so TLS is what authenticates them.
+
 ## 19.0.1.4.3
 
 ### Changed

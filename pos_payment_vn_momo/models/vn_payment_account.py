@@ -1,7 +1,8 @@
 import uuid
+from urllib.parse import urlsplit
 
-from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 from .. import utils
 
@@ -107,8 +108,12 @@ class VnPaymentAccount(models.Model):
             return super()._query_payment(intent)
         data = self._momo_query(intent.provider_ref)
         code = data.get('resultCode')
-        # shortcut: the answer is believed without a signature (it comes over TLS from MoMo's host, like
-        # the PayOS status call); an unknown order (code 42) or a payment in progress means "nothing yet".
+        # The answer carries no signature we can check (MoMo documents none for the v2 query): a paid answer is only
+        # believed when it names this payment and this partner. An unknown order (code 42) or a payment in
+        # progress means "nothing yet".
+        if code == RESULT_PAID and (str(data.get('orderId')) != intent.provider_ref
+                                    or data.get('partnerCode') != self.momo_partner_code):
+            raise UserError(_("MoMo answered about another payment (%s).", data.get('orderId')))
         return {
             'paid': code == RESULT_PAID,
             'amount': int(data.get('amount') or 0) if code == RESULT_PAID else 0,
@@ -126,3 +131,14 @@ class VnPaymentAccount(models.Model):
         return [('fail', _("MoMo refused the check: %s (code %s). Check the Partner Code, the Access Key, the Secret "
                            "Key and the Sandbox switch (a sandbox partner code does not work on the production URL).",
                            data.get('message'), data.get('resultCode')))]
+
+    @api.constrains('momo_api_url')
+    def _check_momo_urls_are_https(self):
+        """A custom gateway URL must be HTTPS: some answers of the gateway carry no signature, TLS is what
+        authenticates them, and the payment page gets the customer's card or wallet."""
+        for record in self.sudo():
+            for name in ('momo_api_url',):
+                url = record[name]
+                if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).hostname):
+                    raise ValidationError(_("%(field)s must be an https:// address.",
+                                            field=record._fields[name].string))

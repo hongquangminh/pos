@@ -1,5 +1,5 @@
 from odoo import _, fields, models
-from odoo.addons.payment_vn_payos import const
+from odoo.addons.payment_vn_payos import const, utils
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
@@ -55,13 +55,19 @@ class PaymentProvider(models.Model):
             return super()._build_request_headers(*args, **kwargs)
         return {'x-client-id': self.payos_client_id, 'x-api-key': self.payos_api_key}
 
-    def _parse_response_content(self, response, **kwargs):
-        """Override of `payment`: PayOS answers HTTP 200 with `code != '00'` on business errors."""
+    def _parse_response_content(self, response, payos_signed=False, **kwargs):
+        """Override of `payment`: PayOS answers HTTP 200 with `code != '00'` on business errors.
+
+        :param bool payos_signed: The answer decides a payment, so its `signature` (made with the checksum key, like
+            a webhook's) must match, as PayOS's own SDK requires for payment-requests answers.
+        """
         if self.code != 'payos':
             return super()._parse_response_content(response, **kwargs)
         body = response.json()
         if body.get('code') != '00':
             raise ValidationError(_("PayOS refused the request: %s", body.get('desc')))
+        if payos_signed and not utils.verify_webhook(body, self.sudo().payos_checksum_key):
+            raise ValidationError(_("PayOS answered with an invalid signature."))
         return body.get('data') or {}
 
     def _parse_response_error(self, response):

@@ -23,13 +23,17 @@ class VnPaymentAccount(models.Model):
 
     # ---- HTTP -----------------------------------------------------------------
 
-    def _payos_request(self, method, path, payload=None):
+    def _payos_request(self, method, path, payload=None, signed=False):
+        """The `data` of a PayOS answer. `signed`: the answer decides a payment, so its `signature` (made with the
+        checksum key, like a webhook's) must match, as PayOS's own SDK requires for payment-requests answers."""
         self.ensure_one()
         body = self._vn_http_json(
             'PayOS', method, PAYOS_URL + path, timeout=TIMEOUT, json=payload,
             headers={'x-client-id': self.payos_client_id, 'x-api-key': self.payos_api_key})
         if body.get('code') != '00':
             raise UserError(_("PayOS refused the request: %s", body.get('desc') or body.get('code')))
+        if signed and not utils.verify_webhook(body, self.payos_checksum_key):
+            raise UserError(_("PayOS answered with an invalid signature."))
         return body.get('data') or {}
 
     # ---- adapter hooks --------------------------------------------------------
@@ -75,7 +79,7 @@ class VnPaymentAccount(models.Model):
     def _query_payment(self, intent):
         if self.provider != 'payos':
             return super()._query_payment(intent)
-        data = self._payos_request('GET', f"/v2/payment-requests/{intent.provider_ref}")
+        data = self._payos_request('GET', f"/v2/payment-requests/{intent.provider_ref}", signed=True)
         amount_paid = int(data.get('amountPaid') or 0)
         return {
             'paid': amount_paid > 0,

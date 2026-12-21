@@ -95,7 +95,7 @@ class TestPayosWebhook(HttpCase):
 
     def _cancel_with(self, status=None, query_fails=False, paid=0):
         """Cancel while PayOS refuses `/cancel` and answers the status query as given."""
-        def fake(account, method, path, payload=None):
+        def fake(account, method, path, payload=None, signed=False):
             if path.endswith('/cancel') or query_fails:
                 raise UserError('refused')
             return {'status': status, 'amountPaid': paid}
@@ -134,6 +134,31 @@ class TestPayosWebhook(HttpCase):
         self.intent.qr_code = '00020101021238570010A000000727'
         self.assertTrue(self.intent._pos_payload(with_qr=True)['qr_image'].startswith('data:image/svg+xml;base64,'))
         self.assertNotIn('qr_image', self.intent._pos_payload())  # the 3 s polls do not redraw it
+
+    def _query_with(self, key=KEY, signature=None):
+        """The status query (`Check now`, cron) answered with a paid link signed with `key`."""
+        data = {'id': 'link-1', 'orderCode': int(self.intent.provider_ref), 'amount': 2000, 'amountPaid': 2000,
+                'amountRemaining': 0, 'status': 'PAID', 'createdAt': '2026-12-21T10:00:00+07:00',
+                'transactions': [{'reference': 'TXN1', 'amount': 2000, 'counterAccountName': None}],
+                'canceledAt': None, 'cancellationReason': None}
+        response = MagicMock(status_code=200)
+        response.json.return_value = {
+            'code': '00', 'desc': 'success', 'data': data,
+            'signature': utils.sign_webhook_data(data, key) if signature is None else signature}
+        with patch('requests.get', return_value=response):
+            self.intent._apply_query()
+        self.intent.invalidate_recordset()
+        return self.intent.state
+
+    def test_query_answer_signed_with_the_checksum_key_is_believed(self):
+        self.assertEqual(self._query_with(), 'paid')
+
+    def test_query_answer_without_a_valid_signature_is_refused(self):
+        for key, signature in (('wrong', None), (KEY, '')):  # another key, no signature
+            with self.subTest(key=key, signature=signature), \
+                    self.assertRaisesRegex(UserError, 'invalid signature'):
+                self._query_with(key, signature)
+            self.assertEqual(self.intent.state, 'pending')
 
     def test_check_connection_creates_and_cancels_a_test_link(self):
         def answer(**kw):

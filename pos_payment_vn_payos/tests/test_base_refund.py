@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.addons.pos_payment_vn_base.models.vn_payment_account import VnProviderDown
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
@@ -327,3 +330,96 @@ class TestBaseRefund(TransactionCase):
         with self.assertNoLogs(BASE_LOGGER, 'ERROR'):
             self.env['vn.payment.refund']._cron_poll_refunds()
         self.assertEqual(refund.state, 'pending')  # asked again at the next run
+
+    # --- review against the refund order ---------------------------------------
+
+    def _line(self, order, qty, refunded=None):
+        product = self.env['product.product'].search([('name', '=', 'VN refund item')], limit=1) \
+            or self.env['product.product'].create({'name': 'VN refund item', 'list_price': 2000})
+        return self.env['pos.order.line'].create({
+            'order_id': order.id, 'product_id': product.id, 'qty': qty, 'price_unit': 2000,
+            'price_subtotal': 2000 * qty, 'price_subtotal_incl': 2000 * qty,
+            'refunded_orderline_id': refunded.id if refunded else False,
+        })
+
+    def _sync_refund_order(self, refunded_order, amount=2000, uuid='ref-line-1'):
+        """What the POS syncs: a refund order whose line refunds `refunded_order`, paid back by QR (negative)."""
+        refund_order = self.env['pos.order'].create({
+            'session_id': self.session.id, 'company_id': self.env.company.id,
+            'amount_tax': 0, 'amount_total': 0, 'amount_paid': 0, 'amount_return': 0, 'lines': [],
+        })
+        origin_line = refunded_order.lines[:1] or self._line(refunded_order, 1)
+        self._line(refund_order, -1, refunded=origin_line)
+        self.env['pos.payment'].create({
+            'pos_order_id': refund_order.id, 'payment_method_id': self.method.id, 'amount': -amount, 'uuid': uuid,
+        })
+        return refund_order
+
+    def _age(self, refund, hours=7):
+        self.env.cr.execute("UPDATE vn_payment_refund SET create_date = %s WHERE id = %s",
+                            (fields.Datetime.now() - timedelta(hours=hours), refund.id))
+        refund.invalidate_recordset()
+
+    def _reviewed(self, refund):
+        self._age(refund)
+        self.env['vn.payment.refund']._cron_review_refunds()
+        refund.invalidate_recordset()
+        return refund.review_needed
+
+    def test_a_refund_held_by_its_refund_order_passes_the_review(self):
+        order, intent = self._paid_order()
+        self._line(order, 1)
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        self._sync_refund_order(order)
+        self.assertFalse(self._reviewed(refund))
+        self.assertTrue(refund.review_checked)
+
+    def test_a_refund_without_a_refund_order_is_flagged_for_the_managers(self):
+        manager = new_test_user(self.env, 'vn_refund_manager', groups='point_of_sale.group_pos_manager')
+        order, intent = self._paid_order()
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        self.assertEqual(refund.session_id, self.session)
+        notes = len(order.message_ids)
+        self.assertTrue(self._reviewed(refund))
+        self.assertIn('No refund order', refund.review_note)
+        self.assertEqual(len(order.message_ids), notes + 1)
+        self.assertIn('needs a review', order.message_ids[:1].body)
+        activities = self.session.activity_ids
+        self.assertIn(manager, activities.user_id)
+        self.assertTrue(all(a.summary == f"Review QR refund {refund.provider_ref}" for a in activities))
+        # Reviewed once: the next run does not flag it again.
+        self.env['vn.payment.refund']._cron_review_refunds()
+        self.assertEqual(self.session.activity_ids, activities)
+
+    def test_a_refund_order_with_another_amount_or_order_is_flagged(self):
+        for case, (amount, refunds_the_paid_order) in {'amount': (1000, True), 'order': (2000, False)}.items():
+            with self.subTest(case=case):
+                order, intent = self._paid_order(uuid=f'pay-{case}')
+                self._line(order, 1)
+                refund = self.env['vn.payment.refund'].browse(
+                    self._refund(order, uuid=f'ref-{case}')['refund_id'])
+                other, _intent = self._paid_order(uuid=f'other-{case}')
+                self._sync_refund_order(order if refunds_the_paid_order else other, amount=amount,
+                                        uuid=f'ref-{case}')
+                self.assertTrue(self._reviewed(refund))
+                self.assertIn('shows 1000' if case == 'amount' else 'does not refund', refund.review_note)
+
+    def test_a_refund_order_synced_late_clears_the_flag(self):
+        order, intent = self._paid_order()
+        self._line(order, 1)
+        refund = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        self.assertTrue(self._reviewed(refund))
+        self._sync_refund_order(order)
+        self.assertFalse(refund.review_needed)
+        self.assertIn('now matches', order.message_ids[:1].body)
+
+    def test_a_refused_or_recent_refund_is_not_reviewed(self):
+        order, intent = self._paid_order()
+        self.answers = [{'state': 'failed', 'message': 'no'}]
+        refused = self.env['vn.payment.refund'].browse(self._refund(order)['refund_id'])
+        self.assertFalse(self._reviewed(refused))
+        self.assertFalse(refused.review_checked)
+        self.answers = [{'state': 'done', 'txn_id': 'T2'}]
+        recent = self.env['vn.payment.refund'].browse(self._refund(order, uuid='ref-line-2')['refund_id'])
+        self.env['vn.payment.refund']._cron_review_refunds()  # made just now: the POS may not have synced yet
+        self.assertFalse(recent.review_checked)

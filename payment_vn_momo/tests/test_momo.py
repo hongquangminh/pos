@@ -51,6 +51,9 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
         self.momo.state = 'enabled'
         self.assertEqual(self.momo._build_request_url(const.QUERY_ENDPOINT),
                          'https://payment.momo.vn/v2/gateway/api/query')
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.momo.momo_api_url = url
         self.momo.momo_api_url = 'https://example.test'
         self.assertEqual(self.momo._momo_get_api_url(), 'https://example.test')
 
@@ -224,9 +227,23 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     # --- query ----------------------------------------------------------------
 
+    def _paid_answer(self, **values):
+        """A paid answer of the query API: MoMo names the order and the partner in it."""
+        return {'resultCode': 0, 'amount': 20000, 'transId': 1, 'orderId': self.order_id, 'partnerCode': PARTNER_CODE,
+                **values}
+
+    def test_sync_refuses_a_paid_answer_about_another_order_or_partner(self):
+        # No signature to check on a query answer: it must at least be about this payment of this partner.
+        for other in ({'orderId': '999'}, {'partnerCode': 'MOMOB'}, {'orderId': None}):
+            tx = self._create_momo_tx(reference=f"other-{other}")
+            with self.subTest(other=other), patch(SEND, return_value=self._paid_answer(**other)), \
+                    self.assertRaisesRegex(ValidationError, 'another payment'):
+                tx._momo_sync()
+            self.assertEqual(tx.state, 'draft')
+
     def test_sync_sends_a_signed_query_and_confirms(self):
         tx = self._create_momo_tx()
-        with patch(SEND, return_value={'resultCode': 0, 'amount': 20000, 'transId': 4088878653}) as send:
+        with patch(SEND, return_value=self._paid_answer(transId=4088878653)) as send:
             tx._momo_sync()
         self.assertEqual(send.call_args.args, ('POST', const.QUERY_ENDPOINT))
         body = send.call_args.kwargs['json']
@@ -273,7 +290,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
                 raise ValidationError("down")
             if order_id == '3':
                 return {'resultCode': 42}
-            return {'resultCode': 0, 'amount': 20000, 'transId': 1}
+            return {'resultCode': 0, 'amount': 20000, 'transId': 1, 'orderId': order_id, 'partnerCode': PARTNER_CODE}
 
         with patch(SEND, autospec=True, side_effect=send), mute_logger(MOMO_TX):
             self.env['payment.transaction']._cron_momo_sync_pending()
@@ -295,7 +312,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     def test_refund_looks_up_the_trans_id_then_sends_a_signed_refund(self):
         source = self._paid_source()
-        answers = [{'resultCode': 0, 'transId': 4088878653}, {'resultCode': 0, 'message': 'Successful.'}]
+        answers = [self._paid_answer(transId=4088878653), {'resultCode': 0, 'message': 'Successful.'}]
         with patch(SEND, side_effect=answers) as send:
             refund = source._refund(amount_to_refund=5000)
         self.assertEqual(send.call_args_list[0].args, ('POST', const.QUERY_ENDPOINT))
@@ -310,7 +327,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     def test_refund_in_progress_stays_pending(self):
         source = self._paid_source()
-        answers = [{'resultCode': 0, 'transId': 1}, {'resultCode': 7000, 'message': 'processing'}]
+        answers = [self._paid_answer(), {'resultCode': 7000, 'message': 'processing'}]
         with patch(SEND, side_effect=answers):
             refund = source._refund(amount_to_refund=5000)
         self.assertEqual(refund.state, 'pending')
@@ -325,7 +342,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
             (http_response(403), 'error'),
         ):
             with self.subTest(failure=repr(failure)), mute_logger(MOMO_TX, CORE_PROVIDER):
-                with patch(REQUEST, side_effect=[http_response(200, {'resultCode': 0, 'transId': 1}), failure]):
+                with patch(REQUEST, side_effect=[http_response(200, self._paid_answer()), failure]):
                     refund = source._refund(amount_to_refund=5000)
                 self.assertEqual(refund.state, state)
                 if state == 'pending':
@@ -333,7 +350,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     def test_refused_refund_is_an_error_with_the_momo_message(self):
         source = self._paid_source()
-        answers = [{'resultCode': 0, 'transId': 1}, {'resultCode': 1080, 'message': 'Refund not allowed'}]
+        answers = [self._paid_answer(), {'resultCode': 1080, 'message': 'Refund not allowed'}]
         with patch(SEND, side_effect=answers):
             refund = source._refund(amount_to_refund=5000)
         self.assertEqual(refund.state, 'error')
@@ -348,7 +365,7 @@ class MomoTest(MomoCommon, PaymentHttpCommon):
 
     def test_cron_leaves_refund_transactions_alone(self):
         source = self._paid_source()
-        with patch(SEND, side_effect=[{'resultCode': 0, 'transId': 1}, {'resultCode': 7000}]):
+        with patch(SEND, side_effect=[self._paid_answer(), {'resultCode': 7000}]):
             refund = source._refund(amount_to_refund=5000)
         self._age(refund, 120)
         with patch(SEND) as send:

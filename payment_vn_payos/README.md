@@ -2,7 +2,7 @@
 
 PayOS as a standard Odoo payment provider: website checkout (`website_sale`), customer portal and invoice / sales order payment links. The customer is sent to the PayOS checkout page and pays by VietQR bank transfer.
 
-- Version: 19.0.1.0.11 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
+- Version: 19.0.1.0.12 · License: OPL-1 (see `LICENSE`) · Author: M4X Solutions (https://m4x.id.vn)
 - Depends only on `payment`. Independent from the POS apps (`pos_payment_vn_*`), which are separate products.
 - Currency: VND only. Support: minhhong.erp@gmail.com
 - User guide (setup, test, troubleshooting): `doc/index.rst`, also meant for the Documentation tab of the Odoo Apps page
@@ -19,7 +19,7 @@ A PayOS channel has **one** webhook URL: use a channel of its own, not the one r
 ## How it works
 
 1. Checkout creates a transaction; Odoo asks PayOS for a payment link (order code = microsecond clock, amount in whole VND, description = the last 9 letters/digits of the reference, link valid 30 minutes) and redirects the customer to it.
-2. The customer pays. PayOS calls the webhook (signature checked) and redirects the customer to `/payment/payos/return`, which asks the PayOS API for the real status: the query string is never trusted.
+2. The customer pays. PayOS calls the webhook (signature checked) and redirects the customer to `/payment/payos/return`, which asks the PayOS API for the real status: the query string is never trusted, and the API's answer counts only when its signature (checksum key) is correct.
 3. `PAID` confirms the transaction (and so the order or invoice payment); `CANCELLED` / `EXPIRED` cancel it. A paid amount different from the transaction amount puts the transaction in **error** instead of confirming the order.
 
 At checkout the payment method is called **VietQR (PayOS)**, so it can be told apart from the VietQR buttons of the SePay and Casso providers when several are enabled.

@@ -49,6 +49,9 @@ class ZalopayTest(ZalopayCommon, PaymentHttpCommon):
         self.assertEqual(self.zalopay._build_request_url('/v2/create'), const.SANDBOX_API_URL + '/v2/create')
         self.zalopay.state = 'enabled'
         self.assertEqual(self.zalopay._zalopay_get_api_url(), const.PRODUCTION_API_URL)
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.zalopay.zalopay_api_url = url
         self.zalopay.zalopay_api_url = 'https://example.test/'
         self.assertEqual(self.zalopay._zalopay_get_api_url(), 'https://example.test')
 

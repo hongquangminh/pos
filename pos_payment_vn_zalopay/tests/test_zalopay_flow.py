@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import requests
 from odoo.addons.pos_payment_vn_zalopay import utils
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 APP_ID = '2553'
@@ -99,6 +99,9 @@ class TestZalopayFlow(HttpCase):
         self.assertEqual(self.account._zalopay_api_url(), 'https://sb-openapi.zalopay.vn')
         self.account.zalopay_sandbox = False
         self.assertEqual(self.account._zalopay_api_url(), 'https://openapi.zalopay.vn')
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.account.zalopay_api_url = url
         self.account.zalopay_api_url = 'https://example.test/'
         self.assertEqual(self.account._zalopay_api_url(), 'https://example.test')
         self.account.write({'zalopay_sandbox': True, 'zalopay_api_url': False})

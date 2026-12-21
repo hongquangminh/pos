@@ -1,8 +1,9 @@
 import time
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
 from .. import utils
@@ -143,3 +144,14 @@ class VnPaymentAccount(models.Model):
         return [('fail', _("VNPay refused the check: %s (code %s). Check the Terminal Code, the Hash Secret and the "
                            "Sandbox switch (a sandbox terminal does not work on the production URL).",
                            data.get('vnp_Message'), data.get('vnp_ResponseCode')))]
+
+    @api.constrains('vnpay_payment_url', 'vnpay_api_url')
+    def _check_vnpay_urls_are_https(self):
+        """A custom gateway URL must be HTTPS: some answers of the gateway carry no signature, TLS is what
+        authenticates them, and the payment page gets the customer's card or wallet."""
+        for record in self.sudo():
+            for name in ('vnpay_payment_url', 'vnpay_api_url'):
+                url = record[name]
+                if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).hostname):
+                    raise ValidationError(_("%(field)s must be an https:// address.",
+                                            field=record._fields[name].string))

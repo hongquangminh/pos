@@ -32,7 +32,8 @@ class TestMomoTours(VnQrTours, TestPointOfSaleHttpCommon):
             paid = self._paid_amount(body['orderId'])  # /query
             if not paid:
                 return {'resultCode': 1000, 'message': 'Initiated'}
-            return {'resultCode': 0, 'amount': paid, 'transId': int(self.TXN_ID), 'message': 'Successful.'}
+            return {'resultCode': 0, 'amount': paid, 'transId': int(self.TXN_ID), 'message': 'Successful.',
+                    'orderId': body['orderId'], 'partnerCode': body['partnerCode']}
 
         self.patch(self.env.registry['vn.payment.account'], '_vn_http_json', fake_api)
 

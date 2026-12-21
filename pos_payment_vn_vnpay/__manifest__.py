@@ -1,6 +1,6 @@
 {
     'name': 'POS VN QR Pay: VNPay',
-    'version': '19.0.1.3.3',
+    'version': '19.0.1.3.4',
     'category': 'Sales/Point of Sale',
     'summary': 'VNPay adapter for POS Vietnam QR Pay: the customer scans the QR and pays with VNPAY-QR, bank or card',
     'author': 'M4X Solutions',

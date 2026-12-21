@@ -80,3 +80,9 @@ msgstr "ZaloPay từ chối chữ ký: hãy kiểm tra App ID, Key 1 và công t
 #: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
 msgid "ZaloPay accepted the App ID and Key 1 (it answered: %s)."
 msgstr "ZaloPay chấp nhận App ID và Key 1 (phản hồi: %s)."
+
+#. module: pos_payment_vn_zalopay
+#. odoo-python
+#: code:addons/pos_payment_vn_zalopay/models/vn_payment_account.py:0
+msgid "%(field)s must be an https:// address."
+msgstr "%(field)s phải là địa chỉ https://."

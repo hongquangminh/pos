@@ -137,6 +137,12 @@ class PaymentTransaction(models.Model):
         data = provider._send_api_request('POST', const.QUERY_ENDPOINT, json=payload)
         if not isinstance(data, dict):
             raise ValidationError(_("MoMo answered something unusable."))
+        # The answer carries no signature we can check (MoMo documents none for the v2 query): a paid answer is only
+        # believed when it names this payment and this partner, so it cannot confirm another order.
+        if data.get('resultCode') == const.RESULT_PAID and (
+                str(data.get('orderId')) != self.provider_reference
+                or data.get('partnerCode') != provider.momo_partner_code):
+            raise ValidationError(_("MoMo answered about another payment (%s).", data.get('orderId')))
         return data
 
     # === SYNC WITH MOMO === #
@@ -155,8 +161,6 @@ class PaymentTransaction(models.Model):
             # must not turn a transaction into an error: only the IPN and the return page can say that.
             _logger.info("MoMo query for %s: %s", self.reference, data)
             return
-        # shortcut: the answer is believed without a signature (it comes over TLS from MoMo's host, like
-        # the PayOS status call).
         # Same shape as a return URL / IPN, so one code path decides.
         self._process('momo', {
             'orderId': self.provider_reference, 'amount': data.get('amount'),
