@@ -45,7 +45,7 @@ jobs:
         - Trước khi kết luận thiếu kiểm tra/xử lý lỗi, tìm guard, validation, try/catch bao ngoài hoặc constant trong diff và ngữ cảnh. Nếu code nằm ngoài diff thì nói rõ là chưa thấy, đừng khẳng định.
         - Thiếu test, style, docs, version action không tự thành bug.
         - Ưu tiên tìm (addon Odoo 19 thanh toán QR/webhook cho POS): webhook không xác thực chữ ký hoặc so sánh không hằng thời gian; xử lý trùng/lặp webhook (idempotency) và cập nhật trạng thái intent; so khớp số tiền, tiền tệ, mã đơn; ACL/record rule thiếu hoặc `sudo()` quá rộng; method `pos_*` hoặc endpoint POS (huỷ, tạo, hỏi trạng thái intent) không kiểm tra quyền của người dùng theo cửa hàng (`config_id` của intent/account) trước khi `sudo()` hoặc ghi, nên POS user cửa hàng A thao tác được intent cửa hàng B; khoá API/checksum lộ ra client POS hoặc log; mỗi cửa hàng một tài khoản nhận tiền (nhầm account giữa các cửa hàng/công ty); ORM trong cron/controller (n+1, thiếu `with_company`, commit giữa chừng); XML view/data của Odoo 19 (`<list>` thay `<tree>`, thuộc tính `invisible` thay `attrs`); OWL/POS JS bỏ sót huỷ thanh toán và polling.
-    timeout-minutes: 20 # model chính ~2 phút trên PR 28k token; chạy quá max_output_tokens thì chuyển dự phòng ngay
+    timeout-minutes: 30 # model suy luận cần vài phút cho PR lớn; chạm max_output_tokens thì chuyển dự phòng ngay
     permissions:
       contents: read
       issues: write        # comment kết quả, reaction
@@ -100,7 +100,7 @@ jobs:
           fi
       - name: PR-Agent
         if: steps.dedupe.outputs.skip != 'true'
-        timeout-minutes: 15 # bước quá giờ thì thất bại, bước báo lỗi bên dưới (if: failure()) vẫn chạy
+        timeout-minutes: 25 # bước quá giờ thì thất bại, bước báo lỗi bên dưới (if: failure()) vẫn chạy
         # pragent/pr-agent:0.49.0-github_action, ghim theo digest (SECURITY.md của PR-Agent).
         uses: docker://pragent/pr-agent@sha256:b1ed6e8de56eb4d6e4169ee0d5c209bb5ed1ef071a01c0c042c64b80192a785c
         env:
@@ -122,11 +122,14 @@ jobs:
           # đúng tên gateway liệt kê ở GET /v1/models, không kèm tiền tố openai/ (workflow tự thêm).
           # Hai tên này cũng vào additional_reasoning_effort_models: PR-Agent khớp "openai/<tên>" theo đuôi "/<tên>".
           config.model: openai/${{ vars.PR_AGENT_MODEL }}
-          config.fallback_models: ${{ vars.PR_AGENT_FALLBACK_MODEL && format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL) || '[]' }}
+          # Dự phòng trùng model chính thì bỏ: chạy lại cùng model chỉ tốn thêm vài phút rồi lỗi y hệt.
+          config.fallback_models: ${{ vars.PR_AGENT_FALLBACK_MODEL && vars.PR_AGENT_FALLBACK_MODEL != vars.PR_AGENT_MODEL && format('["openai/{0}"]', vars.PR_AGENT_FALLBACK_MODEL) || '[]' }}
           config.retry_same_model_on_timeout: 'false'
           config.reasoning_effort: low
           config.additional_reasoning_effort_models: ${{ format('["{0}","{1}"]', vars.PR_AGENT_MODEL, vars.PR_AGENT_FALLBACK_MODEL || vars.PR_AGENT_MODEL) }}
-          config.max_output_tokens: '16000'
+          # Trần suy luận + trả lời. 16000 làm bee-tok/deepseek-v4.1-flash-1214 hết token khi còn đang suy luận trên PR #170
+          # (run 50759333999, finish_reason=length sau 2 phút 15). Đổi bằng variable PR_AGENT_MAX_OUTPUT_TOKENS.
+          config.max_output_tokens: ${{ vars.PR_AGENT_MAX_OUTPUT_TOKENS || '48000' }}
           config.custom_model_max_tokens: '200000'
           # Mặc định 32k cắt bớt file ở PR lớn (pr63 bị bỏ web/editor.html); 100k vẫn bỏ sót file ở PR #140/#141, nên nâng lên 200k.
           # Cao hơn custom_model_max_tokens thì vô nghĩa; model nào có context nhỏ hơn thì lỗi và chuyển sang model dự phòng.
