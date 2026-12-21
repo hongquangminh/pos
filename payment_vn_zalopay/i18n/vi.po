@@ -126,3 +126,9 @@ msgstr "ZaloPay từ chối đơn hàng: %s"
 #: model:ir.actions.server,name:payment_vn_zalopay.ir_cron_zalopay_sync_pending_ir_actions_server
 msgid "ZaloPay: sync pending payments"
 msgstr "ZaloPay: đồng bộ các thanh toán đang chờ"
+
+#. module: payment_vn_zalopay
+#. odoo-python
+#: code:addons/payment_vn_zalopay/models/payment_provider.py:0
+msgid "%(field)s must be an https:// address."
+msgstr "%(field)s phải là địa chỉ https://."

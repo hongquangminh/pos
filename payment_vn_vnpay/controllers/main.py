@@ -12,6 +12,13 @@ class VnpayController(http.Controller):
     _return_url = '/payment/vnpay/return'
     _ipn_url = '/payment/vnpay/ipn'
 
+    @staticmethod
+    def _is_authentic(tx_sudo, data):
+        """Signed with the hash secret of the provider that created the payment, and about its terminal (the POS
+        adapter checks the same pair): a secret shared by two terminals cannot confirm one's payment for the other."""
+        provider = tx_sudo.provider_id
+        return utils.verify(data, provider.vnpay_hash_secret) and data.get('vnp_TmnCode') == provider.vnpay_tmn_code
+
     @http.route(
         _return_url, type='http', auth='public', methods=['GET'], csrf=False, save_session=False)
     def vnpay_return_from_checkout(self, **data):
@@ -20,7 +27,7 @@ class VnpayController(http.Controller):
         _logger.info("handling redirection from VNPay with data:\n%s", pprint.pformat(data))
         tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('vnpay', data)
         if tx_sudo:
-            if utils.verify(data, tx_sudo.provider_id.vnpay_hash_secret):
+            if self._is_authentic(tx_sudo, data):
                 tx_sudo._process('vnpay', data)
             else:
                 _logger.warning("Received VNPay return data with invalid signature for %s.", tx_sudo.reference)
@@ -33,7 +40,7 @@ class VnpayController(http.Controller):
         tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference('vnpay', data)
         if not tx_sudo:
             return request.make_json_response(const.IPN_NOT_FOUND)
-        if not utils.verify(data, tx_sudo.provider_id.vnpay_hash_secret):
+        if not self._is_authentic(tx_sudo, data):
             _logger.warning("Received VNPay IPN with invalid signature for %s.", tx_sudo.reference)
             return request.make_json_response(const.IPN_INVALID_CHECKSUM)
         if tx_sudo.state == 'done':

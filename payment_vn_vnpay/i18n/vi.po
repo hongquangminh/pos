@@ -127,3 +127,9 @@ msgstr ""
 #: model:ir.actions.server,name:payment_vn_vnpay.ir_cron_vnpay_sync_pending_ir_actions_server
 msgid "VNPay: sync pending payments"
 msgstr "VNPay: đồng bộ các thanh toán đang chờ"
+
+#. module: payment_vn_vnpay
+#. odoo-python
+#: code:addons/payment_vn_vnpay/models/payment_provider.py:0
+msgid "%(field)s must be an https:// address."
+msgstr "%(field)s phải là địa chỉ https://."

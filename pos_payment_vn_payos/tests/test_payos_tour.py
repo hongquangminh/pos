@@ -24,7 +24,7 @@ class TestPayosTours(VnQrTours, TestPointOfSaleHttpCommon):
         clock.time.side_effect = itertools.count(1762000000.0, 1.0)
         self.enterContext(patch('odoo.addons.pos_payment_vn_payos.models.vn_payment_account.time', clock))
 
-        def fake_request(account, method, path, payload=None):
+        def fake_request(account, method, path, payload=None, signed=False):
             if method == 'POST' and path == '/v2/payment-requests':
                 self._issue(str(payload['orderCode']))
                 return {'checkoutUrl': 'https://pay.test/checkout', 'qrCode': '00020101021238570010A000000727'}

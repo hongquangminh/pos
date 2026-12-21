@@ -2,7 +2,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qsl, urlsplit
 
 from odoo.addons.pos_payment_vn_vnpay import utils
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 TMN_CODE = 'TESTTMN1'
@@ -85,6 +85,9 @@ class TestVnpayFlow(HttpCase):
     def test_production_urls_when_the_sandbox_box_is_off(self):
         self.account.vnpay_sandbox = False
         self.assertIn('pay.vnpay.vn', self.account._vnpay_payment_url())
+        for url in ('http://example.test', 'example.test', 'https://'):  # the gateway's answers rely on TLS
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                self.account.vnpay_payment_url = url
         self.account.vnpay_payment_url = 'https://example.test/pay'
         self.assertEqual(self.account._vnpay_payment_url(), 'https://example.test/pay')
         self.account.write({'vnpay_sandbox': True, 'vnpay_payment_url': False})

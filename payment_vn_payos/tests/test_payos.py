@@ -1,5 +1,7 @@
+import json
 from unittest.mock import patch
 
+import requests
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_payos import utils
 from odoo.addons.payment_vn_payos.controllers.main import PayosController
@@ -10,6 +12,7 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+REQUEST = 'odoo.addons.payment.models.payment_provider.requests.request'
 
 
 @tagged('post_install', '-at_install')
@@ -166,6 +169,31 @@ class PayosTest(PayosCommon, PaymentHttpCommon):
             response = self.url_open(
                 self._build_url(PayosController._return_url), params={'orderCode': self.order_code})
         self.assertTrue(response.url.endswith('/payment/status'))
+
+    def _sync_with_answer(self, key=CHECKSUM_KEY, signature=None, reference='sync'):
+        """`_payos_sync` with PayOS's HTTP answer to GET /v2/payment-requests/{id} (a paid link signed with `key`)."""
+        tx = self._create_payos_tx(reference=reference)
+        data = {**self._api_data('PAID'), 'id': 'link-1', 'amountRemaining': 0, 'createdAt': '2026-12-21T10:00:00',
+                'transactions': [{'reference': 'FT1', 'amount': int(self.amount), 'counterAccountName': None}]}
+        response = requests.Response()
+        response.status_code = 200
+        response._content = json.dumps({
+            'code': '00', 'desc': 'success', 'data': data,
+            'signature': utils.sign_webhook_data(data, key) if signature is None else signature}).encode()
+        with patch(REQUEST, return_value=response):
+            tx._payos_sync()
+        return tx
+
+    def test_sync_believes_an_answer_signed_with_the_checksum_key(self):
+        self.assertEqual(self._sync_with_answer().state, 'done')
+
+    def test_sync_refuses_an_answer_without_a_valid_signature(self):
+        for key, signature in (('wrong', None), (CHECKSUM_KEY, '')):  # another key, no signature
+            with self.subTest(key=key, signature=signature), \
+                    self.assertRaisesRegex(ValidationError, 'invalid signature'):
+                self._sync_with_answer(key, signature, reference=f'sync-{key}-{signature}')
+        self.assertFalse(self.env['payment.transaction'].search([
+            ('provider_id', '=', self.payos.id), ('state', '=', 'done')]))
 
     # --- cron -----------------------------------------------------------------
 

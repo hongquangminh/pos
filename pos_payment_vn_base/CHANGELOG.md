@@ -1,5 +1,12 @@
 # Changelog
 
+## 19.0.1.5.4
+
+### Security
+- **Refunds are compared with the refund order.** `pos_refund` runs before the POS syncs the refund order, so it cannot require one. A new hourly cron (*Vietnam QR Payment: compare refunds with refund orders*) compares each refund, 6 hours after it was made (time for an offline POS to sync), with the refund order that holds it. A refund that no refund order holds, whose refund order shows another amount, or that refunds an order other than the one the QR payment paid is flagged *Needs review* (new filter and columns in *VN QR Refunds*), noted on the original order, and given as a to-do on the POS session to each POS manager of the company. A refund order synced later clears the flag. Refused refunds are not reviewed.
+- New fields on `vn.payment.refund`: `session_id` (the open session when the refund was made), `review_checked`, `review_needed`, `review_note`.
+No data migration: refunds of the last 30 days are reviewed at the first run.
+
 ## 19.0.1.5.3
 
 ### Security

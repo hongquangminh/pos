@@ -1,8 +1,9 @@
 import json
 import time
+from urllib.parse import urlsplit
 
-from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 from .. import utils
 
@@ -138,3 +139,14 @@ class VnPaymentAccount(models.Model):
                                         "switch (a sandbox app does not work on the production URL)."))]
         return checks + [('ok', _("ZaloPay accepted the App ID and Key 1 (it answered: %s).",
                                   data.get('sub_return_message') or data.get('return_message')))]
+
+    @api.constrains('zalopay_api_url')
+    def _check_zalopay_urls_are_https(self):
+        """A custom gateway URL must be HTTPS: some answers of the gateway carry no signature, TLS is what
+        authenticates them, and the payment page gets the customer's card or wallet."""
+        for record in self.sudo():
+            for name in ('zalopay_api_url',):
+                url = record[name]
+                if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).hostname):
+                    raise ValidationError(_("%(field)s must be an https:// address.",
+                                            field=record._fields[name].string))

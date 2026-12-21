@@ -22,4 +22,6 @@ class PosPayment(models.Model):
             for refund in refunds:
                 payment = by_uuid[refund.pos_line_uuid]
                 refund.write({'pos_payment_id': payment.id, 'pos_order_id': payment.pos_order_id.id})
+            # A refund flagged because its order had not synced yet is compared again now that it has.
+            refunds.filtered('review_needed')._review()
         return payments

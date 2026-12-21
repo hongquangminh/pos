@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.4
+
+### Security
+- **ZaloPay API URL** must be an `https://` address (a constraint on save). Some answers of the gateway carry no signature, so TLS is what authenticates them. The ZaloPay query answer has neither a signature nor the order id, so nothing else can be checked.
+
 ## 19.0.1.3.3
 
 ### Changed

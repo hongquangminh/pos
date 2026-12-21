@@ -69,3 +69,9 @@ msgstr "PayOS không có sandbox: chế độ Test gọi API PayOS thật, hãy 
 #: model_terms:ir.ui.view,arch_db:payment_vn_payos.payment_provider_form
 msgid "Register Webhook"
 msgstr "Đăng ký webhook"
+
+#. module: payment_vn_payos
+#. odoo-python
+#: code:addons/payment_vn_payos/models/payment_provider.py:0
+msgid "PayOS answered with an invalid signature."
+msgstr "PayOS trả lời với chữ ký không hợp lệ."

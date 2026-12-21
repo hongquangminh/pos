@@ -62,8 +62,8 @@
         <field name="name">vn.payment.refund.list</field>
         <field name="model">vn.payment.refund</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'"
-                  decoration-success="state in ('done', 'manual')">
+            <list create="0" edit="0" decoration-danger="state == 'failed' or review_needed"
+                  decoration-warning="state == 'pending'" decoration-success="state in ('done', 'manual')">
                 <field name="create_date"/>
                 <field name="account_id"/>
                 <field name="config_id"/>
@@ -73,6 +73,9 @@
                 <field name="provider_ref"/>
                 <field name="state"/>
                 <field name="message"/>
+                <field name="create_uid" string="Refunded By" optional="show"/>
+                <field name="review_needed" optional="show"/>
+                <field name="review_note" optional="show"/>
             </list>
         </field>
     </record>
@@ -85,6 +88,7 @@
                 <field name="pos_order_ref"/>
                 <field name="provider_ref"/>
                 <filter name="not_closed" string="To check" domain="[('state', 'in', ('pending', 'failed'))]"/>
+                <filter name="review_needed" string="Needs review" domain="[('review_needed', '=', True)]"/>
                 <group>
                     <filter name="by_account" string="Receiving Account" context="{'group_by': 'account_id'}"/>
                     <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>

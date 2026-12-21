@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.12
+
+### Security
+- The return URL and the IPN must name the provider's terminal (`vnp_TmnCode`), as the POS adapter already required, besides a correct signature.
+- **Payment URL** and **VNPay API URL** must be an `https://` address (a constraint on save). Some answers of the gateway carry no signature, so TLS is what authenticates them.
+
 ## 19.0.1.1.11
 
 ### Fixed

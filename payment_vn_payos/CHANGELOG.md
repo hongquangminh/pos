@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.0.12
+
+### Security
+- The status query (`GET /v2/payment-requests/{id}`, used by the return page and the cron) is believed only when its `signature` matches, computed with the checksum key like a webhook's. PayOS's official SDK checks it the same way. An answer without a valid signature raises (the transaction stays as it was; the webhook still confirms it).
+
 ## 19.0.1.0.11
 
 ### Changed

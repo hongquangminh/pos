@@ -54,7 +54,8 @@ Before you install
 * With several databases on one Odoo, set ``--db-filter`` (or ``dbfilter``): the webhook route is public and cannot
   choose a database.
 * The POS currency (company or POS journal) must be VND. Amounts are whole dong.
-* The scheduled actions *Vietnam QR Payment: poll pending intents* and *poll pending refunds* must stay active
+* The scheduled actions *Vietnam QR Payment: poll pending intents*, *poll pending refunds* and *compare refunds with
+  refund orders* must stay active
   (*Settings > Technical > Scheduled Actions*).
 * Install the adapter and this app at the same release. An adapter refuses to load on an older base app and says
   so in the log: update the base first, then restart Odoo.
@@ -145,6 +146,10 @@ Daily use
   the POS asks the cashier to transfer the money back and confirm. If a gateway refuses, the same dialog offers the manual
   transfer. Either way, the confirmation is kept as a refund in state *Done by hand* (who confirmed it) and noted on the
   original order. Odoo does not see the bank transfer: it records what the cashier confirmed.
+* **Refund review.** Six hours after a refund (time for an offline POS to sync), a cron compares it with the refund
+  order: a refund that no refund order holds, or whose refund order shows another amount or refunds another order, is
+  flagged *Needs review* in *VN QR Refunds*, noted on the original order, and given as a to-do on the POS session to
+  each POS manager of the company. A refund order synced later clears the flag.
 
 Reading the reports
 -------------------

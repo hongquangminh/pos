@@ -43,7 +43,8 @@ class TestMomoRefund(TransactionCase):
 
     def test_the_trans_id_is_asked_again_when_the_payment_was_confirmed_without_it(self):
         refund = self._refund(txn_id=None)
-        answers = [FakeResponse({'resultCode': 0, 'amount': 2000, 'transId': 4088878653}),
+        answers = [FakeResponse({'resultCode': 0, 'amount': 2000, 'transId': 4088878653,
+                                 'orderId': 'P1', 'partnerCode': 'MOMOTEST'}),
                    FakeResponse({'resultCode': 0})]
         with patch(POST, side_effect=answers) as post:
             refund._send()

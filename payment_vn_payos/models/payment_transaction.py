@@ -63,7 +63,7 @@ class PaymentTransaction(models.Model):
         :raise ValidationError: If PayOS cannot be reached or refuses.
         """
         self.ensure_one()
-        data = self._send_api_request('GET', f'/v2/payment-requests/{self.provider_reference}')
+        data = self._send_api_request('GET', f'/v2/payment-requests/{self.provider_reference}', payos_signed=True)
         self._process('payos', data)
 
     @api.model

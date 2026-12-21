@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.1.3.4
+
+### Security
+- **Payment URL** and **VNPay API URL** must be an `https://` address (a constraint on save). Some answers of the gateway carry no signature, so TLS is what authenticates them.
+
 ## 19.0.1.3.3
 
 ### Changed

@@ -97,7 +97,8 @@ Known limits
 ------------
 
 * Not yet tested against the MoMo sandbox or a production account (see *Before production*).
-* The answer of the query API is trusted without a signature check.
+* The answer of the query API carries no signature that MoMo documents: a paid answer is believed only when it names
+  this payment and your partner code, over HTTPS (a custom **MoMo API URL** must be ``https://``).
 * A refund MoMo answers with 7000 / 7002 stays pending for good until someone closes it by hand.
 
 Support: minhhong.erp@gmail.com. Not an official product of MoMo.

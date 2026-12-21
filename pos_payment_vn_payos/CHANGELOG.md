@@ -1,5 +1,13 @@
 # Changelog
 
+## 19.0.1.2.5
+
+### Security
+- The status query (`GET /v2/payment-requests/{id}`, used by *Check payment status*, cancel and the polling cron) is believed only when its `signature` matches, computed with the checksum key like a webhook's. PayOS's official SDK checks it the same way. An answer without a valid signature is refused (the intent stays pending; the webhook still confirms it).
+
+### Changed
+- Tests for the refund review of `pos_payment_vn_base` 19.0.1.5.4.
+
 ## 19.0.1.2.4
 
 ### Changed
