@@ -2,7 +2,8 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessError
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 # PayOS order code 1793871453727 -> memo code POS453727 (see the PayOS adapter). The payos adapter is the one
 # every install has, same as the tests of the base module.
@@ -67,6 +68,19 @@ class TestReconcile(TransactionCase):
         self.assertEqual(second.statement_line_id, st_second)
         self.assertTrue(all((st_first | st_second).mapped('is_reconciled')))
         self.assertTrue(outstanding.reconciled)
+
+    def test_reconcile_action_needs_access_to_the_payments(self):
+        # Public method, so any logged-in user can call it by RPC: it must not reconcile on their behalf.
+        intent = self._intent()
+        st_line = self._statement_line(CODE)
+        self._close_session_payment(2000)
+        cashier = new_test_user(self.env, 'vn_reconcile_cashier', groups='point_of_sale.group_pos_user')
+        with self.assertRaises(AccessError):
+            intent.with_user(cashier).action_reconcile_statements()
+        self.assertFalse(st_line.is_reconciled)
+        manager = new_test_user(self.env, 'vn_reconcile_manager', groups='point_of_sale.group_pos_manager')
+        intent.with_user(manager).action_reconcile_statements()
+        self.assertEqual(intent.statement_line_id, st_line)
 
     def test_first_statement_line_leaves_the_rest_of_the_payment_open(self):
         intent = self._intent()

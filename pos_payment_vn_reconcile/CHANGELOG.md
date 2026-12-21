@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.0.7
+
+### Security
+- **Reconcile action checks the caller's access.** `action_reconcile_statements` is a public method, so any logged-in user could call it by RPC on any QR payment id, and it reconciled bank statement lines as superuser. It now applies the caller's access rights and record rules (company, *Restricted to Users*) first; the list button (Point of Sale managers) and the cron work as before.
+No data migration.
+
 ## 19.0.1.0.6
 
 ### Fixed

@@ -6,9 +6,9 @@ from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_vn_casso import utils
 from odoo.addons.payment_vn_casso.controllers.main import CassoController
 from odoo.addons.payment_vn_casso.tests.common import NUMBER, SECRET, CassoCommon
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Datetime
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tools import mute_logger
 
 SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
@@ -282,6 +282,13 @@ class CassoTest(CassoCommon, PaymentHttpCommon):
         for accounts, notification in (([{'bankSubAccId': NUMBER}], 'success'), ([{'bankSubAccId': '1'}], 'warning')):
             with patch(SEND, return_value={'error': 0, 'data': {'bankAccs': accounts}}):
                 self.assertEqual(self.casso.action_casso_check_key()['params']['type'], notification)
+
+    def test_check_button_is_for_administrators(self):
+        # Public method, so any employee can call it by RPC: it calls the provider with the secret key.
+        employee = new_test_user(self.env, 'vn_casso_employee', groups='base.group_user')
+        with patch(SEND) as send, self.assertRaises(AccessError):
+            self.casso.with_user(employee).action_casso_check_key()
+        send.assert_not_called()
 
     # --- cron -----------------------------------------------------------------
 

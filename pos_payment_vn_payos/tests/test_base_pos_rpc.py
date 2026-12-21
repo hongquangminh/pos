@@ -45,10 +45,10 @@ class TestBasePosRpc(TransactionCase):
         self.patch(self.env.registry['vn.payment.account'], '_create_payment', fake_create)
         self.patch(self.env.registry['vn.payment.account'], '_cancel_payment', lambda account, intent: None)
 
-    def _intent(self, state='paid', uuid='line-1', amount=2000, config=None):
+    def _intent(self, state='paid', uuid='line-1', amount=2000, config=None, method=None):
         return self.env['vn.payment.intent'].create({
             'account_id': self.account.id, 'config_id': (config or self.config).id,
-            'pos_line_uuid': uuid, 'amount': amount, 'state': state,
+            'payment_method_id': (method or self.method).id, 'pos_line_uuid': uuid, 'amount': amount, 'state': state,
             'provider_ref': f'ref-{uuid}-{state}',
         })
 
@@ -238,6 +238,16 @@ class TestBasePosRpc(TransactionCase):
 
     def test_intent_of_another_config_does_not_count(self):
         self._intent('paid', config=self.other_config)
+        with self.assertRaises(UserError):
+            self._order('line-1')._check_vn_qr_payments()
+
+    def test_intent_of_another_qr_method_does_not_count(self):
+        # Paid into the bank account of another QR method of the same POS: the line cannot claim that money.
+        account_b = self.env['vn.payment.account'].create({'name': 'Store A, account B', 'provider': 'payos'})
+        method_b = self.env['pos.payment.method'].create({
+            'name': 'QR B', 'use_payment_terminal': 'vn_qr', 'vn_payment_account_id': account_b.id,
+        })
+        self._intent('paid', method=method_b)
         with self.assertRaises(UserError):
             self._order('line-1')._check_vn_qr_payments()
 

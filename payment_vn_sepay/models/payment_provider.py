@@ -186,6 +186,7 @@ class PaymentProvider(models.Model):
 
     def action_sepay_check_token(self):
         self.ensure_one()
+        self.check_access('write')  # public method: an employee with read access must not call SePay with the token
         body = self.sudo()._send_api_request('GET', '/bank-accounts', params={'per_page': 1})
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',

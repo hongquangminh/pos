@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.1.1.12
+
+### Security
+- The *Check API token* button (`action_sepay_check_token`) requires write access to the provider (Administrators). It is a public method that called SePay with the API token as superuser, so any employee could call it by RPC.
+No data migration.
+
 ## 19.0.1.1.11
 
 ### Changed
